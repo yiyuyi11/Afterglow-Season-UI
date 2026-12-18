@@ -12,7 +12,7 @@ final class Suite {
     private final Element stage,fx;
     private final JsonObject layouts,effects;
     private final String[] pages={"radar","activity","gacha","tech","chunk","hud","quest","shop"};
-    private String screen="",tech="t1",pool="gp1",quest="q1",tracked="q1";
+    private String screen="",subView="",tech="t1",pool="gp1",quest="q1",tracked="q1";
     private final Map<String,Integer> cells=new HashMap<>();
     private final Set<String> claims=new HashSet<>();
     private final Map<String,Boolean> perms=new HashMap<>();
@@ -38,14 +38,16 @@ final class Suite {
         return (dim.equals("minecraft:overworld")?"主世界":dim)+"   X "+p.getBlockX()+"   Z "+p.getBlockZ();
     }
     boolean active(){return !screen.isEmpty();}
+    boolean isPage(int i){return i>=0 && i<pages.length && screen.equals(pages[i]) && !subView.equals("dungeon");}
+    boolean isDungeon(){return screen.equals("radar") && subView.equals("dungeon");}
     void leave(){
-        screen="";
+        screen="";subView="";
         stage.setInnerHTML("");fx.setInnerHTML("");
         stage.setClassName("off");fx.setClassName("off");
         doc.getElementById("terminalFoot").setClassName("foot flex");
     }
-    void openDungeon(){page("radar");show("dungeon");}
-    void open(int i){page(pages[i]);}
+    void openDungeon(){page("radar");subView="dungeon";show("dungeon");}
+    void open(int i){subView="";page(pages[i]);}
     private void page(String name){
         screen=name;
         if(name.equals("tech"))tech="t1";
@@ -62,6 +64,11 @@ final class Suite {
         String html=layout.get("doc").getAsString()
             .replace(">6500<",">"+tokens+"<").replace(">2400<",">"+points+"<")
             .replace("源石锭 6500","源石锭 "+tokens).replace("协议积分 2400","协议积分 "+points);
+        if(screen.equals("shop")){
+            html=html.replace("赛季限购 3/3","赛季限购 "+(3-bought[0])+"/3")
+                .replace("每周限购 4/5","每周限购 "+(5-bought[1])+"/5")
+                .replace("赛季限购 2/2","赛季限购 "+(2-bought[2])+"/2");
+        }
         if(screen.equals("chunk"))html=html.replace("常加载配额：3 / 6","常加载配额："+Collections.frequency(cells.values(),2)+" / 6");
         stage.setInnerHTML(html);
         var actions=layout.getAsJsonArray("actions");

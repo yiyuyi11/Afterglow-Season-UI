@@ -29,6 +29,7 @@ public final class AfterglowUI {
     private final KeyMapping radar=new KeyMapping("探索 HUD",KeyConflictContext.IN_GAME,
         com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,74,"Afterglow");
     private boolean openShop;private int entry=-1;
+    private long openFallbackAt;
     private static String tracked="";
     private final KeyMapping chat=bind("聊天",72), boss=bind("讨伐雷达",298), dungeon=bind("副本雷达",299);
     private final FlightHud hud=new FlightHud(this::navigate,tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
@@ -44,17 +45,45 @@ public final class AfterglowUI {
     }
     private void navigate(int icon){
         var mc=Minecraft.getInstance();
-        if(mc.player==null||mc.getConnection()==null)return;
+        if(mc.player==null)return;
         openShop=icon==4;
         entry=switch(icon){case 0->3;case 1->4;case 5->2;case 6->1;case 7,9->0;case 8->6;default->-1;};
-        mc.getConnection().sendCommand("season");
+        requestOrPreview(mc);
+    }
+    private void requestOrPreview(Minecraft mc){
+        var con=mc.getConnection();
+        if(con!=null && con.hasChannel(SeasonPanel.TYPE) && con.getCommands().getRoot().getChild("season")!=null){
+            openFallbackAt=System.nanoTime()+1_200_000_000L;
+            con.sendCommand("season");
+        }else{
+            openOfflineTerminal(mc);
+        }
+    }
+    private void openOfflineTerminal(Minecraft mc){
+        openFallbackAt=0;
+        var stub=new JsonObject();
+        stub.addProperty("op","status");
+        stub.addProperty("node","srv-aero");
+        stub.addProperty("active",false);
+        stub.addProperty("owned",false);
+        stub.addProperty("points",2400);
+        stub.addProperty("price",400);
+        stub.addProperty("reward","高危协议密钥");
+        stub.addProperty("notice","本地预览模式 · 未连接赛季中枢");
+        stub.add("rows",new JsonArray());
+        boolean market=openShop;int map=entry;
+        openShop=false;entry=-1;
+        mc.setScreen(new Terminal(stub,market,map,hud,true));
     }
     private boolean wasAlt;
     private void hide(){if(toast!=null){toast.remove();toast=null;}}
     private void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
         if(toast!=null && (System.nanoTime()>expires || mc.options.hideGui || mc.screen!=null))hide();
-        if(mc.getConnection()==null||!mc.getConnection().hasChannel(SeasonPanel.TYPE)){hud.close();return;}
+        if(mc.player==null||mc.level==null){hud.close();openFallbackAt=0;return;}
+        if(openFallbackAt!=0 && System.nanoTime()>openFallbackAt && mc.screen==null){
+            openOfflineTerminal(mc);
+        }
         if(radar.consumeClick())hud.enabled=!hud.enabled;
         boolean alt=com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(),342);
         hud.input(mc,alt&&!wasAlt&&mc.isWindowActive(),chat.consumeClick());
@@ -63,8 +92,8 @@ public final class AfterglowUI {
         boolean market=purchase.consumeClick();
         int page=dungeon.consumeClick()?6:(open.consumeClick()||boss.consumeClick())?0:-1;
         for(int i=0;i<tabs.length;i++)if(tabs[i].consumeClick())page=i+1;
-        if((quests.consumeClick()||market||page>=0) && mc.player!=null && mc.screen==null && mc.getConnection().hasChannel(SeasonPanel.TYPE)){
-            openShop=market;entry=page;mc.getConnection().sendCommand("season");
+        if((quests.consumeClick()||market||page>=0) && mc.screen==null){
+            openShop=market;entry=page;requestOrPreview(mc);
         }
         if(mc.screen instanceof Terminal t)t.timeout();
     }
@@ -74,10 +103,11 @@ public final class AfterglowUI {
         var data=JsonParser.parseString(json).getAsJsonObject();
         hud.sync(data,tracked);
         if("hud".equals(data.get("op").getAsString()))return;
+        openFallbackAt=0;
         hide();
         if(mc.screen instanceof Terminal t){t.update(data);return;}
         if(data.get("op").getAsString().equals("status") && mc.screen==null){
-            mc.setScreen(new Terminal(data,openShop,entry,hud));openShop=false;entry=-1;return;
+            mc.setScreen(new Terminal(data,openShop,entry,hud,false));openShop=false;entry=-1;return;
         }
         if(mc.screen!=null || mc.options.hideGui)return;
         toast=Document.create("afterglow/season.html");
@@ -101,8 +131,9 @@ public final class AfterglowUI {
         private final FlightHud playerHud;
         private Suite suite;
         private int firstRadar;
-        Terminal(JsonObject data,boolean market,int map,FlightHud playerHud){
-            super("afterglow/terminal.html");this.playerHud=playerHud;this.data=data;store=market;firstRadar=map;setPauseGame(false);setShowDefaultBackground(false);
+        private boolean enteredViaSuite;
+        Terminal(JsonObject data,boolean market,int map,FlightHud playerHud,boolean offlinePreview){
+            super("afterglow/terminal.html");this.playerHud=playerHud;this.data=data;store=market;firstRadar=map;sample=offlinePreview;enteredViaSuite=map>=0;setPauseGame(false);setShowDefaultBackground(false);
             try(var input=Minecraft.getInstance().getResourceManager().openAsReader(
                     net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/sample.json"))){
                 reference=JsonParser.parseReader(input).getAsJsonObject();
@@ -147,15 +178,30 @@ public final class AfterglowUI {
         private void category(int i){if(store){tab=Math.floorMod(i,5);shelf=0;}else{cat=Math.floorMod(i,5);page=selected=0;}confirm=false;paint();}
         private void reset(){cat=tab=shelf=page=selected=0;confirm=false;}
         @Override public boolean keyPressed(int key,int scan,int mods){
-            int dest=switch(key){case 75->0;case 297->1;case 296->2;case 85->3;case 78->4;default->-1;};
             if(key==74){onClose();playerHud.enabled=true;return true;}
-            if(dest>=0){suite.open(dest);return true;}
+            if(key==299){
+                if(suite.active()&&suite.isDungeon()){onClose();return true;}
+                suite.openDungeon();return true;
+            }
+            int dest=switch(key){case 75,298->0;case 297->1;case 296->2;case 85->3;case 78->4;default->-1;};
+            if(dest>=0){
+                if(suite.active()&&suite.isPage(dest)){onClose();return true;}
+                suite.open(dest);return true;
+            }
             if(suite.active()){
-                if(key==256){suite.leave();paint();return true;}
-                if(key==79||key==295){suite.leave();show(key==295);return true;}
+                if(key==256){
+                    if(enteredViaSuite){onClose();return true;}
+                    suite.leave();paint();return true;
+                }
+                if(key==79||key==295){enteredViaSuite=false;suite.leave();show(key==295);return true;}
                 return super.keyPressed(key,scan,mods);
             }
-            
+            if((key==70||key==32)&&!store&&!list.isEmpty()){
+                Quest q=list.get(selected);
+                if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
+                else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
+                paint();return true;
+            }
             if(key==81||key==69){category((store?tab:cat)+(key==81?-1:1));return true;}
             if(key==264||key==265){
                 int d=key==264?1:-1;

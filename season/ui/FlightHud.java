@@ -147,6 +147,7 @@ final class FlightHud {
                 }
             });
             if(chatStart)openInput();
+            FlightHud.this.tick(minecraft, FlightHud.this.title);
         }
         @Override public void tick(){
             if(!composing&&!com.mojang.blaze3d.platform.InputConstants.isKeyDown(minecraft.getWindow().getWindow(),342))onClose();
@@ -218,9 +219,9 @@ final class FlightHud {
         var player=mc.player;
         var con=mc.getConnection();
         if(pointer!=null&&mc.screen==pointer&&mc.options.hideGui)pointer.onClose();
-        if(!enabled||mc.options.hideGui||(mc.screen!=null&&mc.screen!=pointer)||player==null||con==null||mc.level==null){close();return;}
+        if(!enabled||mc.options.hideGui||(mc.screen!=null&&mc.screen!=pointer)||player==null||mc.level==null){close();return;}
         long time=System.nanoTime();
-        if(time>=next&&con.getCommands().getRoot().getChild("season")!=null){
+        if(con!=null&&time>=next&&con.getCommands().getRoot().getChild("season")!=null){
             if(con.getCommands().getRoot().getChild("season").getChild("hud")!=null)con.sendCommand("season hud");
             next=time+15_000_000_000L;
         }
@@ -262,23 +263,29 @@ final class FlightHud {
         if(image==null)return;
         var g=image.createGraphics();
         try{
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g.setComposite(java.awt.AlphaComposite.Clear);
             g.fillRect(0,0,image.getWidth(),image.getHeight());
-            g.setComposite(java.awt.AlphaComposite.Src);
-            g.scale(image.getWidth()/114.0,image.getHeight()/114.0);
+            g.setComposite(java.awt.AlphaComposite.SrcOver);
+            g.setClip(new java.awt.geom.Ellipse2D.Double(1,1,image.getWidth()-2,image.getHeight()-2));
+            g.scale(image.getWidth()/228.0,image.getHeight()/228.0);
             var pos=new BlockPos.MutableBlockPos();
-            for(int i=-18;i<=18;i++)for(int j=-18;j<=18;j++){
-                if(i*i+j*j>320)continue;
-                int xx=x+i*3,zz=z+j*3;
+            for(int i=-28;i<=28;i++)for(int j=-28;j<=28;j++){
+                if(i*i+j*j>784)continue;
+                int xx=x+i*2,zz=z+j*2;
                 var chunk=mc.level.getChunkSource().getChunkNow(xx>>4,zz>>4);
                 if(chunk==null)continue;
                 int y=chunk.getHeight(Heightmap.Types.WORLD_SURFACE,xx&15,zz&15);
                 if(y<mc.level.getMinBuildHeight())continue;
-                pos.set(xx,y,zz);
-                int rgb=chunk.getBlockState(pos).getMapColor(mc.level,pos).col;
+                int rgb=0;
+                for(int dy=0;dy<=3&&rgb==0&&y-dy>=mc.level.getMinBuildHeight();dy++){
+                    pos.set(xx,y-dy,zz);
+                    rgb=chunk.getBlockState(pos).getMapColor(mc.level,pos).col;
+                }
                 if(rgb==0)continue;
-                g.setColor(new java.awt.Color((rgb>>16)&255,(rgb>>8)&255,rgb&255,155));
-                g.fillRect(56+i*3,56+j*3,3,3);
+                g.setColor(new java.awt.Color((rgb>>16)&255,(rgb>>8)&255,rgb&255,175));
+                g.fillRect(112+i*4,112+j*4,4,4);
             }
         }finally{g.dispose();}
         canvas.markSurfaceDirty();dirty=true;
