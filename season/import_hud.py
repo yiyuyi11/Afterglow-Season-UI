@@ -37,15 +37,31 @@ needle=svg[svg.index('<polygon points="60,48'):svg.index('</svg>')]
 ring=svg[:svg.index('<path')]+ '</svg>'
 dial='<canvas id="terrain" width="114" height="114" style="position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:high-quality;"></canvas>'+ring+'<div id="bearing" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;">'+svg[:svg.index('>')+1]+needle+'</svg></div>'
 hud=hud.replace(svg,dial)
-hud=re.sub(r' id="ref\d+"|cursor:pointer;|animation:[^;]+;', '',hud)
+# Bind the original ten icon containers, preserving their exact hit rectangles.
+for i,name in enumerate(('guide','party','quests','chat','shop','pull','events','boss','dungeon','radar'),8):
+ token=f'id="ref{i}"'
+ assert hud.count(token)==1,token
+ hud=hud.replace(token,f'id="go_{name}" class="action"')
+hud=re.sub(r'cursor:pointer;|animation:[^;]+;', '',hud)
 hud=hud.replace('height:47.64359%;z-index:10;', 'height:45%;z-index:10;')
 hud=hud.replace('left:16.84859%;top:1.72414%;width:32.11268%;height:98.27586%;','left:16.84859%;top:1.72414%;width:32.11268%;height:98.27586%;background-color:rgba(22,25,30,0.8);')
+tabs=''.join(f'<div id="channel{i}" class="tab">{name}</div>' for i,name in enumerate(('全部','航空学','生电','小队','系统')))
 out="""<!DOCTYPE html><html><head><meta name="aui-viewport" content="mode=browser"></head><body>"""+hud+"""
-<div id="feed" class="off"><div id="channel"></div><div id="lines"></div></div>
+<div id="feed" class="off">
+<div id="channel">"""+tabs+"""<div style="flex-grow:1;"></div><div id="fold" class="action">"""+raw(135).replace('position:absolute;', 'position:relative;').replace('width:100%;height:100%;','width:28px;height:28px;')+"""</div></div>
+<div id="lines"></div>
+<div id="compose" class="off"><input type="text" id="chatInput" maxlength="256" placeholder="输入消息或命令" /><div id="send" class="action">"""+raw(170).replace('position:absolute;','position:relative;').replace('width:100%;height:100%;','width:28px;height:28px;')+"""</div></div></div>
 </body><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background-color:transparent;font-family:default;color:#f0f2f5;}
 body,div,svg,canvas{pointer-events:none;}
 #feed{position:absolute;left:1.56%;bottom:8%;width:26%;padding:14px 20px;background-color:rgba(22,25,30,0.72);border:2px solid rgba(229,231,235,0.75);border-radius:6px;}
+#channel,#compose{display:flex;flex-direction:row;align-items:center;gap:8px;}
+#compose{margin-top:12px;background-color:rgba(0,0,0,0.45);}
+#compose.off{display:none;}
+#chatInput{font-size:23px;color:white;flex-grow:1;height:46px;padding:4px 10px;background-color:transparent;border:0;}
+.tab{color:#bfc4c9;padding:6px 11px;}
+.tab.active,#send{color:#14171a;background-color:#e9f93b;}
+#send,#fold{width:40px;height:40px;display:flex;justify-content:center;align-items:center;}
 #channel{color:#e9f93b;font-size:22px;padding-bottom:8px;border-bottom:1px solid #666;}
 #lines{font-size:22px;line-height:32px;white-space:pre-wrap;margin-top:10px;}
 #target,#objective{overflow:hidden;white-space:nowrap;}
@@ -53,4 +69,9 @@ body,div,svg,canvas{pointer-events:none;}
 </style></html>"""
 assert not any(x in out for x in ('ENDFIELD','RESERVED','霜穹','-4280','裂隙侵蚀','冰核巨构','>68%<','04:32','ref18'))
 (p/'tracking.html').write_text(out,encoding='utf8')
-
+interactive=out.replace('body,div,svg,canvas{pointer-events:none;}', '''
+svg,canvas,.action div,.tab div{pointer-events:none;}
+.action,.tab,#mission{pointer-events:auto;cursor:pointer;}
+.action:hover,.tab:hover,#mission:hover{background-color:rgba(233,249,59,0.26);}
+#chatInput{pointer-events:auto;cursor:text;}''')
+(p/'interaction.html').write_text(interactive,encoding='utf8')

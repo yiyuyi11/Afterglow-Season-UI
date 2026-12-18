@@ -31,7 +31,7 @@ public final class AfterglowUI {
     private boolean openShop;private int entry=-1;
     private static String tracked="";
     private final KeyMapping chat=bind("聊天",72), boss=bind("讨伐雷达",298), dungeon=bind("副本雷达",299);
-    private final FlightHud hud=new FlightHud(tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
+    private final FlightHud hud=new FlightHud(this::navigate,tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
     private Document toast;
     private long expires;
     public AfterglowUI(IEventBus bus){
@@ -42,13 +42,23 @@ public final class AfterglowUI {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,hud::message);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";hud.logout();openShop=false;entry=-1;});
     }
+    private void navigate(int icon){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||mc.getConnection()==null)return;
+        openShop=icon==4;
+        entry=switch(icon){case 0->3;case 1->4;case 5->2;case 6->1;case 7,9->0;case 8->6;default->-1;};
+        mc.getConnection().sendCommand("season");
+    }
+    private boolean wasAlt;
     private void hide(){if(toast!=null){toast.remove();toast=null;}}
     private void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
         if(toast!=null && (System.nanoTime()>expires || mc.options.hideGui || mc.screen!=null))hide();
         if(mc.getConnection()==null||!mc.getConnection().hasChannel(SeasonPanel.TYPE)){hud.close();return;}
         if(radar.consumeClick())hud.enabled=!hud.enabled;
-        if(chat.consumeClick()&&mc.screen==null)mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+        boolean alt=com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(),342);
+        hud.input(mc,alt&&!wasAlt&&mc.isWindowActive(),chat.consumeClick());
+        wasAlt=alt;
         hud.tick(mc,tracked);
         boolean market=purchase.consumeClick();
         int page=dungeon.consumeClick()?6:(open.consumeClick()||boss.consumeClick())?0:-1;

@@ -32,6 +32,14 @@ markup=(ui/"tracking.html").read_text(encoding="utf8")
 assert "pointer-events:none" in markup
 for marker in ["ENDFIELD","RESERVED","-4280","04:32","霜穹锚点","冰核巨构","裂隙侵蚀","data-screen="]:
     assert marker not in markup, marker
+controls=Controls('interaction.html')
+assert live.ids==controls.ids
+assert set('go_'+n for n in 'guide party quests chat shop pull events boss dungeon radar'.split()) <= controls.ids.keys()
+assert {'fold','chatInput','send',*(f'channel{i}' for i in range(5))} <= controls.ids.keys()
+interactive=(ui/'interaction.html').read_text(encoding='utf8')
+assert 'pointer-events:auto' in interactive and 'pointer-events:auto' not in markup
+assert 'type="text"' in interactive
+print("PASS passive HUD, ten original icon targets, five channel filters, compose/send/fold")
 import re
 ref = json.loads((ui / 'original.json').read_text(encoding='utf-8-sig'))
 assert {"sourceStage","sourceFx","sample","quests","store"} <= page.ids.keys()
