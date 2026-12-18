@@ -1,0 +1,36 @@
+{
+  "quest_id": "season_protocol:joint",
+  "title": "双服中继",
+  "objectives": [
+    {
+      "id": "entry",
+      "allowed_servers": [
+        "srv-aero"
+      ],
+      "event_type": "reentry",
+      "filter": "minecraft:overworld",
+      "target": 1,
+      "label": "主世界再入"
+    },
+    {
+      "id": "relay",
+      "allowed_servers": [
+        "srv-tech"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:repeater",
+      "target": 1,
+      "label": "合成中继器"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 600
+    }
+  ],
+  "category_label": "赛季",
+  "zone_label": "主世界 · 双服中继",
+  "description": "在航空学服从深空再入主世界，然后在生电服合成红石中继器。两项行动使用同一玩家身份记录，完成顺序不限。"
+}

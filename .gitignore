@@ -1,0 +1,10 @@
+build/
+dist/
+state/
+*.sqlite*
+*.log
+*.pyc
+__pycache__/
+season-node.json
+keys.json
+.env*

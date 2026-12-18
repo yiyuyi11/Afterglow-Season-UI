@@ -1,0 +1,6 @@
+{
+  "season_id":"frost_pilot_01",
+  "display":{"code":"PILOT 01","title":"霜穹协议 · 联合试航","theme_accent":"#E9F93B"},
+  "schedule":{"start_utc":"2026-01-01T00:00:00Z","end_utc":"2027-02-01T00:00:00Z"},
+  "offer":{"id":"courier","title":"跨界领航员","cost":400}
+}

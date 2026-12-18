@@ -1,0 +1,18 @@
+# Afterglow Season UI
+
+Minecraft 1.21.1 · NeoForge 21.1.268 · ApricityUI 1.3.2
+
+霜穹协议的跨服任务、积分兑换和 AUI 界面试验版。联机任务与采购读取赛季中枢，原稿预览的操作不结算。测试配置仅适用于同一主机的回环网络。
+
+[部署、构建和功能说明](season/README.md) · [客户端 UI](release/client) · [两端通用协议](release/common)
+
+安装时在 season 目录运行中枢脚本。客户端另装 ApricityUI，服务端无需 UI 模组。界面预览用 K 打开雷达、J 打开探索 HUD，O 和 F6 分别打开联机任务和采购。Esc 退出预览。
+
+## 验证
+
+在仓库根目录运行以下命令。
+
+    python -B season/test/ui_assets.py release/client/afterglow-ui-0.1.0.jar
+    python -B season/test/ledger.py
+
+预编译资源位于 season/assets。导入工具需要自备设计稿和 playwright-core。Java 构建需要 NeoForge 开发类路径，航空学双服测试还需要外部游戏环境。仓库不包含游戏实例、玩家存档、账户信息或密钥。

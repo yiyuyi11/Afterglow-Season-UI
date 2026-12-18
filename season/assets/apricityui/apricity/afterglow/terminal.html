@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser"></head>
+<body>
+<div id="quests" class="full">
+  <svg style="image-rendering:high-quality;position:absolute;top:72px;left:37.5%;width:25%;height:48px;transform-origin:50% 50%;transform:scale(4);pointer-events:none;opacity:0.2;" viewBox="0 0 1200 100" preserveAspectRatio="none" fill="none"><path d="M0,78 C180,42 360,88 580,50 C780,14 980,72 1200,32" stroke="#ffffff" data-design-width="0.8" stroke-width="1.3" opacity="0.615385"/><path d="M0,90 C210,55 390,96 610,60 C820,26 1010,80 1200,46" stroke="#ffffff" data-design-width="0.6" stroke-width="1.3" opacity="0.461538"/></svg>
+  <div class="header flex">
+    <div class="section"><span class="muted">//  </span>任务</div>
+    <div class="center flex"><div class="key">Q</div>
+      <div id="cat0" class="cat"><span class="circle">ALL</span></div>
+<div id="cat1" class="cat"><span class="char">主</span></div>
+<div id="cat2" class="cat"><span class="char">季</span></div>
+<div id="cat3" class="cat"><span class="char">副</span></div>
+<div id="cat4" class="cat"><span class="char">事</span></div>
+      <div class="key">E</div>
+    </div>
+    <div class="tools flex"><div id="shop" class="link">采购中心  F6</div><div class="close" id="exit">×</div></div>
+  </div>
+  <div class="wrap">
+    <div class="list">
+      <div class="slot" id="slot0">
+        <div id="group0" class="group flex"><span id="groupname0"></span><span class="grow"></span><span class="lime" id="phase0"></span></div>
+        <div id="item0" class="card flex">
+          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#1b2406" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#E9F93B"/></svg></div></div>
+          <div class="copy"><div class="name" id="name0"></div><div class="zone" id="zone0"></div></div>
+          <div class="limit flex" id="limit0"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
+        </div></div>
+<div class="slot" id="slot1">
+        <div id="group1" class="group flex"><span id="groupname1"></span><span class="grow"></span><span class="lime" id="phase1"></span></div>
+        <div id="item1" class="card flex">
+          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#1b2406" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#E9F93B"/></svg></div></div>
+          <div class="copy"><div class="name" id="name1"></div><div class="zone" id="zone1"></div></div>
+          <div class="limit flex" id="limit1"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
+        </div></div>
+<div class="slot" id="slot2">
+        <div id="group2" class="group flex"><span id="groupname2"></span><span class="grow"></span><span class="lime" id="phase2"></span></div>
+        <div id="item2" class="card flex">
+          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#1b2406" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#E9F93B"/></svg></div></div>
+          <div class="copy"><div class="name" id="name2"></div><div class="zone" id="zone2"></div></div>
+          <div class="limit flex" id="limit2"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
+        </div></div>
+<div class="slot" id="slot3">
+        <div id="group3" class="group flex"><span id="groupname3"></span><span class="grow"></span><span class="lime" id="phase3"></span></div>
+        <div id="item3" class="card flex">
+          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#1b2406" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#E9F93B"/></svg></div></div>
+          <div class="copy"><div class="name" id="name3"></div><div class="zone" id="zone3"></div></div>
+          <div class="limit flex" id="limit3"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
+        </div></div>
+<div class="slot" id="slot4">
+        <div id="group4" class="group flex"><span id="groupname4"></span><span class="grow"></span><span class="lime" id="phase4"></span></div>
+        <div id="item4" class="card flex">
+          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#1b2406" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#E9F93B"/></svg></div></div>
+          <div class="copy"><div class="name" id="name4"></div><div class="zone" id="zone4"></div></div>
+          <div class="limit flex" id="limit4"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
+        </div></div>
+        <div id="empty" class="off">此分类暂无任务</div>
+        <div id="paging" class="off"><span class="link" id="prev">←</span><span id="page"></span><span class="link" id="next">→</span></div>
+    </div>
+    <div class="detail" id="detail">
+      <div class="intro"><div id="qtitle"></div><div id="location" class="flex"><svg style="width:28px;height:28px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#e9f93b" stroke-width="2"/><path d="M12 0 V8 M12 16 V24 M0 12 H8 M16 12 H24" stroke="#e9f93b" stroke-width="2"/></svg><span id="zoneName"></span></div><div id="description"></div>
+        <div class="objective flex"><svg style="width:22px;height:22px;pointer-events:none;" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" stroke="#c7c9ca" stroke-width="2"/></svg><div id="objective"></div></div>
+      </div>
+      <div class="bottom">
+        <div id="timer" class="timer flex"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#f2f76a" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#f2f76a" stroke-width="2"/></svg><span id="remaining"></span></div>
+        <div class="caption">任务奖励</div>
+        <div class="prizes flex">
+          <div class="prize" id="prize0"><span id="pname0"></span><div class="coin"></div><span class="amount" id="amount0"></span></div><div class="prize" id="prize1"><span id="pname1"></span><div class="coin"></div><span class="amount" id="amount1"></span></div>
+        </div>
+        <div class="actions flex"><div class="grow"></div><div id="track" class="track flex"><div style="height:2px;width:40px;background-color:#8c9295;"></div><span id="trackText"></span><div class="normalBadge"><svg style="width:30px;height:30px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#15181b"/></svg></div><div class="chosenBadge"><svg style="width:30px;height:30px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ffffff" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#ffffff"/></svg></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="off" id="store">
+  <div class="tape t1"></div><div class="tape t2"></div>
+  <div class="shophead">
+    <div class="flex"><div class="section"><span class="muted">//  </span>采购中心</div><span class="grow"></span>
+    <div class="balance flex">协议积分　<span class="lime" id="pts"></span>　+</div><div class="balance" id="ingot">源石锭  250  +</div>
+    <div class="link" id="tasks">任务  O</div><div class="close" id="quit">×</div></div>
+    <div class="pills flex"><span class="key">Q</span><div id="tab0" class="pill">赛季兑换所</div><div id="tab1" class="pill">源石交易所</div><div id="tab2" class="pill">讨伐军需库</div><div id="tab3" class="pill">副本词缀所</div><div id="tab4" class="pill">信用交易所</div><span class="key">E</span></div>
+  </div>
+  <div class="market">
+    <div class="shelves"><div id="shelf0" class="shelf">赛季精选组合包</div><div id="shelf1" class="shelf">协议通行证补给</div><div id="shelf2" class="shelf">高危副本密钥<span class="new"> NEW </span></div><div id="shelf3" class="shelf">世界讨伐军需</div><div id="shelf4" class="shelf">周常限定兑换</div></div>
+    <div class="offers" id="offers">
+    <div class="product dark">
+      <svg style="image-rendering:high-quality;position:absolute;top:37.5%;left:37.5%;width:25%;height:25%;transform-origin:50% 50%;transform:scale(4);pointer-events:none;opacity:0.18;" viewBox="0 0 260 380" fill="none"><path d="M-20,110 C40,70 110,130 180,80 C220,50 250,60 280,45" stroke="#d0d4da" data-design-width="1" stroke-width="1.3" opacity="0.769231"/><path d="M-20,130 C50,90 120,145 190,95 C225,68 255,75 280,62" stroke="#c8ced6" data-design-width="0.8" stroke-width="1.3" opacity="0.615385"/><path d="M40,210 C80,170 160,165 210,195 C245,215 235,260 180,280 C120,300 50,275 40,210 Z" stroke="#c3cad4" data-design-width="0.9" stroke-width="1.3" opacity="0.692308"/></svg>
+<div class="ptop flex"><span>ENDFIELD  //  DATAPACK</span><span class="grow"></span><span class="limitnum" id="stock0"></span></div>
+      <div class="pbody"><div class="frame"><div class="diamond"><div class="core"></div></div></div>
+      <div class="desc" id="desc0"></div></div>
+      <div class="pfoot">
+        <div id="product0" class="prodname"></div>
+        <div class="price flex"><span class="grow"></span><span class="priceval" id="price0"></span><span>  协议积分</span></div>
+        <div class="buy" id="buy0"></div>
+      </div></div><div class="product silver">
+      <svg style="image-rendering:high-quality;position:absolute;top:37.5%;left:37.5%;width:25%;height:25%;transform-origin:50% 50%;transform:scale(4);pointer-events:none;opacity:0.18;" viewBox="0 0 260 380" fill="none"><path d="M-20,110 C40,70 110,130 180,80 C220,50 250,60 280,45" stroke="#d0d4da" data-design-width="1" stroke-width="1.3" opacity="0.769231"/><path d="M-20,130 C50,90 120,145 190,95 C225,68 255,75 280,62" stroke="#c8ced6" data-design-width="0.8" stroke-width="1.3" opacity="0.615385"/><path d="M40,210 C80,170 160,165 210,195 C245,215 235,260 180,280 C120,300 50,275 40,210 Z" stroke="#c3cad4" data-design-width="0.9" stroke-width="1.3" opacity="0.692308"/></svg>
+<div class="ptop flex"><span>ENDFIELD  //  DATAPACK</span><span class="grow"></span><span class="limitnum" id="stock1"></span></div>
+      <div class="pbody"><div class="frame"><div class="diamond"><div class="core"></div></div></div>
+      <div class="desc" id="desc1"></div></div>
+      <div class="pfoot">
+        <div id="product1" class="prodname"></div>
+        <div class="price flex"><span class="grow"></span><span class="priceval" id="price1"></span><span>  协议积分</span></div>
+        <div class="buy" id="buy1"></div>
+      </div></div><div class="product light">
+      <svg style="image-rendering:high-quality;position:absolute;top:37.5%;left:37.5%;width:25%;height:25%;transform-origin:50% 50%;transform:scale(4);pointer-events:none;opacity:0.18;" viewBox="0 0 260 380" fill="none"><path d="M-20,110 C40,70 110,130 180,80 C220,50 250,60 280,45" stroke="#d0d4da" data-design-width="1" stroke-width="1.3" opacity="0.769231"/><path d="M-20,130 C50,90 120,145 190,95 C225,68 255,75 280,62" stroke="#c8ced6" data-design-width="0.8" stroke-width="1.3" opacity="0.615385"/><path d="M40,210 C80,170 160,165 210,195 C245,215 235,260 180,280 C120,300 50,275 40,210 Z" stroke="#c3cad4" data-design-width="0.9" stroke-width="1.3" opacity="0.692308"/></svg>
+<div class="ptop flex"><span>ENDFIELD  //  DATAPACK</span><span class="grow"></span><span class="limitnum" id="stock2"></span></div>
+      <div class="pbody"><div class="frame"><div class="diamond"><div class="core"></div></div></div>
+      <div class="desc" id="desc2"></div></div>
+      <div class="pfoot">
+        <div id="product2" class="prodname"></div>
+        <div class="price flex"><span class="grow"></span><span class="priceval" id="price2"></span><span>  协议积分</span></div>
+        <div class="buy" id="buy2"></div>
+      </div></div>
+    </div>
+    <div class="off" id="sold">本期未开放此货架</div>
+  </div>
+</div>
+<div class="foot flex" id="terminalFoot"><span class="link" id="suite">终端雷达</span><span class="link" id="sample"></span><span class="link" id="refresh">同步</span><span id="notice"></span></div>
+<div id="sourceStage" class="off"></div><div id="sourceFx" class="off"></div></body>
+<style>
+html,body,.full{margin:0;width:100%;height:100%;overflow:hidden;}
+body{font-family:default;font-size:28px;color:#f0f2f5;background-color:transparent;}
+.full{position:relative;}
+#quests{background-color:#15191e;background:linear-gradient(180deg,#1b1e23 0%,#141619 52%,#0e1013 100%);}
+.flex{display:flex;flex-direction:row;align-items:center;}
+.grow{flex-grow:1;}
+.header{height:110px;padding:0 64px;border-bottom:2px solid rgba(255,255,255,0.15);justify-content:space-between;}
+.section{font-size:32px;font-weight:bold;}
+.muted,.zone,.key{color:#a1a6ae;}
+.center,.tools,.pills{gap:24px;}
+.center{position:absolute;left:50%;margin-left:-396px;top:0;height:110px;}
+.key{font-size:22px;border:2px solid #5e646b;padding:4px 12px;border-radius:4px;}
+.cat,.close,.circle,.emblem,.frame,.diamond,.prize,.pbody{display:flex;align-items:center;justify-content:center;}
+.cat{height:110px;width:106px;color:#aaafb4;cursor:pointer;font-size:26px;font-weight:bold;}
+.circle{border:2px solid #747980;width:54px;height:54px;border-radius:30px;font-size:21px;}
+.cat.on{color:#14171a;background-color:#f2f72e;}
+.cat.on .circle{color:#f2f72e;background-color:#14171a;border-color:#14171a;}
+.close{width:54px;height:54px;background-color:white;border-radius:28px;color:#171a1e;font-weight:bold;font-size:36px;cursor:pointer;}
+.link{font-size:24px;cursor:pointer;color:#b6bfc6;padding:10px 12px;}
+.link:hover,.lime,#location{color:#e9f93b;}
+.close:hover,.track:hover{background-color:#e9f93b;color:#14171a;}
+.wrap,.market{position:absolute;top:150px;bottom:48px;width:85%;max-width:2176px;left:7.5%;display:flex;flex-direction:row;gap:64px;}
+.list{width:31.3%;height:100%;overflow-y:auto;animation:leftIn 760ms ease-out both;}
+.slot{margin-bottom:16px;}
+.group{font-size:24px;color:#c9cdd2;margin:16px 0 12px 0;font-weight:bold;}
+.card{position:relative;overflow:hidden;height:132px;border-radius:6px;background-color:rgba(28,30,34,0.86);border:2px solid #393d43;cursor:pointer;}
+.card:hover{border-color:#7f848a;transform:translateX(4px);}
+.emblem{width:110px;height:132px;position:relative;border-left:6px solid #c5f028;}
+.card.selected{background-color:#292d31;background:linear-gradient(90deg,#455327,#2c2f34 32%,#22252a);border-color:#acaeb1;}
+.selected .emblem{background-color:#a2c82d;background:linear-gradient(90deg,#d5ff2e,rgba(162,209,28,0.62) 68%,transparent);border-left:0;}
+.glyph{font-size:46px;color:#575d62;}.selected .glyph{color:#354017;}
+.eye{position:absolute;top:58px;left:52px;width:8px;height:8px;border-radius:5px;background-color:#9aa2ac;}
+.selected .eye{background-color:#e9f93b;}
+.name{font-size:28px;font-weight:bold;}.zone{font-size:23px;margin-top:6px;}
+.limit{position:absolute;right:0;top:0;background-color:#e9f93b;color:#15181b;font-size:20px;padding:4px 15px;border-bottom-left-radius:6px;}
+.hatch{position:absolute;bottom:10px;right:16px;letter-spacing:-2px;color:#717479;font-size:20px;}
+.detail{width:65.5%;height:100%;position:relative;animation:rise 800ms ease-out both;}
+.intro{padding-top:12px;}
+#qtitle{font-size:48px;font-weight:bold;letter-spacing:2px;}
+#location{font-size:28px;font-weight:bold;margin-top:12px;}
+#description{font-size:28px;color:#cdd1d5;margin:24px 0 30px 0;line-height:46px;max-width:1344px;}
+.objective{padding:21px 32px;background-color:rgba(0,0,0,0.45);color:#ebeced;line-height:40px;white-space:pre-wrap;}
+.bottom{position:absolute;bottom:0;left:0;width:100%;animation:rise 840ms ease-out both;}
+.timer{padding:12px 26px;border-left:4px solid #e9f93b;color:#f2f76a;background-color:rgba(122,126,28,0.45);font-size:24px;}
+.caption{color:#a5abb2;font-size:24px;margin:24px 0 15px 0;}
+.prizes{gap:24px;padding:20px 32px;border-left:2px solid #72767a;background:linear-gradient(90deg,#2a2c30,transparent);}
+.prize{width:126px;height:126px;background-color:#23262c;border:2px solid #4c5156;color:#bdc3c9;font-size:20px;flex-direction:column;gap:6px;border-radius:4px;}
+.coin{width:44px;height:44px;border-radius:26px;border:2px solid #bcc837;background-color:#404629;}
+.amount{font-size:24px;font-weight:bold;color:white;}
+.actions{margin-top:38px;}
+.track{background-color:#f5f7fa;color:#14171a;border-radius:48px;padding:20px 62px;font-size:28px;font-weight:bold;cursor:pointer;}
+.tracked{background-color:#383a3d;color:#fff;}
+.foot{position:fixed;bottom:26px;left:7.5%;gap:12px;font-size:22px;color:#e9f93b;background-color:rgba(21,25,29,0.93);border-radius:5px;}
+#notice{padding-right:16px;}
+#paging{justify-content:center;gap:20px;}
+#empty{color:#bac1c6;margin-top:40px;}
+#store{background-color:#ccd1d7;background:linear-gradient(180deg,#d7dbe0,#c6cbd2);}
+.tape{position:absolute;background-color:#e9f93b;opacity:0.7;}
+.t1{width:130%;height:20px;left:-10%;top:36%;transform:rotate(-12deg);}
+.t2{height:150%;width:20px;left:50%;top:-12%;transform:rotate(14deg);}
+.shophead{position:relative;background-color:#1a1c20;padding:20px 56px 24px 56px;}
+.balance,.pill{font-size:24px;background-color:#32353a;border-radius:40px;padding:8px 22px;margin-right:12px;}
+.pills{margin-top:20px;gap:14px;}
+.pill{border:2px solid #45494e;padding:12px 32px;color:#d7dbdf;cursor:pointer;}
+.pill.on{color:#14171a;font-weight:bold;background-color:#e9f93b;background:linear-gradient(90deg,#d9f934,#ebf99b,#f3f5f7);}
+.market{top:220px;bottom:110px;gap:40px;}
+.shelves{width:17%;background-color:#eceeeb;border:2px solid #b5b9bd;border-radius:12px;padding:12px;animation:leftIn 720ms ease-out both;}
+.shelf{color:#2b3036;font-size:24px;padding:22px 18px;cursor:pointer;border-radius:8px;margin-bottom:8px;}
+.shelf.on{background-color:#565c64;color:#fff;font-weight:bold;}
+.new{color:#14171a;background-color:#e9f93b;font-size:18px;}
+.offers{position:absolute;left:20%;right:0;top:0;bottom:0;}
+.product.dark{left:0;}.product.silver{left:34%;}.product.light{left:68%;}
+.product{position:absolute;top:0;bottom:0;width:31.7%;border:2px solid #9ca0a5;border-radius:20px;overflow:hidden;animation:rise 820ms ease-out both;}
+.dark{background-color:#303946;background:linear-gradient(180deg,#1b1e24,#2d3644 48%,#7e8a99);}
+.silver{background-color:#56616c;background:linear-gradient(180deg,#272b32,#58606b 45%,#a8b1bc);}
+.light{background-color:#d4d8d6;background:linear-gradient(180deg,#eef0ee,#d4d8d6 50%,#989ea3);color:#181b1f;}
+.ptop{padding:30px 20px;font-size:18px;font-weight:bold;}
+.limitnum{background-color:rgba(0,0,0,0.25);padding:6px;color:#fff;font-size:18px;}
+.pbody{position:absolute;top:27%;width:100%;flex-direction:column;}
+.frame{width:190px;height:190px;border-radius:8px;background-color:rgba(0,0,0,0.2);border:2px solid rgba(255,255,255,0.3);}
+.diamond{height:76px;width:76px;border:4px solid #e9f93b;transform:rotate(45deg);}
+.core{width:32px;height:32px;background-color:#e9f93b;}
+.desc{font-size:22px;margin:32px 30px;text-align:center;line-height:32px;}
+.pfoot{position:absolute;bottom:0;width:100%;}
+.prodname,.price{text-align:right;padding-right:32px;font-size:24px;}
+.price{gap:10px;margin:6px 0 24px 0;}
+.priceval{font-size:60px;font-weight:bold;}
+.buy{padding:22px 0;text-align:center;background-color:rgba(0,0,0,0.28);font-weight:bold;font-size:24px;cursor:pointer;}
+.buy:hover,.pill:hover,.shelf:hover{background-color:#e9f93b;color:#14171a;}
+.disabled,.disabled:hover{background-color:rgba(0,0,0,0.35);color:#d9dce0;cursor:default;}
+#sold{font-size:36px;color:#23262c;margin:80px;}
+.off,#store.off,#quests.off,#detail.off,#offers.off{display:none;}
+@keyframes rise{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0px);}}
+@keyframes leftIn{from{opacity:0;transform:translateX(-36px);}to{opacity:1;transform:translateX(0px);}}
+.selected .normalBadge,.tracked .normalBadge,.chosenBadge{display:none;}
+.selected .chosenBadge,.tracked .chosenBadge{display:flex;}
+#location,.limit,.timer{gap:12px;}
+.track,.objective{gap:22px;}
+
+.ufnav{position:fixed;top:0;left:0;width:100%;height:78px;background-color:#0d0f12;border-bottom:2px solid #282c32;font-size:22px;justify-content:space-between;}
+.ufnav .ur{gap:8px;margin:0 28px;}
+.ufnav .ub{font-size:22px;color:#b5bbc2;background-color:transparent;padding:10px 17px;border:0;border-radius:4px;}
+.ufnav .sel,.ufnav .ub:hover,.previewTag{color:#14171a;background-color:#e9f93b;}
+.previewTag{padding:5px 14px;}
+#previewInfo{color:#e9f93b;}
+.uview{top:80px;height:94%;}
+#view5{top:0;height:100%;}
+
+.source{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;}#sourceStage{background-color:#111316;}#sourceFx{pointer-events:none;z-index:61;}#sourceFx div{pointer-events:none;}
+@keyframes efIn { 
+  0% { opacity: 0; transform: translateY(28px); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+@keyframes efSlideLeft { 
+  0% { opacity: 0; transform: translateX(-36px); }
+  100% { opacity: 1; transform: translateX(0px); }
+}
+@keyframes efSlideRight { 
+  0% { opacity: 0; transform: translateX(44px); }
+  100% { opacity: 1; transform: translateX(0px); }
+}
+@keyframes efWipeRight { 
+  0% { opacity: 0; clip-path: inset(0px 100% 0px 0px); }
+  100% { opacity: 1; clip-path: inset(0px); }
+}
+@keyframes efGlow { 
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+@keyframes efRadarPitch { 
+  0% { opacity: 0; transform: perspective(1800px) rotateX(54deg) scale(0.8); }
+  100% { opacity: 1; transform: perspective(1800px) rotateX(0deg) scale(1); }
+}
+@keyframes efTileFlash { 
+  0% { opacity: 0; transform: scale(0.96); }
+  35% { opacity: 0.78; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.02); }
+}
+@keyframes efPonderPop { 
+  0% { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 1; transform: translateX(0px); }
+}
+@keyframes efSlowSpin { 
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes efSlowSpinRev { 
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes efBreathe { 
+  0%, 100% { box-shadow: rgba(233, 249, 59, 0) 0px 0px 0px 0px; }
+  50% { box-shadow: rgba(233, 249, 59, 0.22) 0px 0px 36px 4px; }
+}
+@keyframes efCardReveal { 
+  0% { opacity: 0; transform: translateY(32px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+@keyframes trScanDown { 
+  0% { opacity: 0.9; transform: translateY(-100%); }
+  100% { opacity: 0; transform: translateY(110vh); }
+}
+@keyframes trYellowSlash { 
+  0% { opacity: 0; transform: translateX(-110%) skewX(-18deg); }
+  35% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(120%) skewX(-18deg); }
+}
+@keyframes trRadarPulse { 
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.18); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
+}
+@keyframes trCloseFade { 
+  0% { opacity: 0.38; }
+  100% { opacity: 0; }
+}
+.ef-tile {
+    opacity: 0;
+    background: rgba(236, 238, 235, 0.14);
+    border: 2px solid rgba(255, 255, 255, 0.04);
+  }
+  .ef-tile.waveHatch {
+    background: repeating-linear-gradient(-55deg, rgba(233, 249, 59, 0.16) 0 2px, rgba(255,255,255,0.06) 2px 10px);
+  }
+  .ef-tile.run {
+    animation: efTileFlash 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* 5 Distinct Transition Overlays (Per-Screen Signature Transitions) */
+  
+  
+  
+  
+  #fxLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 61;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .fx-scan {
+    position: absolute; left: 0; right: 0; top: 0; height: 180px;
+    background: linear-gradient(180deg, transparent 0%, rgba(233, 249, 59, 0.22) 88%, rgba(233, 249, 59, 0.85) 100%);
+    animation: trScanDown 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .fx-slash {
+    position: absolute; top: -10%; bottom: -10%; left: 0; width: 42%;
+    background: linear-gradient(90deg, transparent 0%, rgba(233, 249, 59, 0.28) 45%, rgba(255, 255, 255, 0.45) 75%, transparent 100%);
+    animation: trYellowSlash 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .fx-radar-ring {
+    position: absolute; left: 50%; top: 50%; width: 640px; height: 640px;
+    border-radius: 19998px;
+    border: 4px solid rgba(233, 249, 59, 0.75);
+    box-shadow: 0 0 56px rgba(233, 249, 59, 0.25) inset;
+    animation: trRadarPulse 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .fx-close-veil {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at center, transparent 30%, rgba(12, 14, 18, 0.75) 100%);
+    animation: trCloseFade 300ms ease-out forwards;
+  }
+  
+</style></html>
+

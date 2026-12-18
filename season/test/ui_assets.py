@@ -1,0 +1,59 @@
+"""Validate the resource paths and controls expected by the AUI screens, offline."""
+from collections import Counter
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+root = Path(__file__).resolve().parents[1]
+assets = root / "assets"
+ui = assets / "apricityui/apricity/afterglow"
+
+
+class Controls(HTMLParser):
+    def __init__(self, filename):
+        super().__init__()
+        self.ids = Counter()
+        self.feed((ui / filename).read_text(encoding="utf-8-sig"))
+        self.close()
+        assert all(n == 1 for n in self.ids.values()), self.ids.most_common(5)
+
+    def handle_starttag(self, tag, attrs):
+        ident = dict(attrs).get("id")
+        if ident:
+            self.ids[ident] += 1
+
+
+page = Controls("terminal.html")
+assert {"target", "place", "dock"} <= Controls("tracking.html").ids.keys()
+import re
+ref = json.loads((ui / 'original.json').read_text(encoding='utf-8-sig'))
+assert {"sourceStage","sourceFx","sample","quests","store"} <= page.ids.keys()
+for name,count in zip(('hud','quest','activity','radar','shop','gacha','tech','chunk'),(16,6,1,7,3,1,2,0)):
+    template = ref['layouts'][name]
+    assert template['doc'].count('<svg') == count, name
+    assert ref['fx'][name]
+    if name in ('activity','gacha'):
+        assert ref['fx'][name].count("ef-tile") == 40
+        delays = re.findall(r'animation-delay:([0-9.]+)(ms|s)',ref['fx'][name])
+        assert [round(float(t)*(1000 if unit=="s" else 1)) for t,unit in delays] == [
+            22*(i%8)+24*(i//8) for i in range(40)]
+for name in ['activity','gacha']:
+    assert 'scale(4)' in ref['layouts'][name]['doc'], "Avoid allocating 4x fullscreen SVG canvases"
+motion=(ui/'terminal.html').read_text(encoding='utf8')
+for key in ['efTileFlash','efRadarPitch','trScanDown','trYellowSlash','trCloseFade','trRadarPulse']:
+    assert '@keyframes '+key in motion, key
+assert 'efRadarPitch 0.48s' in ref['layouts']['radar']['doc']
+print("PASS matrix wave delays, radar timing and transition definitions")
+for name,template in ref["layouts"].items():
+    assert len(re.findall('id="ref[0-9]+"',template['doc']))==len(template['actions']), name
+    assert all(f'id="ref{i}"' in template['doc'] for i in range(len(template['actions']))), name
+print("PASS",len(ref['layouts']),"original template states")
+if len(sys.argv) > 1:
+    with ZipFile(sys.argv[1]) as jar:
+        assert "dev/afterglow/ui/Suite.class" in jar.namelist()
+        for file in ui.iterdir():
+            if file.is_file():
+                assert jar.read(file.relative_to(root).as_posix()) == file.read_bytes(), file
+print("PASS", len(page.ids), "unique AUI controls and resource bindings")
