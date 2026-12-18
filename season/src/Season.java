@@ -42,6 +42,7 @@ public final class Season {
     @SubscribeEvent public void commands(RegisterCommandsEvent e){
         e.getDispatcher().register(Commands.literal("season")
             .executes(c->request(c.getSource().getPlayerOrException(),"status",""))
+            .then(Commands.literal("hud").executes(c->request(c.getSource().getPlayerOrException(),"hud","")))
             .then(Commands.literal("buy").executes(c->request(c.getSource().getPlayerOrException(),"buy","")))
             .then(Commands.literal("chat").then(Commands.argument("message",StringArgumentType.greedyString())
                 .executes(c->request(c.getSource().getPlayerOrException(),"chat",StringArgumentType.getString(c,"message"))))));
@@ -49,7 +50,8 @@ public final class Season {
     private int request(ServerPlayer p,String op,String text){
         var b=bridge;
         if(b==null){p.sendSystemMessage(Component.literal("赛季联通未配置"));return 0;}
-        var m=b.message(p,op);
+        var m=b.message(p,op.equals("hud")?"status":op);
+        if(op.equals("hud"))m.addProperty("hud",true);
         if(op.equals("chat")){
             if(text.isBlank() || text.startsWith("/") || text.length()>180)return 0;
             m.addProperty("text",text);
@@ -141,7 +143,8 @@ public final class Season {
             if(r.has("error")){send(uid,Component.literal(r.get("error").getAsString()));return;}
             if(op.equals("chat"))return;
             String note=r.get("notice").getAsString();
-            if(op.equals("event") && note.isEmpty())return;
+            if(m.has("hud")||op.equals("event")&&note.isEmpty())op="hud";
+            r.addProperty("node",node);
             r.addProperty("op",op);
             String payload=r.toString();
             server.execute(()->{

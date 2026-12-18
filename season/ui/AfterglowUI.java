@@ -29,38 +29,29 @@ public final class AfterglowUI {
     private final KeyMapping radar=new KeyMapping("探索 HUD",KeyConflictContext.IN_GAME,
         com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,74,"Afterglow");
     private boolean openShop;private int entry=-1;
-    private String previous="";
     private static String tracked="";
-    private static Document tracker;
-    private static void removeTracker(){if(tracker!=null){tracker.remove();tracker=null;}}
+    private final KeyMapping chat=bind("聊天",72), boss=bind("讨伐雷达",298), dungeon=bind("副本雷达",299);
+    private final FlightHud hud=new FlightHud(tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
     private Document toast;
     private long expires;
     public AfterglowUI(IEventBus bus){
         SeasonPanel.display=this::receive;
-        bus.addListener((RegisterKeyMappingsEvent e)->{e.register(open);e.register(radar);e.register(purchase);e.register(quests);for(var k:tabs)e.register(k);});
+        bus.addListener((RegisterKeyMappingsEvent e)->{e.register(chat);e.register(boss);e.register(dungeon);e.register(open);e.register(radar);e.register(purchase);e.register(quests);for(var k:tabs)e.register(k);});
         NeoForge.EVENT_BUS.addListener(this::tick);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";removeTracker();openShop=false;entry=-1;});
+        NeoForge.EVENT_BUS.addListener(hud::layer);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,hud::message);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";hud.logout();openShop=false;entry=-1;});
     }
     private void hide(){if(toast!=null){toast.remove();toast=null;}}
     private void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
         if(toast!=null && (System.nanoTime()>expires || mc.options.hideGui || mc.screen!=null))hide();
-        if(mc.screen!=null || mc.options.hideGui || mc.player==null || mc.getConnection()==null ||
-                !mc.getConnection().hasChannel(SeasonPanel.TYPE))removeTracker();
-        else{
-            boolean create=tracker==null;
-            if(create)tracker=Document.create("afterglow/tracking.html");
-            String pos=Suite.location();
-            if(tracker!=null && (create || !previous.equals(pos))){
-                previous=pos;
-                tracker.getElementById("place").setTextContent(pos);
-                tracker.getElementById("target").setTextContent(tracked);
-                tracker.getElementById("target").setClassName(tracked.isEmpty()?"hidden":"tracked");
-                tracker.markDirty(7);
-            }
-        }
-        boolean market=purchase.consumeClick(),map=radar.consumeClick();
-        int page=map?5:open.consumeClick()?0:-1;
+        if(mc.getConnection()==null||!mc.getConnection().hasChannel(SeasonPanel.TYPE)){hud.close();return;}
+        if(radar.consumeClick())hud.enabled=!hud.enabled;
+        if(chat.consumeClick()&&mc.screen==null)mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+        hud.tick(mc,tracked);
+        boolean market=purchase.consumeClick();
+        int page=dungeon.consumeClick()?6:(open.consumeClick()||boss.consumeClick())?0:-1;
         for(int i=0;i<tabs.length;i++)if(tabs[i].consumeClick())page=i+1;
         if((quests.consumeClick()||market||page>=0) && mc.player!=null && mc.screen==null && mc.getConnection().hasChannel(SeasonPanel.TYPE)){
             openShop=market;entry=page;mc.getConnection().sendCommand("season");
@@ -71,10 +62,12 @@ public final class AfterglowUI {
         var mc=Minecraft.getInstance();
         if(mc.player==null)return;
         var data=JsonParser.parseString(json).getAsJsonObject();
+        hud.sync(data,tracked);
+        if("hud".equals(data.get("op").getAsString()))return;
         hide();
         if(mc.screen instanceof Terminal t){t.update(data);return;}
         if(data.get("op").getAsString().equals("status") && mc.screen==null){
-            mc.setScreen(new Terminal(data,openShop,entry));openShop=false;entry=-1;return;
+            mc.setScreen(new Terminal(data,openShop,entry,hud));openShop=false;entry=-1;return;
         }
         if(mc.screen!=null || mc.options.hideGui)return;
         toast=Document.create("afterglow/season.html");
@@ -95,10 +88,11 @@ public final class AfterglowUI {
         private record Quest(String id,String group,String cat,String title,String zone,String desc,
                              String objective,String timer,String[] rewards){}
         private final java.util.List<Quest> list=new java.util.ArrayList<>();
+        private final FlightHud playerHud;
         private Suite suite;
         private int firstRadar;
-        Terminal(JsonObject data,boolean market,int map){
-            super("afterglow/terminal.html");this.data=data;store=market;firstRadar=map;setPauseGame(false);setShowDefaultBackground(false);
+        Terminal(JsonObject data,boolean market,int map,FlightHud playerHud){
+            super("afterglow/terminal.html");this.playerHud=playerHud;this.data=data;store=market;firstRadar=map;setPauseGame(false);setShowDefaultBackground(false);
             try(var input=Minecraft.getInstance().getResourceManager().openAsReader(
                     net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/sample.json"))){
                 reference=JsonParser.parseReader(input).getAsJsonObject();
@@ -112,7 +106,7 @@ public final class AfterglowUI {
             if(bound!=getLinkedDocument()){
                 bound=getLinkedDocument();
                 suite=new Suite(bound);
-                if(firstRadar>=0){suite.open(firstRadar);firstRadar=-1;}
+                if(firstRadar==6){suite.openDungeon();firstRadar=-1;}else if(firstRadar>=0){suite.open(firstRadar);firstRadar=-1;}
                 click("exit",this::onClose);click("quit",this::onClose);
                 click("refresh",()->{sample=false;reset();request("season");});
                 click("sample",()->suite.open(store?7:6));
@@ -127,7 +121,7 @@ public final class AfterglowUI {
                     if(list.isEmpty())return;
                     Quest q=list.get(selected);
                     if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
-                    else{tracked=tracked.equals(q.title)?"":q.title;removeTracker();}
+                    else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
                     paint();
                 });
                 click("buy1",()->{
@@ -143,7 +137,8 @@ public final class AfterglowUI {
         private void category(int i){if(store){tab=Math.floorMod(i,5);shelf=0;}else{cat=Math.floorMod(i,5);page=selected=0;}confirm=false;paint();}
         private void reset(){cat=tab=shelf=page=selected=0;confirm=false;}
         @Override public boolean keyPressed(int key,int scan,int mods){
-            int dest=switch(key){case 75->0;case 297->1;case 296->2;case 85->3;case 78->4;case 74->5;default->-1;};
+            int dest=switch(key){case 75->0;case 297->1;case 296->2;case 85->3;case 78->4;default->-1;};
+            if(key==74){onClose();playerHud.enabled=true;return true;}
             if(dest>=0){suite.open(dest);return true;}
             if(suite.active()){
                 if(key==256){suite.leave();paint();return true;}

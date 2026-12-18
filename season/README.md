@@ -42,9 +42,9 @@ Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 / Python 3.11+。这是同一主�
 
 ## 八页终端与游玩 HUD
 
-客户端和服务端成功协商 season_protocol 后，K 打开雷达，J 打开探索 HUD，U 打开科技教程，N 打开区块小队，F7 打开寻访，F8 打开活动，也可以从任务或采购页左下「终端雷达」进入。通过顶部预览栏切换活动、寻访、教程、小队和探索 HUD，O 返回联机任务，F6 进入联机采购，Esc 退出预览，再按一次关闭。主界面左上实时显示维度和 X/Z，右侧为菜单图标提示。开启追踪后左侧增加任务名，打开菜单或 F1 时隐藏。HUD 不接管鼠标。按键冲突可在控制设置中改键。
+客户端和服务端成功协商 season_protocol 后，K 打开雷达，J 切换常驻 HUD，U 打开科技教程，N 打开区块小队，F7 打开寻访，F8 打开活动，也可以从任务或采购页左下「终端雷达」进入。通过顶部预览栏切换活动、寻访、教程和小队，O 返回联机任务，F6 进入联机采购，Esc 退出预览，再按一次关闭。主界面左上实时显示维度和 X/Z，右侧为菜单图标提示。开启追踪后左侧增加任务名，打开菜单或 F1 时隐藏。HUD 不接管鼠标。按键冲突可在控制设置中改键。
 
-雷达、活动、寻访、教程、领地小队和探索 HUD 交互层用于预览。模拟领取、保底、权限、区块配额和频道筛选仅在本次打开终端期间有效。预览聊天来自设计稿，不会发到服务器。探索预览按原稿显示示例坐标、任务、地图和事件。教程为分步图文，未启动 Create Ponder。集结按钮仅切换页面，未接入邀请、传送、常加载、实际抽卡或物品发奖。关闭预览后，常驻 HUD 只使用联机任务。
+雷达、活动、寻访、教程、领地小队用于预览。模拟领取、保底、权限、区块配额和频道筛选仅在本次打开终端期间有效。预览聊天来自设计稿，不会发到服务器。预览页的 HUD 入口直接返回游戏。教程为分步图文，未启动 Create Ponder。集结按钮仅切换页面，未接入邀请、传送、常加载、实际抽卡或物品发奖。关闭预览后，常驻 HUD 只使用联机任务。
 
 
 
@@ -52,8 +52,14 @@ Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 / Python 3.11+。这是同一主�
 
 原稿预览在 ApricityUI 内绘制。使用原稿的 render() 在 1280×720 排版，按元素导入矢量图、文字、计算样式、关键帧和转场。控件绑定使用 AUI 的事件接口。共 57 组页面状态。原稿预览使用示例数据，寻访结果为导入时生成的样例，不能用来结算。页面状态组合、字体、伪元素和 CSS 特效仍受运行时支持范围限制。联机任务和兑换保持独立，防止样稿操作改动真实账本。
 
-如更换原稿，在安装有 playwright-core 的开发环境中用 node season/transfer.cjs MC_Season_UI_Suite.html build/season/ref 重新导出。Chrome 可执行路径可通过环境变量 CHROME 设置。运行原稿时需要能访问 HTML 引用的 Tailwind 脚本。游戏运行时无需 Chrome 或网络字体。将 original.json 放入 season/assets/apricityui/apricity/afterglow，更新 terminal.html 中的转场样式后构建。运行 python -B season/test/ui_assets.py dist/Season/afterglow-ui-0.1.0.jar 检查模组资源。
+如更换原稿，在安装有 playwright-core 的开发环境中用 node season/transfer.cjs MC_Season_UI_Suite.html build/season/ref 重新导出。Chrome 可执行路径可通过环境变量 CHROME 设置。运行原稿时需要能访问 HTML 引用的 Tailwind 脚本。游戏运行时无需 Chrome 或网络字体。将 original.json 放入 season/assets/apricityui/apricity/afterglow，更新 terminal.html 中的转场样式，依次运行 python -B season/filter_waves.py 和 python -B season/import_hud.py 后构建。运行 python -B season/test/ui_assets.py dist/Season/afterglow-ui-0.1.0.jar 检查模组资源。
 
 ## 曲线抗锯齿
 
 重新导入后运行 python -B season/filter_waves.py，再构建客户端。保留曲线路径，对细线增加覆盖宽度并按原宽度补偿透明度，原始宽度存于 data-design-width。大画布按 1/4 布局尺寸交给 AUI 的 4 倍 SVG 栅格器，再按中心还原；预览按 1280×720 调校。
+
+## 实机 HUD
+
+进服自动叠加在游戏画面上，不打开菜单。J 切换显示，F1 和打开菜单时隐藏。H 调出原版聊天输入框，最近收到的聊天显示 9 秒。O 打开任务，点击追踪后显示任务和目标进度。F9 与 F10 分别打开讨伐和副本雷达预览。
+
+小地图只读取客户端已加载的地表区块，北向朝上，箭头跟随玩家朝向。无地表数据的区域留空。客户端每 15 秒通过 season hud 同步节点和任务进度。实机不显示预览导航、样例任务、假消息、模拟快捷栏和模拟世界事件。没有接入实时 Boss 或随机事件来源。

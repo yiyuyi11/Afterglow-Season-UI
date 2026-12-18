@@ -14,9 +14,9 @@ for name,src,out in [('season_protocol','src','dist/Season/season-protocol-0.1.1
         args=root/'cp.args'
         classpath=cp+(os.pathsep+str(aui)+os.pathsep+str(project/'dist/Season/season-protocol-0.1.1.jar') if src=='ui' else '')
         args.write_text('-cp "'+classpath.replace(chr(92),'/')+'"',encoding='utf-8')
-        subprocess.run(['javac','@'+str(args),'-proc:none','--release','21','-encoding','UTF-8','-d',root,*sorted((here/src).glob('*.java'))],check=True)
+        subprocess.run(['javac','@'+str(args),'-proc:none','-processorpath',str(root),'--release','21','-encoding','UTF-8','-d',root,*sorted((here/src).glob('*.java'))],check=True)
         with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
-            z.writestr('META-INF/neoforge.mods.toml',(here/('ui' if src=='ui' else 'src')/'neoforge.mods.toml').read_text().replace('season_protocol','season_fixture' if src=='test' else 'season_protocol'))
+            z.writestr('META-INF/neoforge.mods.toml',(here/('ui' if src=='ui' else 'src')/'neoforge.mods.toml').read_text(encoding="utf-8-sig").replace('season_protocol','season_fixture' if src=='test' else 'season_protocol'))
             for f in root.rglob('*.class'):z.write(f,f.relative_to(root))
             if src!='test':
                 z.write(project/'LICENSE','LICENSE')

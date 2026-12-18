@@ -26,7 +26,12 @@ class Controls(HTMLParser):
 
 
 page = Controls("terminal.html")
-assert {"target", "place", "dock"} <= Controls("tracking.html").ids.keys()
+live=Controls("tracking.html")
+assert {"target","node","dimension","coords","mission","objective","terrain","bearing","feed","lines","channel","radarKey","chatKey","pullKey","questKey","dungeonKey"} <= live.ids.keys()
+markup=(ui/"tracking.html").read_text(encoding="utf8")
+assert "pointer-events:none" in markup
+for marker in ["ENDFIELD","RESERVED","-4280","04:32","霜穹锚点","冰核巨构","裂隙侵蚀","data-screen="]:
+    assert marker not in markup, marker
 import re
 ref = json.loads((ui / 'original.json').read_text(encoding='utf-8-sig'))
 assert {"sourceStage","sourceFx","sample","quests","store"} <= page.ids.keys()

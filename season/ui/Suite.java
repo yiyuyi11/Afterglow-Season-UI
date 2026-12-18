@@ -44,6 +44,7 @@ final class Suite {
         stage.setClassName("off");fx.setClassName("off");
         doc.getElementById("terminalFoot").setClassName("foot flex");
     }
+    void openDungeon(){page("radar");show("dungeon");}
     void open(int i){page(pages[i]);}
     private void page(String name){
         screen=name;
@@ -84,7 +85,7 @@ final class Suite {
     }
     private void act(String k,String v,Element b){
         switch(k){
-            case "screen"->page(v);
+            case "screen"->{if(v.equals("hud"))Minecraft.getInstance().setScreen(null);else page(v);}
             case "qcat"->show(v.equals("ALL")?"quest":"cat"+v);
             case "qid"->{quest=v;show(v);}
             case "qTrackBtn"->{tracked=tracked.equals(quest)?"":quest;show(quest);}
