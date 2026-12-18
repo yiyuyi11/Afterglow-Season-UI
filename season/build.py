@@ -12,7 +12,9 @@ for name,src,out in [('season_protocol','src','dist/Season/season-protocol-0.1.1
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         args=root/'cp.args'
-        classpath=cp+(os.pathsep+str(aui)+os.pathsep+str(project/'dist/Season/season-protocol-0.1.1.jar') if src=='ui' else '')
+        jmapi=here/'journeymap-api-2.0.0.jar'
+        extra=(os.pathsep+str(aui)+os.pathsep+str(project/'dist/Season/season-protocol-0.1.1.jar')+(os.pathsep+str(jmapi) if jmapi.is_file() else '')) if src=='ui' else ''
+        classpath=cp+extra
         args.write_text('-cp "'+classpath.replace(chr(92),'/')+'"',encoding='utf-8')
         subprocess.run(['javac','@'+str(args),'-proc:none','-processorpath',str(root),'--release','21','-encoding','UTF-8','-d',root,*sorted((here/src).glob('*.java'))],check=True)
         with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:

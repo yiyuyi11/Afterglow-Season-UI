@@ -1,0 +1,293 @@
+{
+  "schema": 3,
+  "author": "Afterglow Endfield UI",
+  "name": "Endfield",
+  "directory": "endfield",
+  "container": {
+    "toolbar": {
+      "horizontal": {
+        "useThemeImages": false,
+        "prefix": "h",
+        "margin": 6,
+        "padding": 2,
+        "begin": {
+          "width": 4,
+          "height": 26,
+          "color": "#14171C",
+          "alpha": 0.88
+        },
+        "inner": {
+          "width": 26,
+          "height": 26,
+          "color": "#14171C",
+          "alpha": 0.88
+        },
+        "end": {
+          "width": 4,
+          "height": 26,
+          "color": "#14171C",
+          "alpha": 0.88
+        }
+      },
+      "vertical": {
+        "useThemeImages": false,
+        "prefix": "v",
+        "margin": 6,
+        "padding": 2,
+        "begin": {
+          "width": 26,
+          "height": 4,
+          "color": "#14171C",
+          "alpha": 0.88
+        },
+        "inner": {
+          "width": 26,
+          "height": 26,
+          "color": "#14171C",
+          "alpha": 0.88
+        },
+        "end": {
+          "width": 26,
+          "height": 4,
+          "color": "#14171C",
+          "alpha": 0.88
+        }
+      }
+    }
+  },
+  "control": {
+    "button": {
+      "useThemeImages": true,
+      "width": 24,
+      "height": 24,
+      "prefix": "flat_",
+      "tooltipOnStyle": "\u00a7e",
+      "tooltipOffStyle": "\u00a7f",
+      "tooltipDisabledStyle": "\u00a78\u00a7o",
+      "iconOn": {
+        "color": "#14171A",
+        "alpha": 1.0
+      },
+      "iconOff": {
+        "color": "#C4CCD6",
+        "alpha": 1.0
+      },
+      "iconHoverOn": {
+        "color": "#14171A",
+        "alpha": 1.0
+      },
+      "iconHoverOff": {
+        "color": "#E9F93B",
+        "alpha": 1.0
+      },
+      "iconDisabled": {
+        "color": "#4B525C",
+        "alpha": 1.0
+      },
+      "buttonOn": {
+        "color": "#E9F93B",
+        "alpha": 0.96
+      },
+      "buttonOff": {
+        "color": "#1E232B",
+        "alpha": 0.92
+      },
+      "buttonHoverOn": {
+        "color": "#F3FF6B",
+        "alpha": 1.0
+      },
+      "buttonHoverOff": {
+        "color": "#2B323D",
+        "alpha": 0.96
+      },
+      "buttonDisabled": {
+        "color": "#16191E",
+        "alpha": 0.7
+      }
+    },
+    "toggle": {
+      "useThemeImages": true,
+      "width": 24,
+      "height": 24,
+      "prefix": "flat_",
+      "tooltipOnStyle": "\u00a7e",
+      "tooltipOffStyle": "\u00a7f",
+      "tooltipDisabledStyle": "\u00a78\u00a7o",
+      "iconOn": {
+        "color": "#14171A",
+        "alpha": 1.0
+      },
+      "iconOff": {
+        "color": "#B4BDC8",
+        "alpha": 1.0
+      },
+      "iconHoverOn": {
+        "color": "#14171A",
+        "alpha": 1.0
+      },
+      "iconHoverOff": {
+        "color": "#E9F93B",
+        "alpha": 1.0
+      },
+      "iconDisabled": {
+        "color": "#4B525C",
+        "alpha": 1.0
+      },
+      "buttonOn": {
+        "color": "#E9F93B",
+        "alpha": 0.96
+      },
+      "buttonOff": {
+        "color": "#1E232B",
+        "alpha": 0.92
+      },
+      "buttonHoverOn": {
+        "color": "#F3FF6B",
+        "alpha": 1.0
+      },
+      "buttonHoverOff": {
+        "color": "#2B323D",
+        "alpha": 0.96
+      },
+      "buttonDisabled": {
+        "color": "#16191E",
+        "alpha": 0.7
+      }
+    }
+  },
+  "fullscreen": {
+    "background": {
+      "color": "#101318",
+      "alpha": 1.0
+    },
+    "statusLabel": {
+      "margin": 4,
+      "background": {
+        "color": "#14171C",
+        "alpha": 0.86
+      },
+      "foreground": {
+        "color": "#E9F93B",
+        "alpha": 1.0
+      },
+      "highlight": {
+        "color": "#FFFFFF",
+        "alpha": 1.0
+      },
+      "shadow": false
+    }
+  },
+  "icon": {
+    "width": 24,
+    "height": 24,
+    "color": "#FFFFFF",
+    "alpha": 1.0
+  },
+  "minimap": {
+    "circle": {
+      "rim256": {
+        "width": 256,
+        "height": 256,
+        "color": "#2A303A",
+        "alpha": 0.9
+      },
+      "mask256": {
+        "width": 256,
+        "height": 256,
+        "alpha": 1.0
+      },
+      "rim512": {
+        "width": 512,
+        "height": 512,
+        "color": "#2A303A",
+        "alpha": 0.9
+      },
+      "mask512": {
+        "width": 512,
+        "height": 512,
+        "alpha": 1.0
+      },
+      "margin": 8,
+      "labelTop": {
+        "margin": 2,
+        "background": {
+          "color": "#14171C",
+          "alpha": 0.85
+        },
+        "foreground": {
+          "color": "#E9F93B",
+          "alpha": 1.0
+        },
+        "highlight": {
+          "color": "#FFFFFF",
+          "alpha": 1.0
+        },
+        "shadow": false
+      },
+      "labelTopInside": false,
+      "labelBottom": {
+        "margin": 2,
+        "background": {
+          "color": "#14171C",
+          "alpha": 0.85
+        },
+        "foreground": {
+          "color": "#C8D0DA",
+          "alpha": 1.0
+        },
+        "highlight": {
+          "color": "#E9F93B",
+          "alpha": 1.0
+        },
+        "shadow": false
+      },
+      "labelBottomInside": false,
+      "compassLabel": {
+        "margin": 0,
+        "background": {
+          "alpha": 0.0
+        },
+        "foreground": {
+          "color": "#E9F93B",
+          "alpha": 1.0
+        },
+        "highlight": {
+          "color": "#FFFFFF",
+          "alpha": 1.0
+        },
+        "shadow": false
+      },
+      "compassPoint": {
+        "width": 18,
+        "height": 18,
+        "color": "#E9F93B",
+        "alpha": 1.0
+      },
+      "compassPointLabelPad": 4,
+      "compassPointOffset": -4.0,
+      "compassShowNorth": true,
+      "compassShowSouth": true,
+      "compassShowEast": true,
+      "compassShowWest": true,
+      "waypointOffset": 0.0,
+      "reticle": {
+        "color": "#E9F93B",
+        "alpha": 0.25
+      },
+      "reticleHeading": {
+        "color": "#E9F93B",
+        "alpha": 0.65
+      },
+      "reticleThickness": 1.5,
+      "reticleHeadingThickness": 2.0,
+      "reticleOffsetOuter": 12,
+      "reticleOffsetInner": 10,
+      "frame": {
+        "color": "#E9F93B",
+        "alpha": 0.85
+      },
+      "prefix": ""
+    },
+    "square": null
+  }
+}

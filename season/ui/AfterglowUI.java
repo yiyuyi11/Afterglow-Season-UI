@@ -1,12 +1,16 @@
 package dev.afterglow.ui;
 
 import com.google.gson.*;
+import java.nio.file.*;
 import java.util.StringJoiner;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.screen.ApricityScreen;
 import dev.afterglow.season.SeasonPanel;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -17,31 +21,129 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 @Mod(value="afterglow_ui",dist=Dist.CLIENT)
 public final class AfterglowUI {
     private final KeyMapping open=new KeyMapping("赛季终端",KeyConflictContext.IN_GAME,
-        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,75,"Afterglow");
+        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,77,"Afterglow");
     private final KeyMapping purchase=new KeyMapping("采购中心",KeyConflictContext.IN_GAME,
         com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,295,"Afterglow");
     private final KeyMapping quests=new KeyMapping("任务",KeyConflictContext.IN_GAME,
-        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,79,"Afterglow");
-    private final KeyMapping[] tabs={bind("活动",297),bind("寻访",296),bind("科技教程",85),bind("区块小队",78)};
+        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,73,"Afterglow");
+    private final KeyMapping[] tabs={bind("活动",297),bind("寻访",296),bind("科技教程",85),bind("区块小队",91)};
     private static KeyMapping bind(String name,int code){
         return new KeyMapping(name,KeyConflictContext.IN_GAME,com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,code,"Afterglow");
     }
     private final KeyMapping radar=new KeyMapping("探索 HUD",KeyConflictContext.IN_GAME,
-        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,74,"Afterglow");
+        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,86,"Afterglow");
     private boolean openShop;private int entry=-1;
     private long openFallbackAt;
+    private static boolean escOpensTerminal=true;
+    private static boolean bypassPauseOnce=false;
+    static float minimapScale=1.0f;
+    static float minimapZoom=1.0f;
+    private final KeyMapping mapGrow=bind("放大探索小地图",266), mapShrink=bind("缩小探索小地图",267);
+    private final KeyMapping zoomIn=bind("小地图比例放大",93), zoomOut=bind("小地图比例缩小",92);
+    private static final Path CONFIG_PATH=Path.of("config","afterglow-ui.json");
     private static String tracked="";
     private final KeyMapping chat=bind("聊天",72), boss=bind("讨伐雷达",298), dungeon=bind("副本雷达",299);
     private final FlightHud hud=new FlightHud(this::navigate,tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
     private Document toast;
     private long expires;
+    private static void loadConfig(){
+        try{
+            if(Files.isRegularFile(CONFIG_PATH)){
+                var o=JsonParser.parseString(Files.readString(CONFIG_PATH)).getAsJsonObject();
+                if(o.has("escOpensTerminal"))escOpensTerminal=o.get("escOpensTerminal").getAsBoolean();
+                if(o.has("takeOverMinimap"))JourneyMapBridge.setTakeOverMinimap(o.get("takeOverMinimap").getAsBoolean());
+                if(o.has("minimapScale"))minimapScale=Math.max(0.7f,Math.min(1.6f,o.get("minimapScale").getAsFloat()));
+                if(o.has("minimapZoom"))minimapZoom=Math.max(0.5f,Math.min(2.5f,o.get("minimapZoom").getAsFloat()));
+            }else saveConfig();
+        }catch(Exception ignored){}
+    }
+    private static void saveConfig(){
+        try{
+            Files.createDirectories(CONFIG_PATH.getParent());
+            var o=new JsonObject();
+            o.addProperty("escOpensTerminal",escOpensTerminal);
+            o.addProperty("takeOverMinimap",JourneyMapBridge.isTakeOverMinimap());
+            o.addProperty("minimapScale",minimapScale);
+            o.addProperty("minimapZoom",minimapZoom);
+            Files.writeString(CONFIG_PATH,new GsonBuilder().setPrettyPrinting().create().toJson(o));
+        }catch(Exception ignored){}
+    }
     public AfterglowUI(IEventBus bus){
+        loadConfig();
         SeasonPanel.display=this::receive;
-        bus.addListener((RegisterKeyMappingsEvent e)->{e.register(chat);e.register(boss);e.register(dungeon);e.register(open);e.register(radar);e.register(purchase);e.register(quests);for(var k:tabs)e.register(k);});
+        bus.addListener((RegisterKeyMappingsEvent e)->{e.register(chat);e.register(boss);e.register(dungeon);e.register(open);e.register(radar);e.register(purchase);e.register(quests);e.register(mapGrow);e.register(mapShrink);e.register(zoomIn);e.register(zoomOut);for(var k:tabs)e.register(k);});
         NeoForge.EVENT_BUS.addListener(this::tick);
+        NeoForge.EVENT_BUS.addListener(this::screenOpening);
+        NeoForge.EVENT_BUS.addListener(this::clientCommands);
         NeoForge.EVENT_BUS.addListener(hud::layer);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,hud::message);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";hud.logout();openShop=false;entry=-1;});
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";hud.logout();openShop=false;entry=-1;bypassPauseOnce=false;});
+    }
+    private void clientCommands(RegisterClientCommandsEvent e){
+        e.getDispatcher().register(Commands.literal("agui")
+            .then(Commands.literal("esc").executes(ctx->{
+                escOpensTerminal=!escOpensTerminal;
+                saveConfig();
+                var p=Minecraft.getInstance().player;
+                if(p!=null)p.displayClientMessage(Component.literal("ESC 优先打开终末地终端已"+(escOpensTerminal?"开启（Shift+ESC 打开原版暂停）":"关闭（恢复原版 ESC）")),false);
+                return 1;
+            }))
+            .then(Commands.literal("jm").executes(ctx->{
+                boolean next=!JourneyMapBridge.isTakeOverMinimap();
+                JourneyMapBridge.setTakeOverMinimap(next);
+                saveConfig();
+                var p=Minecraft.getInstance().player;
+                if(p!=null)p.displayClientMessage(Component.literal("JourneyMap 小地图接管模式已"+(next?"开启（使用终末地小地图）":"关闭（恢复 JourneyMap 原生小地图）")),false);
+                return 1;
+            }))
+            .then(Commands.literal("map").executes(ctx->{
+                if(!JourneyMapBridge.openFullscreenMap()){
+                    var p=Minecraft.getInstance().player;
+                    if(p!=null)p.displayClientMessage(Component.literal("[协议终端] 未检测到 JourneyMap 模组"),false);
+                }
+                return 1;
+            }))
+            .then(Commands.literal("mapsize")
+                .then(Commands.literal("small").executes(ctx->setMapSize(0.8f)))
+                .then(Commands.literal("medium").executes(ctx->setMapSize(1.0f)))
+                .then(Commands.literal("large").executes(ctx->setMapSize(1.35f)))
+                .then(Commands.argument("scale",com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.7f,1.6f))
+                    .executes(ctx->setMapSize(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx,"scale")))))
+            .then(Commands.literal("mapzoom")
+                .then(Commands.argument("zoom",com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.5f,2.5f))
+                    .executes(ctx->setMapZoom(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx,"zoom"))))));
+    }
+    private static int setMapZoom(float z){
+        minimapZoom=Math.max(0.5f,Math.min(2.5f,Math.round(z*20f)/20f));
+        saveConfig();
+        var p=Minecraft.getInstance().player;
+        int radius=(int)Math.round(46.0/minimapZoom);
+        if(p!=null)p.displayClientMessage(Component.literal(String.format("[小地图] 地图比例 %.2fx（视野半径 %d 格，] / \\ 实时缩放）",minimapZoom,radius)),true);
+        return 1;
+    }
+    private static int setMapSize(float s){
+        minimapScale=Math.max(0.7f,Math.min(1.6f,Math.round(s*20f)/20f));
+        saveConfig();
+        var p=Minecraft.getInstance().player;
+        if(p!=null)p.displayClientMessage(Component.literal(String.format("[小地图] 尺寸 %.0f%%（PageUp / PageDown 实时调整）",minimapScale*100f)),true);
+        return 1;
+    }
+    static void openVanillaPause(Minecraft mc){
+        bypassPauseOnce=true;
+        mc.setScreen(new PauseScreen(true));
+    }
+    private void screenOpening(ScreenEvent.Opening e){
+        if(!(e.getNewScreen() instanceof PauseScreen))return;
+        if(bypassPauseOnce){bypassPauseOnce=false;return;}
+        var mc=Minecraft.getInstance();
+        if(!escOpensTerminal || mc.player==null || mc.level==null)return;
+        long win=mc.getWindow().getWindow();
+        boolean shift=com.mojang.blaze3d.platform.InputConstants.isKeyDown(win,340)
+            || com.mojang.blaze3d.platform.InputConstants.isKeyDown(win,344);
+        if(shift)return;
+        e.setCanceled(true);
+        openShop=false;entry=0;
+        requestOrPreview(mc);
     }
     private void navigate(int icon){
         var mc=Minecraft.getInstance();
@@ -84,6 +186,10 @@ public final class AfterglowUI {
         if(openFallbackAt!=0 && System.nanoTime()>openFallbackAt && mc.screen==null){
             openOfflineTerminal(mc);
         }
+        while(mapGrow.consumeClick()){setMapSize(minimapScale+0.15f);}
+        while(mapShrink.consumeClick()){setMapSize(minimapScale-0.15f);}
+        while(zoomIn.consumeClick()){setMapZoom(minimapZoom+0.25f);}
+        while(zoomOut.consumeClick()){setMapZoom(minimapZoom-0.25f);}
         if(radar.consumeClick())hud.enabled=!hud.enabled;
         boolean alt=com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(),342);
         hud.input(mc,alt&&!wasAlt&&mc.isWindowActive(),chat.consumeClick());
@@ -178,6 +284,11 @@ public final class AfterglowUI {
         private void category(int i){if(store){tab=Math.floorMod(i,5);shelf=0;}else{cat=Math.floorMod(i,5);page=selected=0;}confirm=false;paint();}
         private void reset(){cat=tab=shelf=page=selected=0;confirm=false;}
         @Override public boolean keyPressed(int key,int scan,int mods){
+            if(key==256 && (mods & 1)!=0){
+                bypassPauseOnce=true;
+                minecraft.setScreen(new PauseScreen(true));
+                return true;
+            }
             if(key==74){onClose();playerHud.enabled=true;return true;}
             if(key==299){
                 if(suite.active()&&suite.isDungeon()){onClose();return true;}
