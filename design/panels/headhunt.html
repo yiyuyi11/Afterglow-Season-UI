@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 04 HEADHUNT · 寻访（活动与主视觉）。当期池的主题色整页接管：铜绿星限定池取地区青，复刻池取紫，常驻池退回中性灰。
+ * 外壳、页签、保底与行动对保持系统色。主角是斜楔上的立绘占位，偏右；左缘寻访池，右缘保底，右下一白一黄的 ×1 / ×10。 */
+.view { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+.v-teal { --th: #06a2a2; --th-a: rgba(6, 162, 162, 0.88); }
+.v-violet { --th: #904ef0; --th-a: rgba(144, 78, 240, 0.86); }
+.v-std { --th: #626262; --th-a: rgba(98, 98, 98, 0.9); }
+.c-teal { --th: #06a2a2; } .c-violet { --th: #904ef0; } .c-std { --th: #8a8a8a; }
+
+/* 背景层：星球渲染图压暗，左侧给文字让出深底 */
+.bgimg { left: 0; top: 0; width: 1920px; height: 1080px; background-size: cover; background-position: 50% 50%; animation: ag-fade 900ms ease-out both; }
+.v-teal .bgimg { background-image: url("../assets/verdigris.jpg"); }
+.v-violet .bgimg { background-image: url("../assets/gloam.jpg"); }
+.veil { left: 0; top: 0; width: 1920px; height: 1080px; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.92) 24%, rgba(20, 20, 20, 0.5) 50%, rgba(20, 20, 20, 0.66) 74%, rgba(20, 20, 20, 0.96) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.55) 0%, rgba(20, 20, 20, 0) 18%, rgba(20, 20, 20, 0) 70%, rgba(20, 20, 20, 0.92) 100%); }
+/* 主题色斜楔：整页接管的那一块；右缘一条平行的墨色斜纹带 */
+.wedge { left: 640px; top: 0; width: 920px; height: 1080px; background-color: var(--th-a); clip-path: polygon(360px 0, 920px 0, 560px 1080px, 0 1080px); animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both; }
+.wedge .str { position: absolute; left: 0; top: 0; width: 920px; height: 1080px; clip-path: polygon(796px 0, 920px 0, 560px 1080px, 436px 1080px); }
+.wedge .sh { position: absolute; left: 0; top: 0; width: 920px; height: 1080px; background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.38) 100%); }
+.sliver { left: 1574px; top: 0; width: 400px; height: 1080px; background-color: var(--th); clip-path: polygon(0 0, 6px 0, -354px 1080px, -360px 1080px); opacity: 0.7; }
+/* 巨型描边标题：背景平面，被立绘压住一部分 */
+.gt { left: 368px; top: 164px; font-size: 176px; line-height: 0.96; letter-spacing: -0.02em; white-space: nowrap; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.42); text-stroke: 2px rgba(255, 255, 255, 0.42); animation: ag-far 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+.v-std .gt { font-size: 140px; }
+/* 立绘占位：几何剪影 + 构造线，如实标注 */
+.art { left: 760px; top: 80px; width: 720px; height: 1000px; background-color: transparent; }
+.art svg { position: absolute; left: 0; top: 0; width: 720px; height: 1000px; }
+.art .fig { animation: ag-flash 600ms linear 200ms both; }
+.alb { left: 1034px; top: 112px; gap: 6px; animation: ag-fade 300ms ease-out 600ms both; }
+.alb span { height: 22px; padding: 0 8px; background-color: #141414; color: #b3b3b3; font-family: var(--f-tech); font-size: 11px; letter-spacing: 0.06em; line-height: 22px; text-transform: uppercase; white-space: nowrap; }
+.alb b { height: 22px; padding: 0 8px; background-color: #fafafa; color: #191919; font-size: 12px; font-weight: bold; line-height: 22px; white-space: nowrap; }
+
+/* 左侧文字块：池名、时间、说明 */
+.tb { left: 392px; top: 132px; width: 500px; }
+.tb .cn { margin-top: 216px; font-size: 104px; font-weight: bold; line-height: 1.1; letter-spacing: 0.02em; }
+.tb .sub { margin-top: 18px; gap: 14px; }
+.tb .sub b { font-size: 22px; line-height: 1; }
+.tb .sub span { font-family: var(--f-label); font-size: 13px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.tb .meta { margin-top: 18px; gap: 12px; }
+.tb .date { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
+.tb .desc { margin-top: 18px; width: 470px; font-size: 17px; line-height: 1.65; color: var(--ink2); }
+.tb .desc b { color: var(--ink); }
+
+/* 概率提升：左缘稀有度色条 + 自左消散的稀有度渐变 */
+.upl { left: 392px; top: 690px; width: 488px; }
+.hd { height: 24px; gap: 10px; margin-bottom: 10px; }
+.up { position: relative; height: 60px; margin-bottom: 6px; padding: 0 16px 0 20px; gap: 14px; background-color: rgba(20, 20, 20, 0.84); color: var(--ink); cursor: pointer; transition: background-color 200ms ease, padding 300ms ease; }
+.up .rb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.up .rg { position: absolute; left: 4px; top: 0; bottom: 0; width: 180px; }
+.up.r4 .rb { background-color: var(--r4); } .up.r4 .rg { background-image: linear-gradient(90deg, rgba(252, 108, 0, 0.3), rgba(252, 108, 0, 0)); }
+.up.r3 .rb { background-color: var(--r3); } .up.r3 .rg { background-image: linear-gradient(90deg, rgba(252, 186, 0, 0.24), rgba(252, 186, 0, 0)); }
+.up.r2 .rb { background-color: var(--r2); } .up.r2 .rg { background-image: linear-gradient(90deg, rgba(144, 78, 246, 0.3), rgba(144, 78, 246, 0)); }
+.av { position: relative; width: 40px; height: 40px; border-radius: 40px; background-color: #383838; overflow: hidden; flex-shrink: 0; }
+.av i { position: absolute; left: 14px; top: 7px; width: 12px; height: 12px; border-radius: 12px; background-color: #8a8a8a; }
+.av b { position: absolute; left: 7px; top: 21px; width: 26px; height: 24px; border-radius: 13px; background-color: #8a8a8a; }
+.up .nm .n { font-size: 19px; font-weight: bold; line-height: 1; }
+.up .nm .e { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 7px; white-space: nowrap; }
+.pips { gap: 4px; }
+.pips i { display: block; width: 6px; height: 6px; transform: rotate(45deg); }
+.r4 .pips i { background-color: var(--r4); } .r3 .pips i { background-color: var(--r3); } .r2 .pips i { background-color: var(--r2); } .r1 .pips i { background-color: var(--r1); }
+.up .pc { width: 64px; text-align: right; font-family: var(--f-tech); font-size: 22px; line-height: 1; }
+.up .pc small { font-size: 13px; color: var(--ink3); }
+.up .ar { width: 0; height: 12px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.up .ar i { display: block; width: 10px; height: 12px; background-color: #fafafa; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.up:hover { background-color: rgba(56, 56, 56, 0.94); padding: 0 12px 0 20px; }
+.up:hover .ar { width: 10px; opacity: 1; }
+
+/* 左缘：寻访池竖向页签。选中 = 白色反转 + 主题色边条 + 箭头让位 */
+.bans { left: 32px; top: 128px; width: 304px; }
+.bt { position: relative; height: 128px; margin-bottom: 10px; padding: 0 14px 0 12px; gap: 16px; background-color: rgba(31, 31, 31, 0.88); color: var(--ink); cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.bt .eb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--th); opacity: 0; transition: opacity 200ms ease; }
+.bt .tn { position: relative; width: 84px; height: 104px; background-color: #0c0c0c; overflow: hidden; flex-shrink: 0; }
+.bt .tn .w { position: absolute; left: 0; top: 0; width: 84px; height: 104px; background-color: var(--th); clip-path: polygon(44px 0, 84px 0, 46px 104px, 6px 104px); }
+.bt .tn .h { position: absolute; left: 36px; top: 22px; width: 18px; height: 18px; border-radius: 18px; background-color: #141414; }
+.bt .tn .b { position: absolute; left: 24px; top: 42px; width: 42px; height: 62px; background-color: #141414; clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%); }
+.bt .ty { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; transition: color 200ms ease; }
+.bt .nm { font-size: 22px; font-weight: bold; line-height: 1; margin-top: 9px; }
+.bt .ne { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 6px; transition: color 200ms ease; }
+.bt .timer, .bt .tag { margin-top: 12px; align-self: flex-start; }
+.bt .ar { width: 0; height: 14px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.bt .ar i { display: block; width: 12px; height: 14px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bt:hover { background-color: rgba(56, 56, 56, 0.94); }
+.bt.on { background-color: #fafafa; color: #191919; padding: 0 12px 0 16px; }
+.bt.on .eb { opacity: 1; }
+.bt.on .ty, .bt.on .ne { color: #626262; }
+.bt.on .ar { width: 12px; opacity: 1; }
+.bt.on .timer { background-color: rgba(0, 127, 67, 0.12); color: #007f43; } .bt.on .timer i { background-color: #007f43; }
+.bt.on .timer.warn { background-color: rgba(183, 78, 0, 0.12); color: #b74e00; } .bt.on .timer.warn i { background-color: #b74e00; }
+.bt.on .tag.line { color: #484848; border-color: #b3b3b3; }
+
+/* 右缘：保底 */
+.pity { left: 1544px; top: 132px; width: 336px; }
+.pity .pl { font-size: 16px; color: var(--ink2); margin-top: 20px; line-height: 1; }
+.pity .pn { align-items: flex-end; gap: 10px; margin-top: 12px; }
+.pity .pn b { font-family: var(--f-tech); font-size: 104px; font-weight: normal; line-height: 0.78; }
+.pity .pn span { font-size: 20px; font-weight: bold; line-height: 1; }
+.pity .prog { margin-top: 22px; }
+.pity .prog i { animation: ag-draw 600ms ease-out 500ms both; }
+.pity .pm { margin-top: 10px; font-family: var(--f-tech); font-size: 14px; color: var(--ink2); line-height: 1; }
+.pity .pm b { color: var(--ink); font-weight: normal; font-size: 18px; }
+.pity .g2 { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pity .g2 .tx { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+.lks { left: 1544px; top: 512px; width: 336px; }
+.lk { position: relative; height: 52px; margin-bottom: 8px; padding: 0 18px 0 18px; gap: 14px; background-color: rgba(31, 31, 31, 0.88); color: var(--ink); cursor: pointer; transition: background-color 200ms ease; }
+.lk .c { font-size: 17px; font-weight: bold; line-height: 1; }
+.lk .e { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.lk .n { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; }
+.lk:hover { background-color: rgba(56, 56, 56, 0.94); }
+
+/* 右下：一白一黄的行动对，带巨型描边数字 */
+.pnote { left: 1084px; top: 818px; width: 796px; height: 34px; padding: 0 14px 0 6px; gap: 12px; background-color: rgba(20, 20, 20, 0.92); animation: ag-fade 300ms ease-out 600ms both; }
+.pnote .t { font-size: 14px; color: var(--ink2); line-height: 1; white-space: nowrap; }
+.pnote .t-micro { color: var(--ink3); }
+.pull { left: 1084px; top: 860px; gap: 16px; animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both; }
+.pb { position: relative; height: 128px; padding: 24px 28px 0 28px; overflow: hidden; cursor: pointer; color: #191919;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); transition: background-color 200ms ease, color 200ms ease; }
+.pb.one { width: 360px; background-color: #fafafa; }
+.pb.ten { width: 420px; background-color: var(--signal); }
+.pb .dg { position: absolute; right: 18px; top: -18px; font-family: var(--f-display); font-size: 200px; line-height: 1; letter-spacing: -0.04em; color: transparent;
+  -webkit-text-stroke: 2px rgba(25, 25, 25, 0.22); text-stroke: 2px rgba(25, 25, 25, 0.22); pointer-events: none; transition: transform 300ms ease; }
+.pb .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #626262; line-height: 1; transition: color 200ms ease; }
+.pb.ten .en { color: #5c5500; }
+.pb .cn { position: relative; font-size: 30px; font-weight: bold; line-height: 1; margin-top: 10px; }
+.pb .cost { position: relative; margin-top: 16px; gap: 8px; }
+.pb .ci { width: 24px; height: 24px; border-radius: 24px; background-color: #191919; display: flex; align-items: center; justify-content: center; }
+.pb .ci i { display: block; width: 10px; height: 10px; border-radius: 10px; background-color: var(--r1); }
+.pb .cost b { font-family: var(--f-tech); font-size: 24px; font-weight: normal; line-height: 1; }
+.pb .cost span { font-size: 14px; color: #484848; line-height: 1; transition: color 200ms ease; }
+.pb .perk { position: absolute; right: 24px; bottom: 26px; background-color: #191919; color: #fafafa; }
+.pb .arr { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border: 0 solid #191919; border-top-width: 3px; border-right-width: 3px; transform: rotate(45deg); }
+.pb .go2 { position: absolute; right: 28px; top: 26px; width: 20px; height: 20px; transition: transform 300ms ease; }
+.pb.one:hover { background-color: #191919; color: #fafafa; }
+.pb.one:hover .en, .pb.one:hover .cost span { color: #b3b3b3; }
+.pb.one:hover .ci { background-color: #fafafa; }
+.pb.one:hover .arr { border-color: #fafafa; }
+.pb.one:hover .dg { -webkit-text-stroke: 2px rgba(255, 255, 255, 0.24); text-stroke: 2px rgba(255, 255, 255, 0.24); }
+.pb.ten:hover { background-color: #fff35c; }
+.pb:hover .go2 { transform: translateX(6px); }
+.pb:hover .dg { transform: translateX(-8px); }
+.pb.one:active { background-color: #383838; }
+.pb.ten:active { background-color: var(--signal-press); }
+
+/* 浮层：概率公示、寻访记录、寻访确认 */
+.ovl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 300; }
+.ovl .scrim { animation: ag-fade 200ms ease-out both; }
+.dlg { left: 480px; top: 168px; width: 960px; animation: ag-rise 300ms ease-out both; }
+.dlg.sm { left: 600px; top: 270px; width: 720px; }
+.dh { position: relative; height: 72px; padding: 0 16px 0 28px; gap: 20px; border-bottom: 1px solid var(--line); }
+.dh .ttl { font-size: 24px; font-weight: bold; line-height: 1; }
+.dh .t-label { margin-top: 8px; }
+.dt { height: 40px; padding: 0 18px; font-size: 15px; line-height: 40px; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.dt:hover { background-color: var(--muted); color: var(--ink); }
+.dt.cur { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; cursor: default; }
+.db { padding: 28px 28px 8px 28px; gap: 36px; align-items: flex-start; }
+.df { height: 52px; padding: 0 28px; gap: 16px; border-top: 1px solid var(--line); }
+.df .t-micro b { color: var(--ink2); font-weight: normal; }
+.rt { position: relative; height: 56px; padding: 0 0 0 18px; gap: 16px; border-bottom: 1px solid var(--line); }
+.rt .rb { position: absolute; left: 0; top: 14px; width: 4px; height: 28px; }
+.rt.r4 .rb { background-color: var(--r4); } .rt.r3 .rb { background-color: var(--r3); } .rt.r2 .rb { background-color: var(--r2); } .rt.r1 .rb { background-color: var(--r1); }
+.rt .k { width: 44px; font-family: var(--f-tech); font-size: 18px; line-height: 1; }
+.rt .bar { width: 160px; height: 6px; background-color: var(--muted); position: relative; }
+.rt .bar i { position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--data); }
+.rt .v { width: 64px; text-align: right; font-family: var(--f-tech); font-size: 20px; line-height: 1; }
+.rt .x { font-size: 13px; color: var(--ink3); line-height: 1.3; }
+.rule { gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+.rule .i { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 22px; width: 20px; }
+.rule .s { font-size: 15px; line-height: 22px; color: var(--ink2); }
+.rule .s b { color: var(--ink); }
+.hrow { height: 46px; padding: 0 16px 0 18px; gap: 18px; border-bottom: 1px solid var(--line); position: relative; }
+.hrow .rb { position: absolute; left: 0; top: 13px; width: 3px; height: 20px; }
+.hrow.r3 .rb { background-color: var(--r3); } .hrow.r2 .rb { background-color: var(--r2); } .hrow.r1 .rb { background-color: var(--r1); }
+.hrow .tm { width: 150px; font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
+.hrow .pool { width: 140px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.hrow .who { font-size: 16px; font-weight: bold; line-height: 1; }
+.hrow .who span { font-family: var(--f-label); font-size: 10px; font-weight: normal; letter-spacing: 0.1em; color: var(--ink3); margin-left: 10px; }
+.hband { height: 30px; padding: 0 16px 0 18px; gap: 18px; background-color: var(--muted); border-radius: 30px; }
+.hband span { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.pv { gap: 14px; padding: 14px 18px; background-color: rgba(252, 108, 0, 0.12); position: relative; align-items: flex-start; }
+.pv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--notice); }
+.pv .s { font-size: 15px; line-height: 1.55; color: var(--ink2); }
+.pv .s b { color: var(--ink); }
+.cf .big { font-size: 34px; font-weight: bold; line-height: 1; }
+.cf .cost { gap: 10px; margin-top: 18px; font-family: var(--f-tech); font-size: 16px; color: var(--ink2); }
+.cf .cost b { color: var(--ink); font-weight: normal; font-size: 22px; }
+.cf .ci { width: 24px; height: 24px; border-radius: 24px; background-color: #fafafa; display: flex; align-items: center; justify-content: center; }
+.cf .ci i { display: block; width: 10px; height: 10px; border-radius: 10px; background-color: var(--r1); }
+
+.back i { display: block; width: 12px; height: 12px; border: 0 solid #fafafa; border-left-width: 2px; border-bottom-width: 2px; transform: translateX(2px) rotate(45deg); }
+.back:hover i { border-color: #191919; }
+.shell-top .ttl-blk { gap: 8px; }
+.cap .ico.t svg { width: 16px; height: 16px; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+</style>
+</head>
+<body>
+<div class="screen theme-dark">
+
+  <!-- ═════════ 01 · 铜绿星限定「潮汐测绘」 ═════════ -->
+  <div class="view v-teal" id="bv1" data-view="banner">
+    <div class="decor bgimg"></div>
+    <div class="decor veil"></div>
+    <div class="decor wedge"><div class="str tex-stripe-ink"></div><div class="sh"></div></div>
+    <div class="decor sliver a-fade d-8"></div>
+    <div class="decor t-display gt">TIDE<br>SURVEY</div>
+    <div class="decor art ph">
+      <svg class="fig" viewBox="0 0 720 1000" fill="none">
+        <circle cx="343" cy="196" r="86" stroke="#bff3f3" stroke-width="1" opacity="0.45"/>
+        <path d="M343 90 V1000 M150 300 H540 M150 580 H540" stroke="#bff3f3" stroke-width="1" opacity="0.28"/>
+        <path d="M376 262 L440 270 L668 356 L704 346 L656 400 L426 312 Z" fill="#f2f2f2"/>
+        <path d="M236 300 L304 272 L384 272 L456 298 L474 580 L548 1000 L150 1000 L232 580 Z" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <path d="M236 300 L208 344 L190 584 L218 596 L256 364 Z" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <path d="M456 298 L492 354 L504 584 L474 592 L452 374 Z" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <path d="M236 300 L304 272 L298 302 L246 328 Z M456 298 L384 272 L390 302 L446 328 Z" fill="#1c2a2a"/>
+        <path d="M304 272 L343 322 L384 272 L376 256 L343 292 L312 256 Z" fill="#1c2a2a"/>
+        <path d="M230 566 L476 566 L478 584 L228 584 Z" fill="#7fdcdc"/>
+        <path d="M343 322 L350 1000" stroke="#2c4444" stroke-width="1.5"/>
+        <path d="M178 934 L522 934 L527 956 L174 956 Z" fill="#7fdcdc"/>
+        <path d="M326 244 H360 V280 H326 Z" fill="#0e1616"/>
+        <circle cx="343" cy="196" r="56" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <path d="M285 198 L291 148 L321 124 L365 122 L397 144 L405 196 L393 184 L391 236 L373 196 L347 206 L321 198 L303 242 L299 200 Z" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <path d="M298 186 L396 178 L397 194 L299 202 Z" fill="#bff3f3"/>
+        <path d="M196 70 L206 70 L226 1000 L216 1000 Z" fill="#1c2a2a" stroke="#3d5c5c" stroke-width="1"/>
+        <circle cx="204" cy="590" r="15" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <circle cx="489" cy="597" r="14" fill="#0e1616" stroke="#3d5c5c" stroke-width="1.5"/>
+        <circle cx="201" cy="70" r="28" stroke="#f2f2f2" stroke-width="1.5"/>
+        <path d="M201 44 L215 70 L201 96 L187 70 Z" fill="#f2f2f2"/>
+      </svg>
+    </div>
+    <div class="decor alb col-y"><span>立绘占位 · ART PLACEHOLDER</span><b>汀岚 TINGLAN · 6★ 测绘先锋</b></div>
+
+    <div class="decor tb col-y">
+      <div class="row-x" style="gap:12px;"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb a-fade d-3"><span class="sl">//</span>HEADHUNT 01 · <b>LIMITED</b></div></div>
+      <div class="cn"><span class="rv d-5"><b></b><span>潮汐测绘</span></span></div>
+      <div class="row-x sub a-left d-8"><b>铜绿星限定寻访</b><span>VERDIGRIS · TIDE SURVEY</span></div>
+      <div class="row-x meta a-rise d-10"><div class="timer"><i></i>剩余 13天 08小时</div><span class="date">2026.12.19 — 2027.01.02</span></div>
+      <div class="desc a-fade d-10">测绘先锋 <b>「汀岚」</b> 限时概率提升。本期出现 6★ 舰员时，有 50% 的概率为「汀岚」；她的潮汐测绘可以在铜绿星标出安全的浅滩航道。</div>
+    </div>
+
+    <div class="decor upl" style="pointer-events:auto;">
+      <div class="row-x hd a-fade d-8"><div class="crumb"><span class="sl">//</span>RATE UP · <b>概率提升</b></div><div class="grow"></div><div class="t-micro">占同星级出率</div></div>
+      <div class="up row-x r4 a-left d-8" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">汀岚</div><div class="e">TINGLAN · 测绘先锋</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pc">50<small>%</small></div><div class="ar"><i></i></div></div>
+      <div class="up row-x r3 a-left d-9" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">铆钉</div><div class="e">RIVET · 机械师</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div><div class="pc">25<small>%</small></div><div class="ar"><i></i></div></div>
+      <div class="up row-x r3 a-left d-10" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">鸥航</div><div class="e">GULLWAY · 领航员</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div><div class="pc">25<small>%</small></div><div class="ar"><i></i></div></div>
+    </div>
+
+    <div class="decor pity col-y a-rise d-6">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>PITY · <b>保底</b></div><div class="grow"></div><div class="t-micro">LIMITED POOL</div></div>
+      <div class="pl">距离 6★ 保底</div>
+      <div class="row-x pn"><b>18</b><span>次</span></div>
+      <div class="prog thick"><i style="width:77.5%;"></i></div>
+      <div class="row-x pm"><span>已寻访 <b>62</b> / 80</span><div class="grow"></div><span>第 80 次必得 6★</span></div>
+      <div class="g2">
+        <div class="kv"><span class="k">UP 保底</span><span class="v">未触发</span></div>
+        <div class="tx">若本期获得的 6★ 不是「汀岚」，下一个 6★ 必定是「汀岚」。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 02 · 暮林星复刻「林隙回声」 ═════════ -->
+  <div class="view v-violet off" id="bv2" data-view="banner">
+    <div class="decor bgimg"></div>
+    <div class="decor veil"></div>
+    <div class="decor wedge"><div class="str tex-stripe-ink"></div><div class="sh"></div></div>
+    <div class="decor sliver a-fade d-8"></div>
+    <div class="decor t-display gt">CANOPY<br>ECHO</div>
+    <div class="decor art ph">
+      <svg class="fig" viewBox="0 0 720 1000" fill="none">
+        <circle cx="346" cy="206" r="88" stroke="#e6dcff" stroke-width="1" opacity="0.4"/>
+        <path d="M346 96 V1000 M150 300 H560" stroke="#e6dcff" stroke-width="1" opacity="0.26"/>
+        <path d="M346 108 Q412 108 430 176 L450 272 L576 1000 L116 1000 L242 272 L262 176 Q280 108 346 108 Z" fill="#140f1e" stroke="#4b3d66" stroke-width="1.5"/>
+        <path d="M346 300 L332 1000 M300 430 L246 1000 M394 430 L452 1000" stroke="#2b2140" stroke-width="1.5"/>
+        <ellipse cx="346" cy="210" rx="40" ry="52" fill="#07050c"/>
+        <path d="M312 206 L382 200 L383 214 L313 220 Z" fill="#e6dcff"/>
+        <path d="M432 322 L576 404 L568 430 L424 362 Z" fill="#140f1e" stroke="#4b3d66" stroke-width="1.5"/>
+        <circle cx="572" cy="418" r="14" fill="#140f1e" stroke="#4b3d66" stroke-width="1.5"/>
+        <path d="M572 432 V480" stroke="#e6dcff" stroke-width="1.5"/>
+        <circle cx="572" cy="516" r="58" fill="#c9b0ff" opacity="0.22"/>
+        <path d="M548 480 H596 V548 H548 Z" fill="#140f1e" stroke="#e6dcff" stroke-width="1.5"/>
+        <path d="M557 492 H587 V536 H557 Z" fill="#e6dcff"/>
+        <path d="M150 944 L542 944 L547 968 L146 968 Z" fill="#c9b0ff"/>
+        <circle cx="346" cy="300" r="10" fill="#e6dcff"/>
+      </svg>
+    </div>
+    <div class="decor alb col-y"><span>立绘占位 · ART PLACEHOLDER</span><b>缄夜 HUSHNIGHT · 6★ 夜巡者</b></div>
+
+    <div class="decor tb col-y">
+      <div class="row-x" style="gap:12px;"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb a-fade d-3"><span class="sl">//</span>HEADHUNT 02 · <b>RERUN</b></div></div>
+      <div class="cn"><span class="rv d-5"><b></b><span>林隙回声</span></span></div>
+      <div class="row-x sub a-left d-8"><b>暮林星复刻寻访</b><span>GLOAM · CANOPY ECHO</span></div>
+      <div class="row-x meta a-rise d-10"><div class="timer warn"><i></i>剩余 2天 06小时</div><span class="date">2026.12.07 — 2026.12.21</span></div>
+      <div class="desc a-fade d-10">夜巡者 <b>「缄夜」</b> 复刻概率提升。保底进度与「潮汐测绘」共享；本期结束后，未用完的寻访次数不会清零。</div>
+    </div>
+
+    <div class="decor upl" style="pointer-events:auto;">
+      <div class="row-x hd a-fade d-8"><div class="crumb"><span class="sl">//</span>RATE UP · <b>概率提升</b></div><div class="grow"></div><div class="t-micro">占同星级出率</div></div>
+      <div class="up row-x r4 a-left d-8" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">缄夜</div><div class="e">HUSHNIGHT · 夜巡者</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pc">50<small>%</small></div><div class="ar"><i></i></div></div>
+      <div class="up row-x r3 a-left d-9" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">苔灯</div><div class="e">MOSSLAMP · 医疗员</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div><div class="pc">25<small>%</small></div><div class="ar"><i></i></div></div>
+      <div class="up row-x r3 a-left d-10" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">枝隙</div><div class="e">BRANCHGAP · 狙击手</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div><div class="pc">25<small>%</small></div><div class="ar"><i></i></div></div>
+    </div>
+
+    <div class="decor pity col-y a-rise d-6">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>PITY · <b>保底</b></div><div class="grow"></div><div class="t-micro">LIMITED POOL</div></div>
+      <div class="pl">距离 6★ 保底</div>
+      <div class="row-x pn"><b>18</b><span>次</span></div>
+      <div class="prog thick"><i style="width:77.5%;"></i></div>
+      <div class="row-x pm"><span>已寻访 <b>62</b> / 80</span><div class="grow"></div><span>与限定池共享</span></div>
+      <div class="g2">
+        <div class="kv"><span class="k">UP 保底</span><span class="v">未触发</span></div>
+        <div class="tx">若本期获得的 6★ 不是「缄夜」，下一个 6★ 必定是「缄夜」。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 03 · 常驻「标准航线」 ═════════ -->
+  <div class="view v-std off" id="bv3" data-view="banner">
+    <div class="decor bgimg tex-grid"></div>
+    <div class="decor veil"></div>
+    <div class="decor wedge"><div class="str tex-stripe-ink"></div><div class="sh"></div></div>
+    <div class="decor sliver a-fade d-8"></div>
+    <div class="decor t-display gt">STANDARD<br>ROUTE</div>
+    <div class="decor art ph">
+      <svg class="fig" viewBox="0 0 720 1000" fill="none">
+        <path d="M150 380 H620 M366 140 V1000" stroke="#e6e6e6" stroke-width="1" opacity="0.26"/>
+        <circle cx="206" cy="330" r="40" fill="#262626" stroke="#555555" stroke-width="1.5"/>
+        <path d="M160 382 L252 382 L300 1000 L112 1000 Z" fill="#262626" stroke="#555555" stroke-width="1.5"/>
+        <circle cx="526" cy="350" r="38" fill="#262626" stroke="#555555" stroke-width="1.5"/>
+        <path d="M482 400 L570 400 L616 1000 L436 1000 Z" fill="#262626" stroke="#555555" stroke-width="1.5"/>
+        <circle cx="366" cy="236" r="52" fill="#121212" stroke="#6a6a6a" stroke-width="1.5"/>
+        <path d="M300 300 L432 300 L486 1000 L246 1000 Z" fill="#121212" stroke="#6a6a6a" stroke-width="1.5"/>
+        <path d="M326 226 L406 220 L407 236 L327 242 Z" fill="#e6e6e6"/>
+        <path d="M366 330 L370 1000" stroke="#2a2a2a" stroke-width="1.5"/>
+        <path d="M274 600 L458 600 L460 618 L272 618 Z" fill="#e6e6e6"/>
+      </svg>
+    </div>
+    <div class="decor alb col-y"><span>群像占位 · GROUP PLACEHOLDER</span><b>常驻舰员 · 共 46 名</b></div>
+
+    <div class="decor tb col-y">
+      <div class="row-x" style="gap:12px;"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb a-fade d-3"><span class="sl">//</span>HEADHUNT 03 · <b>STANDARD</b></div></div>
+      <div class="cn"><span class="rv d-5"><b></b><span>标准航线</span></span></div>
+      <div class="row-x sub a-left d-8"><b>常驻寻访</b><span>STANDARD ROUTE · ALL CREW</span></div>
+      <div class="row-x meta a-rise d-10"><span class="tag line">常驻 · PERMANENT</span><span class="date">每期轮换 2 名新晋舰员</span></div>
+      <div class="desc a-fade d-10">包含全部常驻舰员。保底单独计算，不与限定寻访共享；本期新晋舰员获得概率与其他同星级舰员相同。</div>
+    </div>
+
+    <div class="decor upl" style="pointer-events:auto;">
+      <div class="row-x hd a-fade d-8"><div class="crumb"><span class="sl">//</span>NEW IN POOL · <b>本期新晋</b></div><div class="grow"></div><div class="t-micro">不提升概率</div></div>
+      <div class="up row-x r3 a-left d-8" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">螺距</div><div class="e">PITCH · 工程师</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div><span class="tag new">NEW</span><div class="ar"><i></i></div></div>
+      <div class="up row-x r2 a-left d-9" data-go="operator.html"><i class="rb"></i><i class="rg"></i><div class="av"><i></i><b></b></div><div class="nm grow"><div class="n">砧石</div><div class="e">ANVIL · 机械师</div></div><div class="row-x pips"><i></i><i></i><i></i><i></i></div><span class="tag new">NEW</span><div class="ar"><i></i></div></div>
+    </div>
+
+    <div class="decor pity col-y a-rise d-6">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>PITY · <b>保底</b></div><div class="grow"></div><div class="t-micro">STANDARD POOL</div></div>
+      <div class="pl">距离 6★ 保底</div>
+      <div class="row-x pn"><b>57</b><span>次</span></div>
+      <div class="prog thick"><i style="width:28.75%;"></i></div>
+      <div class="row-x pm"><span>已寻访 <b>23</b> / 80</span><div class="grow"></div><span>单独计算</span></div>
+      <div class="g2">
+        <div class="kv"><span class="k">UP 保底</span><span class="v">不适用</span></div>
+        <div class="tx">常驻寻访没有概率提升，也没有 UP 保底。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 共用：外壳、页签、链接、行动对 ═════════ -->
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html"><i></i></div>
+    <div class="col-y ttl-blk"><div class="crumb"><span class="sl">//</span>TERMINAL / <b>HEADHUNT</b></div><div class="title-cn">寻访</div></div>
+    <div class="grow"></div>
+    <div class="cap"><div class="ico t"><svg viewBox="0 0 16 16" fill="none"><path d="M1 4 H15 V6.6 Q13 8 15 9.4 V12 H1 V9.4 Q3 8 1 6.6 Z" fill="#191919"/><path d="M10 4 V12" stroke="#fafafa" stroke-width="1"/></svg></div><div class="val" style="min-width:32px;">3</div><div class="t-micro" style="padding-right:10px;">寻访许可</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus" data-go="store.html">+</div></div>
+    <div class="close" data-go="hub.html"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <div class="decor bans col-y" style="pointer-events:auto;">
+    <div class="row-x hd a-fade d-2"><div class="crumb"><span class="sl">//</span>BANNERS</div><div class="grow"></div><div class="t-micro">03 POOLS</div></div>
+    <div class="bt row-x c-teal on a-left d-3" data-pick="banner" data-show="bv1"><i class="eb"></i><div class="tn"><i class="w"></i><i class="h"></i><i class="b"></i></div><div class="col-y grow"><div class="ty">LIMITED · 限定</div><div class="nm">潮汐测绘</div><div class="ne">VERDIGRIS</div><div class="timer"><i></i>13天 08小时</div></div><div class="ar"><i></i></div></div>
+    <div class="bt row-x c-violet a-left d-4" data-pick="banner" data-show="bv2"><i class="eb"></i><div class="tn"><i class="w"></i><i class="h"></i><i class="b"></i></div><div class="col-y grow"><div class="ty">RERUN · 复刻</div><div class="nm">林隙回声</div><div class="ne">GLOAM</div><div class="timer warn"><i></i>2天 06小时</div></div><div class="ar"><i></i></div></div>
+    <div class="bt row-x c-std a-left d-5" data-pick="banner" data-show="bv3"><i class="eb"></i><div class="tn"><i class="w"></i><i class="h"></i><i class="b"></i></div><div class="col-y grow"><div class="ty">STANDARD · 常驻</div><div class="nm">标准航线</div><div class="ne">ALL CREW</div><span class="tag line">常驻</span></div><div class="ar"><i></i></div></div>
+  </div>
+
+  <div class="decor lks col-y a-fade d-8" style="pointer-events:auto;">
+    <div class="lk go row-x" data-pick="ovl" data-show="ov-rates"><div class="mk"><i></i><b></b></div><div class="col-y grow" style="gap:6px;"><div class="c">概率公示与规则</div><div class="e">RATES &amp; RULES</div></div><div class="n">6★ 2.0%</div></div>
+    <div class="lk go row-x" data-pick="ovl" data-show="ov-hist"><div class="mk"><i></i><b></b></div><div class="col-y grow" style="gap:6px;"><div class="c">寻访记录</div><div class="e">HISTORY</div></div><div class="n">85 次</div></div>
+  </div>
+
+  <div class="decor pnote row-x" style="pointer-events:auto;">
+    <span class="tag notice">预览 · 不结算</span>
+    <span class="t">设计预览：点击不扣除源石锭，也不产生寻访结果；本模组没有任何真实货币购买。</span>
+    <div class="grow"></div>
+    <span class="t-micro">PREVIEW ONLY</span>
+  </div>
+  <div class="decor pull row-x" style="pointer-events:auto;">
+    <div class="pb one" data-pick="ovl" data-show="ov-c1">
+      <div class="dg">1</div>
+      <div class="en">HEADHUNT × 1</div>
+      <div class="cn">寻访一次</div>
+      <div class="row-x cost"><div class="ci"><i></i></div><b>25</b><span>源石锭</span></div>
+      <div class="go2"><i class="arr"></i></div>
+    </div>
+    <div class="pb ten" data-pick="ovl" data-show="ov-c10">
+      <div class="dg">10</div>
+      <div class="en">HEADHUNT × 10</div>
+      <div class="cn">寻访十次</div>
+      <div class="row-x cost"><div class="ci"><i></i></div><b>250</b><span>源石锭</span></div>
+      <span class="tag perk">必得 5★ 及以上 ×1</span>
+      <div class="go2"><i class="arr"></i></div>
+    </div>
+  </div>
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    <div class="hint"><span class="key">W</span><span class="key">S</span>切换寻访池</div>
+    <div class="hint"><span class="key">I</span>概率公示</div>
+    <div class="hint"><span class="key">H</span>寻访记录</div>
+    <div class="grow"></div>
+    <div class="sys">POOL <b>VG-L01</b>　·　MODE <b>PREVIEW</b>　·　NODE <b>SRV-AERO</b>　·　UI <b>0.2.0</b></div>
+  </div>
+
+  <!-- ═════════ 浮层 ═════════ -->
+  <div class="ovl off" id="ov-rates" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none"></div>
+    <div class="dialog dlg">
+      <div class="dh row-x">
+        <div class="col-y"><div class="ttl">概率公示</div><div class="t-label">RATES &amp; RULES · VG-L01</div></div>
+        <div class="grow"></div>
+        <div class="row-x"><span class="dt cur">概率公示</span><span class="dt" data-pick="ovl" data-show="ov-hist">寻访记录</span></div>
+        <div class="close" data-pick="ovl" data-show="none"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+      </div>
+      <div class="db row-x">
+        <div class="col-y" style="width:440px;">
+          <div class="row-x hd"><div class="crumb"><span class="sl">//</span>BASE RATES · <b>基础概率</b></div></div>
+          <div class="rt row-x r4"><i class="rb"></i><span class="k">6★</span><div class="bar"><i style="width:6px;"></i></div><span class="v">2.0%</span><span class="x grow">UP「汀岚」占 50%</span></div>
+          <div class="rt row-x r3"><i class="rb"></i><span class="k">5★</span><div class="bar"><i style="width:26px;"></i></div><span class="v">8.0%</span><span class="x grow">UP「铆钉」「鸥航」共占 50%</span></div>
+          <div class="rt row-x r2"><i class="rb"></i><span class="k">4★</span><div class="bar"><i style="width:160px;"></i></div><span class="v">50.0%</span><span class="x grow"></span></div>
+          <div class="rt row-x r1"><i class="rb"></i><span class="k">3★</span><div class="bar"><i style="width:128px;"></i></div><span class="v">40.0%</span><span class="x grow"></span></div>
+        </div>
+        <div class="col-y grow">
+          <div class="row-x hd"><div class="crumb"><span class="sl">//</span>RULES · <b>规则</b></div></div>
+          <div class="rule row-x"><span class="i">01</span><span class="s">连续 79 次未获得 6★ 时，第 80 次<b>必定获得 6★</b>。</span></div>
+          <div class="rule row-x"><span class="i">02</span><span class="s">自第 51 次起，6★ 概率每次提升 2%，获得 6★ 后重置。</span></div>
+          <div class="rule row-x"><span class="i">03</span><span class="s">本期获得的 6★ 不是「汀岚」时，下一个 6★ <b>必定为「汀岚」</b>。</span></div>
+          <div class="rule row-x"><span class="i">04</span><span class="s">保底进度在限定寻访之间继承；常驻寻访单独计算。</span></div>
+          <div class="rule row-x" style="border-bottom:0;"><span class="i">05</span><span class="s">每次寻访十次，至少获得 1 名 5★ 及以上舰员。</span></div>
+        </div>
+      </div>
+      <div class="df row-x"><span class="tag notice">预览 · 不结算</span><span class="t-micro">源石锭只能在游戏内获得 · 数据更新于 <b>2026.12.19</b></span></div>
+    </div>
+  </div>
+
+  <div class="ovl off" id="ov-hist" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none"></div>
+    <div class="dialog dlg">
+      <div class="dh row-x">
+        <div class="col-y"><div class="ttl">寻访记录</div><div class="t-label">HISTORY · LAST 30 DAYS</div></div>
+        <div class="grow"></div>
+        <div class="row-x"><span class="dt" data-pick="ovl" data-show="ov-rates">概率公示</span><span class="dt cur">寻访记录</span></div>
+        <div class="close" data-pick="ovl" data-show="none"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+      </div>
+      <div class="col-y" style="padding:24px 28px 12px 28px;">
+        <div class="hband row-x"><span style="width:150px;">时间 TIME</span><span style="width:140px;">寻访池 POOL</span><span class="grow">舰员 CREW</span><span>稀有度 RARITY</span></div>
+        <div class="hrow row-x r3"><i class="rb"></i><span class="tm">2026.12.18 21:42</span><span class="pool">潮汐测绘</span><span class="who grow">鸥航<span>GULLWAY</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r2"><i class="rb"></i><span class="tm">2026.12.18 21:42</span><span class="pool">潮汐测绘</span><span class="who grow">苇草<span>REED</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r1"><i class="rb"></i><span class="tm">2026.12.18 21:42</span><span class="pool">潮汐测绘</span><span class="who grow">灯标<span>BEACON</span></span><div class="row-x pips"><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r2"><i class="rb"></i><span class="tm">2026.12.18 21:41</span><span class="pool">潮汐测绘</span><span class="who grow">汐纹<span>TIDEMARK</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r3"><i class="rb"></i><span class="tm">2026.12.17 19:06</span><span class="pool">林隙回声</span><span class="who grow">苔灯<span>MOSSLAMP</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r2"><i class="rb"></i><span class="tm">2026.12.17 19:06</span><span class="pool">林隙回声</span><span class="who grow">砧石<span>ANVIL</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r1"><i class="rb"></i><span class="tm">2026.12.16 22:30</span><span class="pool">标准航线</span><span class="who grow">沙锥<span>SNIPE</span></span><div class="row-x pips"><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r1" style="border-bottom:0;"><i class="rb"></i><span class="tm">2026.12.16 22:30</span><span class="pool">标准航线</span><span class="who grow">铁杉<span>HEMLOCK</span></span><div class="row-x pips"><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="df row-x"><span class="t-micro">显示最近 <b>8</b> 条 · 本赛季共寻访 <b>85</b> 次 · 限定 <b>62</b> / 常驻 <b>23</b></span></div>
+    </div>
+  </div>
+
+  <div class="ovl off" id="ov-c1" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none"></div>
+    <div class="dialog dlg sm">
+      <div class="dh row-x"><div class="col-y"><div class="ttl">寻访确认</div><div class="t-label">CONFIRM · HEADHUNT × 1</div></div><div class="grow"></div><div class="close" data-pick="ovl" data-show="none"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div></div>
+      <div class="col-y cf" style="padding:28px 28px 24px 28px;">
+        <div class="big">寻访一次 · 潮汐测绘</div>
+        <div class="row-x cost"><div class="ci"><i></i></div><span>源石锭</span><b>25</b><span>· 持有 250 → 剩余 225</span></div>
+        <div class="pv row-x" style="margin-top:22px;"><span class="tag notice">预览 · 不结算</span><span class="s">这是设计预览：确认后<b>不会扣除源石锭</b>，也不会生成寻访结果。本模组没有任何真实货币购买。</span></div>
+        <div class="row-x" style="gap:12px;margin-top:26px;justify-content:flex-end;"><div class="btn" data-pick="ovl" data-show="none">取消</div><div class="act" data-pick="ovl" data-show="none">确认（预览）<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 L8.5 14.5 L16 6" stroke="#fafafa" stroke-width="2.4"/></svg></span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ovl off" id="ov-c10" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none"></div>
+    <div class="dialog dlg sm">
+      <div class="dh row-x"><div class="col-y"><div class="ttl">寻访确认</div><div class="t-label">CONFIRM · HEADHUNT × 10</div></div><div class="grow"></div><div class="close" data-pick="ovl" data-show="none"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div></div>
+      <div class="col-y cf" style="padding:28px 28px 24px 28px;">
+        <div class="big">寻访十次 · 潮汐测绘</div>
+        <div class="row-x cost"><div class="ci"><i></i></div><span>源石锭</span><b>250</b><span>· 持有 250 → 剩余 0</span></div>
+        <div class="pv row-x" style="margin-top:22px;"><span class="tag notice">预览 · 不结算</span><span class="s">这是设计预览：确认后<b>不会扣除源石锭</b>，也不会生成寻访结果。本模组没有任何真实货币购买。</span></div>
+        <div class="row-x" style="gap:12px;margin-top:26px;justify-content:flex-end;"><div class="btn" data-pick="ovl" data-show="none">取消</div><div class="act" data-pick="ovl" data-show="none">确认（预览）<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 L8.5 14.5 L16 6" stroke="#fafafa" stroke-width="2.4"/></svg></span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+</body>
+</html>
