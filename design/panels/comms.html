@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 09 COMMS · 通讯（家族 G：通讯与信息工具）。邮件与跨服频道两个视图共用一套结构：
+ * 左缘会话 / 邮件列表（深色圆角行，未读是黄色角形横幅），中央阅读列是主角，右缘窄栏放成员与频道限制。 */
+.back:hover path { stroke: #191919; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+.hint .key + .key { margin-left: -4px; }
+.net { gap: 8px; font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; color: var(--ink2); line-height: 1; }
+.net i { display: block; width: 8px; height: 8px; border-radius: 8px; background-color: var(--confirm); }
+.net b { font-family: var(--f-tech); font-weight: normal; color: var(--ink); letter-spacing: 0.04em; }
+
+/* 左缘：视图页签 + 频道胶囊 + 列表 */
+.side { left: 32px; top: 112px; width: 528px; pointer-events: auto; }
+.side .tabs .key { margin-right: 10px; }
+.side .tabs .key.ke { margin-left: 10px; margin-right: 0; }
+.chips { gap: 8px; margin-top: 20px; }
+.list { left: 32px; top: 236px; width: 528px; gap: 6px; pointer-events: auto; }
+.crow { position: relative; display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 84px; padding: 0 18px 0 16px; border-radius: 4px; overflow: hidden; background-color: var(--raised); color: var(--ink); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.crow:hover { background-color: var(--muted); }
+.crow.on { background-color: var(--inverse); color: var(--ink-inv); }
+.crow.read .ct { color: var(--ink2); }
+.crow.dim { color: var(--ink3); }
+.crow .ic { width: 44px; height: 44px; flex-shrink: 0; border-radius: 4px; background-color: #282828; color: #fafafa; display: flex; align-items: center; justify-content: center; font-family: var(--f-tech); font-size: 13px; line-height: 1; transition: background-color 200ms ease; }
+.crow .ic svg { width: 22px; height: 22px; }
+.crow .ic.p { border-radius: 44px; background-color: #383838; font-family: var(--f-sans); font-size: 16px; font-weight: bold; }
+.crow.on .ic { background-color: #191919; }
+.crow .tx { min-width: 0; }
+.crow .ct { font-size: 17px; font-weight: bold; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 200ms ease; }
+.crow .cs { font-size: 13px; line-height: 1.2; color: var(--ink3); margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow.on .ct { color: #191919; }
+.crow.on .cs { color: #626262; }
+.crow .rt { flex-shrink: 0; align-items: flex-end; gap: 8px; }
+.crow .tm { font-family: var(--f-tech); font-size: 12px; color: var(--ink3); line-height: 1; }
+.crow .att { gap: 4px; font-family: var(--f-tech); font-size: 12px; color: var(--ink2); line-height: 1; }
+.crow .att svg { width: 12px; height: 12px; }
+.crow.on .att { color: #484848; }
+.crow .lk { font-size: 12px; color: var(--ink3); line-height: 1; }
+/* 未读：右上角的黄色角形横幅 */
+.ub { position: absolute; right: 0; top: 0; height: 20px; padding: 0 8px 0 14px; background-color: var(--signal); color: #191919; font-family: var(--f-tech); font-size: 11px; line-height: 20px; letter-spacing: 0.04em; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%); }
+.lfoot { left: 32px; top: 948px; width: 528px; gap: 16px; font-size: 13px; color: var(--ink3); line-height: 1; }
+.lfoot b { font-family: var(--f-tech); font-weight: normal; color: var(--ink); }
+
+/* 中央阅读列 */
+.view { left: 0; top: 0; width: 1920px; height: 1080px; }
+.gh { left: 1060px; top: 760px; font-size: 230px; animation: ag-far 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+.rcol { left: 640px; top: 128px; width: 800px; pointer-events: auto; }
+.rcol .meta { gap: 12px; height: 22px; }
+.rcol .en { font-family: var(--f-label); font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); line-height: 1; margin-top: 26px; }
+.rcol .ttl { font-size: 48px; font-weight: bold; line-height: 1.15; margin-top: 12px; white-space: nowrap; }
+.from { gap: 14px; margin-top: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.from .avatar { width: 44px; height: 44px; border-radius: 44px; background-color: #fafafa; }
+.from .avatar svg { width: 22px; height: 22px; }
+.from .nm { font-size: 17px; font-weight: bold; line-height: 1; }
+.from .nm span { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; color: var(--ink3); font-weight: normal; margin-left: 8px; }
+.from .ad { font-size: 13px; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.from .dt { font-family: var(--f-tech); font-size: 14px; color: var(--ink2); line-height: 1; }
+.body { width: 740px; margin-top: 24px; }
+.body p { margin: 0 0 14px 0; font-size: 18px; line-height: 1.75; color: var(--ink2); }
+.kw { color: var(--accent-ink); font-weight: bold; }
+.ah { gap: 12px; margin-top: 22px; }
+.ah .cn { font-size: 20px; font-weight: bold; line-height: 1; }
+.ah .t-tech { font-size: 14px; color: var(--ink3); }
+.attrow { gap: 8px; margin-top: 16px; align-items: flex-end; }
+.cell .brk { transition: opacity 200ms ease; }
+.cell:hover .brk { opacity: 1; }
+.names { gap: 8px; margin-top: 10px; }
+.names span { width: 112px; font-size: 13px; line-height: 1.2; color: var(--ink2); }
+.act { padding-left: 24px; gap: 14px; }
+.act .key { background-color: #191919; color: #fafafa; }
+.act.dark .key { background-color: #fafafa; color: #191919; }
+.act .on-l, .act.on .off-l { display: none; }
+.act.on .on-l { display: block; }
+.act.on .stamp { background-color: var(--signal); }
+.due { left: 640px; top: 954px; gap: 14px; pointer-events: auto; }
+.due .dn { font-size: 14px; color: var(--ink3); line-height: 1; white-space: nowrap; }
+
+/* 频道：气泡对话 */
+.chead { gap: 14px; margin-top: 16px; }
+.chead .st { gap: 8px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.chead .st i { display: block; width: 8px; height: 8px; border-radius: 8px; background-color: var(--confirm); }
+.stream { left: 640px; top: 300px; width: 800px; gap: 18px; pointer-events: auto; }
+.day { gap: 14px; font-family: var(--f-tech); font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; line-height: 1; }
+.day i { display: block; height: 1px; background-color: var(--line); flex-grow: 1; }
+.msg { gap: 14px; align-items: flex-start; }
+.msg .avatar { width: 40px; height: 40px; border-radius: 40px; background-color: #383838; font-size: 15px; font-weight: bold; color: #fafafa; flex-shrink: 0; }
+.who { gap: 10px; height: 18px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.who b { color: var(--ink); }
+.who .tm { font-family: var(--f-tech); font-size: 12px; color: var(--ink3); }
+.srv { height: 18px; padding: 0 6px; border-radius: 18px; font-family: var(--f-tech); font-size: 10px; line-height: 18px; letter-spacing: 0.06em; color: #06a2a2; background-color: rgba(6, 162, 162, 0.14); }
+.bub { margin-top: 8px; max-width: 540px; padding: 11px 16px; border-radius: 6px; background-color: #2e2e2e; color: #fafafa; font-size: 17px; line-height: 1.6; }
+.msg.me { flex-direction: row-reverse; }
+.msg.me .mb { display: flex; flex-direction: column; align-items: flex-end; }
+.msg.me .who { flex-direction: row-reverse; }
+.msg.me .avatar { background-color: #fafafa; color: #191919; }
+.msg.me .bub { background-color: #fafafa; color: #191919; }
+.dl { font-family: var(--f-tech); font-size: 11px; color: var(--ink3); line-height: 1; margin-top: 6px; letter-spacing: 0.04em; }
+.note { position: relative; margin-left: 54px; padding: 10px 14px 10px 18px; background-color: rgba(255, 255, 255, 0.04); gap: 12px; font-size: 14px; color: var(--ink2); line-height: 1.3; }
+.note::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background-color: var(--special); }
+.note b { color: var(--ink); }
+.inbar { left: 640px; top: 908px; width: 800px; height: 64px; gap: 12px; pointer-events: auto; }
+.field { position: relative; height: 56px; padding: 0 16px; background-color: var(--sunken); display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 17px; color: var(--ink); line-height: 1; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background-color: #fafafa; transform-origin: 0 50%; animation: ag-draw 300ms ease-out 700ms both; }
+.field .to { height: 26px; padding: 0 10px; border-radius: 26px; background-color: #282828; font-size: 13px; color: var(--ink2); line-height: 26px; white-space: nowrap; }
+.rate .rl { margin-left: 6px; font-size: 12px; color: var(--ink3); line-height: 1; white-space: nowrap; }
+.field .caret { display: block; width: 2px; height: 20px; margin-left: -8px; background-color: var(--signal); }
+.field .cc { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); white-space: nowrap; }
+.rate { gap: 4px; }
+.rate i { display: block; width: 6px; height: 16px; background-color: #383838; }
+.rate i.on { background-color: #fafafa; }
+
+/* 右缘窄栏 */
+.rail { left: 1520px; top: 128px; width: 360px; pointer-events: auto; }
+.rail .sec .cn { font-size: 22px; }
+.rail .sec .n { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); margin-left: 8px; font-weight: normal; }
+.avs { display: grid; grid-template-columns: repeat(5, 56px); gap: 14px 12px; margin-top: 20px; }
+.avs .avatar { width: 56px; height: 56px; border-radius: 56px; background-color: #383838; color: #fafafa; font-size: 17px; font-weight: bold; cursor: pointer; transition: box-shadow 200ms ease, background-color 200ms ease; }
+.avs .avatar:hover { background-color: #484848; }
+.avs .avatar.me { background-color: #fafafa; color: #191919; }
+.avs .avatar .dot { position: absolute; right: 7px; bottom: 7px; width: 8px; height: 8px; border-radius: 8px; background-color: var(--confirm); }
+.prof { margin-top: 18px; padding: 14px 0 0 0; border-top: 1px solid var(--line); gap: 14px; }
+.prof .nm { font-size: 20px; font-weight: bold; line-height: 1; }
+.prof .id { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.prof .btn { height: 36px; padding: 0 14px; font-size: 14px; }
+.lim { margin-top: 14px; }
+.lim > div { gap: 12px; height: 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink3); line-height: 1; }
+.lim b { font-weight: bold; color: var(--ink); font-size: 15px; }
+.lim .t-tech { font-family: var(--f-tech); font-weight: normal; font-size: 17px; }
+.fine { font-size: 13px; line-height: 1.6; color: var(--ink3); margin-top: 12px; }
+.capn { gap: 10px; margin-top: 20px; align-items: flex-end; }
+.capn .big { font-family: var(--f-display); font-size: 44px; line-height: 0.9; }
+.capn .t-tech { font-size: 16px; color: var(--ink3); }
+.qbar { position: relative; height: 6px; margin-top: 12px; background-color: var(--muted); overflow: hidden; }
+.qbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 18%; background-color: var(--data); transform-origin: 0 50%; animation: ag-draw 400ms ease-out 560ms both; }
+.racts { margin-top: 26px; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="screen theme-dark">
+
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 3.5 L6 10 L12.5 16.5" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="title-cn">通讯</div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>COMMS</b></div>
+    <div class="grow"></div>
+    <div class="row-x net a-flash d-10"><i></i>HUB ONLINE<b>450 MS</b></div>
+    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="plus" data-go="store.html">+</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus" data-go="store.html">+</div></div>
+    <div class="close" data-go="hub.html"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <!-- 左缘：视图页签 + 频道筛选（两个视图共用） -->
+  <div class="decor side">
+    <div class="tabs a-fade d-2">
+      <span class="key">Q</span>
+      <div class="tab on" data-pick="mode" data-show="v-mail">邮件<span class="n">2</span><span class="go"><i></i></span></div>
+      <div class="tab" data-pick="mode" data-show="v-chat">频道<span class="n">19</span><span class="go"><i></i></span></div>
+      <span class="key ke">E</span>
+    </div>
+    <div class="row-x chips a-fade d-3">
+      <div class="chip on" data-pick="ch">全部</div><div class="chip" data-pick="ch">航空学服</div><div class="chip" data-pick="ch">生电服</div><div class="chip" data-pick="ch">小队</div><div class="chip" data-pick="ch">系统</div>
+    </div>
+  </div>
+
+  <!-- ═════ 视图 A · 邮件 ═════ -->
+  <section class="decor view" id="v-mail" data-view="mode">
+    <div class="ghost gh">INBOX</div>
+    <div class="decor col-y list">
+      <div class="crow on a-left d-3"><div class="ic"><svg viewBox="0 0 22 22" fill="none"><path d="M3 5 H19 V17 H3 Z" stroke="#fafafa" stroke-width="1.6"/><path d="M3 6 L11 12 L19 6" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="grow tx"><div class="ct">联合试航第二阶段补给</div><div class="cs">赛季中枢 · 深空再入结算规则调整</div></div><div class="col-y rt"><span class="tm">09:00</span><span class="row-x att"><svg viewBox="0 0 12 12" fill="none"><path d="M8 3.5 L4.2 7.3 A1.2 1.2 0 0 0 5.9 9 L9.7 5.2 A2.4 2.4 0 0 0 6.3 1.8 L2.5 5.6 A3.6 3.6 0 0 0 7.6 10.7" stroke="#626262" stroke-width="1.2"/></svg>附件 4</span></div><span class="ub">NEW</span></div>
+      <div class="crow a-left d-4"><div class="ic">SYS</div><div class="grow tx"><div class="ct">中枢维护预告 · 12.20 03:00</div><div class="cs">系统 · 维护期间任务排队，聊天不补发</div></div><div class="col-y rt"><span class="tm">昨天</span><span class="lk">无附件</span></div><span class="ub">NEW</span></div>
+      <div class="crow read a-left d-5"><div class="ic"><svg viewBox="0 0 22 22" fill="none"><path d="M4 8 H18 L16.5 18 H5.5 Z" stroke="#fafafa" stroke-width="1.6"/><path d="M8 8 V6 A3 3 0 0 1 14 6 V8" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="grow tx"><div class="ct">背包已满，物品已转存邮箱</div><div class="cs">采购中心 · 高危协议密钥 ×1</div></div><div class="col-y rt"><span class="tm">12.17</span><span class="row-x att"><svg viewBox="0 0 12 12" fill="none"><path d="M8 3.5 L4.2 7.3 A1.2 1.2 0 0 0 5.9 9 L9.7 5.2 A2.4 2.4 0 0 0 6.3 1.8 L2.5 5.6 A3.6 3.6 0 0 0 7.6 10.7" stroke="#626262" stroke-width="1.2"/></svg>附件 1</span></div></div>
+      <div class="crow read a-left d-6"><div class="ic p">北</div><div class="grow tx"><div class="ct">本周副本安排：PR-02 周日 20:00</div><div class="cs">小队 · 北纬67 · 霜穹先遣</div></div><div class="col-y rt"><span class="tm">12.16</span><span class="lk">无附件</span></div></div>
+      <div class="crow read a-left d-7"><div class="ic">SYS</div><div class="grow tx"><div class="ct">两服玩家身份已统一</div><div class="cs">系统 · SRV-AERO 与 SRV-TECH 共用 UUID</div></div><div class="col-y rt"><span class="tm">12.01</span><span class="lk">无附件</span></div></div>
+      <div class="crow read dim a-left d-8"><div class="ic"><svg viewBox="0 0 22 22" fill="none"><path d="M3 5 H19 V17 H3 Z" stroke="#8a8a8a" stroke-width="1.6"/><path d="M3 6 L11 12 L19 6" stroke="#8a8a8a" stroke-width="1.6"/></svg></div><div class="grow tx"><div class="ct">霜穹协议报到奖励</div><div class="cs">赛季中枢 · 附件已领取</div></div><div class="col-y rt"><span class="tm">12.01</span><span class="lk">已领取</span></div></div>
+    </div>
+    <div class="decor row-x lfoot a-fade d-12"><span>共 <b>18</b> 封</span><span>未读 <b>2</b></span><span>附件待领 <b>2</b></span><span class="grow"></span><span>邮件存于赛季中枢账本</span></div>
+
+    <div class="decor rcol">
+      <div class="row-x meta a-fade d-3"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>MAIL <b>0418</b> · SEASON HUB</div><span class="tag new">NEW</span></div>
+      <div class="en a-left d-4">JOINT TRIAL · PHASE 02 SUPPLY</div>
+      <div class="ttl"><span class="rv d-5"><b></b><span>联合试航第二阶段补给</span></span></div>
+      <div class="row-x from a-fade d-8">
+        <div class="avatar"><svg viewBox="0 0 22 22" fill="none"><path d="M3 18 L11 4 L19 18 H14.6 L11 11.4 L7.4 18 Z" fill="#191919"/></svg></div>
+        <div class="grow"><div class="nm">赛季中枢<span>SEASON HUB</span></div><div class="ad">发给 你 · 两服通用 · 来源 SRV-AERO</div></div>
+        <div class="dt">2026.12.19 09:00</div>
+      </div>
+      <div class="body a-rise d-10">
+        <p>联合试航第二阶段已开放。<b class="kw">深空再入</b>的结算改为以飞船着陆为准，再入后仍在空中滞留超过 60 秒的航程不再计入任务进度。</p>
+        <p>12.18 21:40–21:52 中枢短暂断开，期间的任务进度已在恢复连接后补记，<b class="kw">聊天消息不补发</b>。附上第二阶段补给，请在 30 天内领取。</p>
+      </div>
+      <div class="row-x ah a-fade d-12"><span class="crumb"><span class="sl">//</span>ATTACHMENTS</span><span class="cn">附件</span><span class="t-tech">4 件</span></div>
+      <div class="row-x attrow">
+        <div class="cell r3 a-rise d-10"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52"><path d="M26 6 L46 26 L26 46 L6 26 Z" fill="#191919"/><path d="M26 16 L36 26 L26 36 L16 26 Z" fill="#fcea00"/></svg></div><div class="edge"></div><div class="q">400</div><div class="brk sig"><i></i><i></i><i></i><i></i></div></div>
+        <div class="cell r2 a-rise d-10"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52"><path d="M7 38 L14 22 H38 L45 38 Z" fill="#191919"/><path d="M14 22 L18 14 H34 L38 22 Z" fill="#24bafc"/><path d="M17 31 H35" stroke="#626262" stroke-width="2"/></svg></div><div class="edge"></div><div class="q">30</div><div class="brk sig"><i></i><i></i><i></i><i></i></div></div>
+        <div class="cell r2 a-rise d-12"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52"><path d="M10 12 H36 L42 18 V40 H10 Z" fill="#191919"/><rect x="15" y="18" width="11" height="8" fill="#fcba00"/><path d="M15 33 H36" stroke="#8a8a8a" stroke-width="2"/></svg></div><div class="edge"></div><div class="q">1</div><div class="brk sig"><i></i><i></i><i></i><i></i></div></div>
+        <div class="cell r1 a-rise d-12"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52"><rect x="21" y="6" width="10" height="11" fill="#191919"/><circle cx="26" cy="31" r="14" fill="#191919"/><path d="M15 31 H37" stroke="#24bafc" stroke-width="3"/></svg></div><div class="edge"></div><div class="q">2</div><div class="brk sig"><i></i><i></i><i></i><i></i></div></div>
+        <div class="grow"></div>
+        <div class="act a-fade d-15" data-toggle><span class="key">F</span><span class="off-l">领取附件</span><span class="on-l">已领取</span><div class="stamp"><svg class="off-l" viewBox="0 0 20 20" fill="none"><path d="M10 3 V13 M5.5 8.5 L10 13 L14.5 8.5 M4 17 H16" stroke="#fafafa" stroke-width="1.8"/></svg><svg class="on-l" viewBox="0 0 20 20" fill="none"><path d="M4 10.5 L8.5 15 L16 5.5" stroke="#191919" stroke-width="2.2"/></svg></div></div>
+      </div>
+      <div class="row-x names a-fade d-12"><span>协议积分</span><span>源石锭</span><span>高危协议密钥</span><span>抗寒药剂</span></div>
+    </div>
+    <div class="decor row-x due a-fade d-15"><div class="kv"><span class="k">过期</span><span class="v">2027.01.18 09:00</span></div><div class="timer"><i></i>30天</div><span class="dn">过期后附件随邮件一起删除</span></div>
+
+    <div class="decor rail">
+      <div class="sec a-fade d-6"><div class="bar"></div><div class="en">MAILBOX</div><div class="cn">邮箱</div></div>
+      <div class="row-x capn a-fade d-8"><span class="big">18</span><span class="t-tech">/ 100 封</span><span class="grow"></span><span class="t-sm c3">剩余容量 82</span></div>
+      <div class="qbar a-fade d-8"><i></i></div>
+      <div class="col-y lim a-fade d-10">
+        <div class="row-x"><span>附件邮件</span><span class="grow"></span><b>保留 30 天</b></div>
+        <div class="row-x"><span>背包已满时</span><span class="grow"></span><b>奖励转入邮箱</b></div>
+        <div class="row-x"><span>已读且无附件</span><span class="grow"></span><b>7 天后清理</b></div>
+        <div class="row-x"><span>即将过期</span><span class="grow"></span><b class="t-tech">1</b></div>
+      </div>
+      <div class="fine a-fade d-10">邮件只读取赛季中枢的账本，不能转赠或交易；同一条账本记录只会发放一次。</div>
+      <div class="col-y racts a-fade d-15">
+        <div class="act dark"><span>一键领取（2 封）</span><div class="grow"></div><div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3 V13 M5.5 8.5 L10 13 L14.5 8.5 M4 17 H16" stroke="#fafafa" stroke-width="1.8"/></svg></div></div>
+        <div class="btn">删除已读邮件</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 视图 B · 跨服频道 ═════ -->
+  <section class="decor view off" id="v-chat" data-view="mode">
+    <div class="ghost gh">RELAY</div>
+    <div class="decor col-y list">
+      <div class="crow on a-left d-3"><div class="ic">TE</div><div class="grow tx"><div class="ct">生电服 · 跨服频道</div><div class="cs">红石工匠：打完截个贡献图给我们看看</div></div><div class="col-y rt"><span class="tm">11:55</span><span class="lk">180 字符</span></div><span class="ub">4</span></div>
+      <div class="crow a-left d-4"><div class="ic">AE</div><div class="grow tx"><div class="ct">航空学服 · 本服频道</div><div class="cs">Kestrel_07：PR-02 还缺一个奶，来人</div></div><div class="col-y rt"><span class="tm">11:50</span><span class="lk">本服</span></div><span class="ub">12</span></div>
+      <div class="crow a-left d-5"><div class="ic">SQ</div><div class="grow tx"><div class="ct">小队 · 霜穹先遣</div><div class="cs">北纬67：16:30 先打巨构，打完直接开副本</div></div><div class="col-y rt"><span class="tm">11:32</span><span class="lk">3 / 4 在线</span></div><span class="ub">2</span></div>
+      <div class="crow read a-left d-6"><div class="ic"><svg viewBox="0 0 22 22" fill="none"><path d="M4 9 V13 H7 L12 17 V5 L7 9 Z" stroke="#fafafa" stroke-width="1.6"/><path d="M15 8 A4 4 0 0 1 15 14" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="grow tx"><div class="ct">系统 · 赛季广播</div><div class="cs">世界首领「冰核巨构」16:30 降临裂谷盆地</div></div><div class="col-y rt"><span class="tm">11:58</span><span class="lk">只读</span></div></div>
+      <div class="crow read a-left d-7"><div class="ic p">红</div><div class="grow tx"><div class="ct">红石工匠</div><div class="cs">中继器的摆法我发你了，按图摆就行</div></div><div class="col-y rt"><span class="tm">昨天</span><span class="lk">SRV-TECH</span></div></div>
+      <div class="crow read a-left d-8"><div class="ic p">K</div><div class="grow tx"><div class="ct">Kestrel_07</div><div class="cs">谢了，下次带你去铜绿星低轨</div></div><div class="col-y rt"><span class="tm">12.17</span><span class="lk">SRV-AERO</span></div></div>
+    </div>
+    <div class="decor row-x lfoot a-fade d-12"><span>未读 <b>18</b></span><span>频道 <b>4</b> · 私聊 <b>2</b></span><span class="grow"></span><span>短期消息只驻内存，不保存历史</span></div>
+
+    <div class="decor rcol">
+      <div class="row-x meta a-fade d-3"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>CHANNEL <b>SRV-TECH</b> · CROSS-SERVER</div><span class="tag line">season chat</span></div>
+      <div class="ttl" style="font-size:44px;margin-top:20px;"><span class="rv d-5"><b></b><span>生电服 · 跨服频道</span></span></div>
+      <div class="row-x chead a-fade d-8"><span class="row-x st"><i></i>SRV-TECH 在线 38 人</span><span class="t-sm c3">经赛季中枢转发 · 公屏转发 mirror 已关闭</span></div>
+    </div>
+    <div class="decor col-y stream">
+      <div class="row-x day a-fade d-6"><i></i>2026.12.19 · 周六<i></i></div>
+      <div class="row-x msg a-rise d-6"><div class="avatar">红</div><div class="mb"><div class="row-x who"><b>红石工匠</b><span class="srv">TECH</span><span class="tm">11:38</span></div><div class="bub">生电服 1000 红石任务刷完了，积分已经同步到航空学服！</div></div></div>
+      <div class="row-x msg a-rise d-7"><div class="avatar">R</div><div class="mb"><div class="row-x who"><b>RS_Lumen</b><span class="srv">TECH</span><span class="tm">11:41</span></div><div class="bub">双服中继那条，中继器我这边合成了，账本显示 1 / 1，就差你那边的再入。</div></div></div>
+      <div class="row-x msg me a-rise d-8"><div class="avatar">我</div><div class="mb"><div class="row-x who"><b>Aurora_Kai</b><span class="srv">AERO</span><span class="tm">11:43</span></div><div class="bub">收到，飞船还在铜绿星低轨，回主世界再入一次就能结算。</div><div class="dl">已送达 SRV-TECH · 3 条 / 5 秒</div></div></div>
+      <div class="row-x note a-fade d-9"><span>任务进度</span><b>「双服中继」合成红石中继器 1 / 1</b><span class="grow"></span><span class="t-tech">SRV-TECH · 11:44</span></div>
+      <div class="row-x msg a-rise d-9"><div class="avatar">红</div><div class="mb"><div class="row-x who"><b>红石工匠</b><span class="srv">TECH</span><span class="tm">11:55</span></div><div class="bub">今天的冰核巨构你们打吗？我们这边看不到首领，打完截个贡献图给我们看看。</div></div></div>
+    </div>
+    <div class="decor row-x inbar a-fade d-12">
+      <div class="field grow"><span class="to">发往 生电服</span><span>16:30 那场，打完发贡献截图</span><i class="caret"></i><span class="grow"></span><span class="cc">14 / 180</span></div>
+      <div class="row-x rate" title="每 5 秒 3 条"><i class="on"></i><i class="on"></i><i></i><span class="rl">剩 1 条</span></div>
+      <div class="act"><span class="key">Enter</span><span>发送</span><div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M3 10 H16 M11 5 L16 10 L11 15" stroke="#fafafa" stroke-width="1.8"/></svg></div></div>
+    </div>
+
+    <div class="decor rail">
+      <div class="sec a-fade d-6"><div class="bar"></div><div class="en">MEMBERS</div><div class="cn">频道成员<span class="n">38</span></div></div>
+      <div class="avs a-fade d-8">
+        <div class="avatar on" data-pick="av">红<i class="dot"></i></div>
+        <div class="avatar" data-pick="av">R<i class="dot"></i></div>
+        <div class="avatar me" data-pick="av">我<i class="dot"></i></div>
+        <div class="avatar" data-pick="av">铜<i class="dot"></i></div>
+        <div class="avatar" data-pick="av">M<i class="dot"></i></div>
+        <div class="avatar" data-pick="av">北<i class="dot"></i></div>
+        <div class="avatar" data-pick="av">K<i class="dot"></i></div>
+        <div class="avatar" data-pick="av">霜</div>
+        <div class="avatar" data-pick="av">T</div>
+        <div class="avatar" data-pick="av">+29</div>
+      </div>
+      <div class="row-x prof a-fade d-10"><div class="grow"><div class="nm">红石工匠</div><div class="id">RS_Artisan · SRV-TECH · 协议 LV 14</div></div><div class="btn">私聊</div></div>
+      <div class="sec a-fade d-10" style="margin-top:34px;"><div class="bar"></div><div class="en">LIMITS</div><div class="cn">频道限制</div></div>
+      <div class="col-y lim a-fade d-12">
+        <div class="row-x"><span>发送频率</span><span class="grow"></span><b>每 <span class="t-tech">5</span> 秒 <span class="t-tech">3</span> 条</b></div>
+        <div class="row-x"><span>跨服单条上限</span><span class="grow"></span><b><span class="t-tech">180</span> 字符</b></div>
+        <div class="row-x"><span>系统频道</span><span class="grow"></span><b>只读</b></div>
+        <div class="row-x"><span>断线期间</span><span class="grow"></span><b>消息不补发</b></div>
+      </div>
+      <div class="fine a-fade d-12">频率限额按 UUID 计，两服共享。聊天里的指令不会被解析，以 / 开头的内容只在当前服执行。</div>
+    </div>
+  </section>
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    <div class="hint"><span class="key">Q</span><span class="key">E</span>邮件 / 频道</div>
+    <div class="hint"><span class="key">↑</span><span class="key">↓</span>选择会话</div>
+    <div class="hint"><span class="key">F</span>领取附件</div>
+    <div class="hint"><span class="key">Enter</span>发送</div>
+    <div class="hint"><span class="key">H</span>游戏内通讯栏</div>
+    <div class="grow"></div>
+    <div class="sys">NODE <b>SRV-AERO</b>　·　RELAY <b>SEASON CHAT</b>　·　MIRROR <b>OFF</b>　·　UI <b>0.2.0</b></div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+</body>
+</html>
