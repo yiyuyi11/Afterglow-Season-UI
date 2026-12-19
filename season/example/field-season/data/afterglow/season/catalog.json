@@ -1,0 +1,745 @@
+{
+  "id": "gloam_01",
+  "name": "霜穹协议",
+  "subtitle": "SEASON 01   /   FROSTDOME",
+  "description": "暮林星联合试航 · 以本世界累计统计为准",
+  "passArt": "gloam.jpg",
+  "startPoints": 1200,
+  "xpStep": 100,
+  "missions": [
+    {
+      "id": "task0",
+      "name": "报到 · 在世界停留 1 秒",
+      "group": "报到",
+      "stat": "minecraft:play_time",
+      "target": 20,
+      "xp": 100,
+      "points": 100
+    },
+    {
+      "id": "task1",
+      "name": "起跳训练 · 跳跃 10 次",
+      "group": "报到",
+      "stat": "minecraft:jump",
+      "target": 10,
+      "xp": 100,
+      "points": 110
+    },
+    {
+      "id": "task2",
+      "name": "勘察地表 · 步行 100 米",
+      "group": "报到",
+      "stat": "minecraft:walk_one_cm",
+      "target": 10000,
+      "xp": 100,
+      "points": 120
+    },
+    {
+      "id": "task3",
+      "name": "清理营地 · 击败 2 个生物",
+      "group": "报到",
+      "stat": "minecraft:mob_kills",
+      "target": 2,
+      "xp": 100,
+      "points": 130
+    },
+    {
+      "id": "task4",
+      "name": "联络值守 · 在线 10 分钟",
+      "group": "探索",
+      "stat": "minecraft:play_time",
+      "target": 12000,
+      "xp": 150,
+      "points": 140
+    },
+    {
+      "id": "task5",
+      "name": "低重力训练 · 跳跃 60 次",
+      "group": "探索",
+      "stat": "minecraft:jump",
+      "target": 60,
+      "xp": 150,
+      "points": 150
+    },
+    {
+      "id": "task6",
+      "name": "远方信标 · 步行 1 千米",
+      "group": "探索",
+      "stat": "minecraft:walk_one_cm",
+      "target": 100000,
+      "xp": 150,
+      "points": 160
+    },
+    {
+      "id": "task7",
+      "name": "远征准备 · 击败 20 个生物",
+      "group": "探索",
+      "stat": "minecraft:mob_kills",
+      "target": 20,
+      "xp": 150,
+      "points": 170
+    },
+    {
+      "id": "task8",
+      "name": "驻地执勤 · 在线 1 小时",
+      "group": "远征",
+      "stat": "minecraft:play_time",
+      "target": 72000,
+      "xp": 200,
+      "points": 180
+    },
+    {
+      "id": "task9",
+      "name": "机动演练 · 跳跃 300 次",
+      "group": "远征",
+      "stat": "minecraft:jump",
+      "target": 300,
+      "xp": 200,
+      "points": 190
+    },
+    {
+      "id": "task10",
+      "name": "开辟航线 · 步行 5 千米",
+      "group": "远征",
+      "stat": "minecraft:walk_one_cm",
+      "target": 500000,
+      "xp": 200,
+      "points": 200
+    },
+    {
+      "id": "task11",
+      "name": "讨伐先锋 · 击败 100 个生物",
+      "group": "远征",
+      "stat": "minecraft:mob_kills",
+      "target": 100,
+      "xp": 200,
+      "points": 210
+    }
+  ],
+  "rewards": [
+    {
+      "name": "铁锭",
+      "item": "minecraft:iron_ingot",
+      "count": 8,
+      "accent": "#73cafa",
+      "icon": "panel-5168062232a5a7df.png",
+      "id": "gift0",
+      "level": 1
+    },
+    {
+      "name": "铜锭",
+      "item": "minecraft:copper_ingot",
+      "count": 16,
+      "accent": "#b891ff",
+      "icon": "panel-dc26987f314380ae.png",
+      "id": "gift1",
+      "level": 2
+    },
+    {
+      "name": "纸",
+      "item": "minecraft:paper",
+      "count": 12,
+      "accent": "#ffcc60",
+      "icon": "panel-538f4cfd3f191d18.png",
+      "id": "gift2",
+      "level": 3
+    },
+    {
+      "name": "红石",
+      "item": "minecraft:redstone",
+      "count": 8,
+      "accent": "#70e3cc",
+      "icon": "panel-5d7b65012b39c37c.png",
+      "id": "gift3",
+      "level": 4
+    },
+    {
+      "name": "青金石",
+      "item": "minecraft:lapis_lazuli",
+      "count": 6,
+      "accent": "#73cafa",
+      "icon": "panel-e5b65ba17c3381ef.png",
+      "id": "gift4",
+      "level": 5
+    },
+    {
+      "name": "金锭",
+      "item": "minecraft:gold_ingot",
+      "count": 4,
+      "accent": "#b891ff",
+      "icon": "panel-8cc78f5b95756205.png",
+      "id": "gift5",
+      "level": 6
+    },
+    {
+      "name": "紫晶碎片",
+      "item": "minecraft:amethyst_shard",
+      "count": 8,
+      "accent": "#ffcc60",
+      "icon": "panel-d9a342430992c8d5.png",
+      "id": "gift6",
+      "level": 7
+    },
+    {
+      "name": "指南针",
+      "item": "minecraft:compass",
+      "count": 1,
+      "accent": "#70e3cc",
+      "icon": "panel-23dc1ba1c2251bf3.png",
+      "id": "gift7",
+      "level": 8
+    },
+    {
+      "name": "时钟",
+      "item": "minecraft:clock",
+      "count": 1,
+      "accent": "#73cafa",
+      "icon": "panel-ca450c1e6b58e7d7.png",
+      "id": "gift8",
+      "level": 9
+    },
+    {
+      "name": "钻石",
+      "item": "minecraft:diamond",
+      "count": 1,
+      "accent": "#b891ff",
+      "icon": "panel-f3eb18239daa0dfd.png",
+      "id": "gift9",
+      "level": 10
+    },
+    {
+      "name": "石英",
+      "item": "minecraft:quartz",
+      "count": 12,
+      "accent": "#ffcc60",
+      "icon": "panel-5168062232a5a7df.png",
+      "id": "gift10",
+      "level": 1
+    },
+    {
+      "name": "煤炭",
+      "item": "minecraft:coal",
+      "count": 16,
+      "accent": "#70e3cc",
+      "icon": "panel-5d7b65012b39c37c.png",
+      "id": "gift11",
+      "level": 2
+    },
+    {
+      "name": "海晶砂粒",
+      "item": "minecraft:prismarine_crystals",
+      "count": 8,
+      "accent": "#73cafa",
+      "icon": "panel-538f4cfd3f191d18.png",
+      "id": "gift12",
+      "level": 3
+    },
+    {
+      "name": "烟花火箭",
+      "item": "minecraft:firework_rocket",
+      "count": 10,
+      "accent": "#b891ff",
+      "icon": "panel-04a19e80fb2f8619.png",
+      "id": "gift13",
+      "level": 4
+    },
+    {
+      "name": "玻璃",
+      "item": "minecraft:glass",
+      "count": 16,
+      "accent": "#ffcc60",
+      "icon": "panel-e5b65ba17c3381ef.png",
+      "id": "gift14",
+      "level": 5
+    },
+    {
+      "name": "绿宝石",
+      "item": "minecraft:emerald",
+      "count": 4,
+      "accent": "#70e3cc",
+      "icon": "panel-fb1d48507b26f8a2.png",
+      "id": "gift15",
+      "level": 6
+    },
+    {
+      "name": "末影珍珠",
+      "item": "minecraft:ender_pearl",
+      "count": 3,
+      "accent": "#73cafa",
+      "icon": "panel-dc26987f314380ae.png",
+      "id": "gift16",
+      "level": 7
+    },
+    {
+      "name": "黑曜石",
+      "item": "minecraft:obsidian",
+      "count": 6,
+      "accent": "#b891ff",
+      "icon": "panel-ca450c1e6b58e7d7.png",
+      "id": "gift17",
+      "level": 8
+    },
+    {
+      "name": "荧石粉",
+      "item": "minecraft:glowstone_dust",
+      "count": 10,
+      "accent": "#ffcc60",
+      "icon": "panel-d9a342430992c8d5.png",
+      "id": "gift18",
+      "level": 9
+    },
+    {
+      "name": "回响碎片",
+      "item": "minecraft:echo_shard",
+      "count": 1,
+      "accent": "#70e3cc",
+      "icon": "panel-cf33f3f0eaa4576f.png",
+      "id": "gift19",
+      "level": 10
+    }
+  ],
+  "pools": [
+    {
+      "name": "潮汐测绘",
+      "id": "pool0",
+      "subtitle": "TIDAL SURVEY",
+      "description": "每次随机获得右侧奖励中的一项。各次独立抽取，十次寻访按相同权重结算。",
+      "art": "panel-5ef0e165bad8fe09.png",
+      "background": "verdigris.jpg",
+      "accent": "#008d90",
+      "price": 20,
+      "items": [
+        {
+          "name": "铁锭",
+          "item": "minecraft:iron_ingot",
+          "count": 8,
+          "accent": "#73cafa",
+          "icon": "panel-5168062232a5a7df.png",
+          "weight": 35
+        },
+        {
+          "name": "铜锭",
+          "item": "minecraft:copper_ingot",
+          "count": 16,
+          "accent": "#b891ff",
+          "icon": "panel-dc26987f314380ae.png",
+          "weight": 25
+        },
+        {
+          "name": "纸",
+          "item": "minecraft:paper",
+          "count": 12,
+          "accent": "#ffcc60",
+          "icon": "panel-538f4cfd3f191d18.png",
+          "weight": 18
+        },
+        {
+          "name": "红石",
+          "item": "minecraft:redstone",
+          "count": 8,
+          "accent": "#70e3cc",
+          "icon": "panel-5d7b65012b39c37c.png",
+          "weight": 12
+        },
+        {
+          "name": "青金石",
+          "item": "minecraft:lapis_lazuli",
+          "count": 6,
+          "accent": "#73cafa",
+          "icon": "panel-e5b65ba17c3381ef.png",
+          "weight": 7
+        },
+        {
+          "name": "金锭",
+          "item": "minecraft:gold_ingot",
+          "count": 4,
+          "accent": "#b891ff",
+          "icon": "panel-8cc78f5b95756205.png",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "name": "林隙回声",
+      "id": "pool1",
+      "subtitle": "FOREST ECHO",
+      "description": "每次随机获得右侧奖励中的一项。各次独立抽取，十次寻访按相同权重结算。",
+      "art": "panel-ca6b3dfc14e7b5b0.png",
+      "background": "gloam.jpg",
+      "accent": "#8245ce",
+      "price": 25,
+      "items": [
+        {
+          "name": "紫晶碎片",
+          "item": "minecraft:amethyst_shard",
+          "count": 8,
+          "accent": "#ffcc60",
+          "icon": "panel-d9a342430992c8d5.png",
+          "weight": 35
+        },
+        {
+          "name": "指南针",
+          "item": "minecraft:compass",
+          "count": 1,
+          "accent": "#70e3cc",
+          "icon": "panel-23dc1ba1c2251bf3.png",
+          "weight": 25
+        },
+        {
+          "name": "时钟",
+          "item": "minecraft:clock",
+          "count": 1,
+          "accent": "#73cafa",
+          "icon": "panel-ca450c1e6b58e7d7.png",
+          "weight": 18
+        },
+        {
+          "name": "钻石",
+          "item": "minecraft:diamond",
+          "count": 1,
+          "accent": "#b891ff",
+          "icon": "panel-f3eb18239daa0dfd.png",
+          "weight": 12
+        },
+        {
+          "name": "石英",
+          "item": "minecraft:quartz",
+          "count": 12,
+          "accent": "#ffcc60",
+          "icon": "panel-5168062232a5a7df.png",
+          "weight": 7
+        },
+        {
+          "name": "煤炭",
+          "item": "minecraft:coal",
+          "count": 16,
+          "accent": "#70e3cc",
+          "icon": "panel-5d7b65012b39c37c.png",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "name": "赤砂航道",
+      "id": "pool2",
+      "subtitle": "CINNABAR",
+      "description": "每次随机获得右侧奖励中的一项。各次独立抽取，十次寻访按相同权重结算。",
+      "art": "panel-050829b54b6d9ad3.png",
+      "background": "cinnabar.jpg",
+      "accent": "#bb603b",
+      "price": 30,
+      "items": [
+        {
+          "name": "海晶砂粒",
+          "item": "minecraft:prismarine_crystals",
+          "count": 8,
+          "accent": "#73cafa",
+          "icon": "panel-538f4cfd3f191d18.png",
+          "weight": 35
+        },
+        {
+          "name": "烟花火箭",
+          "item": "minecraft:firework_rocket",
+          "count": 10,
+          "accent": "#b891ff",
+          "icon": "panel-04a19e80fb2f8619.png",
+          "weight": 25
+        },
+        {
+          "name": "玻璃",
+          "item": "minecraft:glass",
+          "count": 16,
+          "accent": "#ffcc60",
+          "icon": "panel-e5b65ba17c3381ef.png",
+          "weight": 18
+        },
+        {
+          "name": "绿宝石",
+          "item": "minecraft:emerald",
+          "count": 4,
+          "accent": "#70e3cc",
+          "icon": "panel-fb1d48507b26f8a2.png",
+          "weight": 12
+        },
+        {
+          "name": "末影珍珠",
+          "item": "minecraft:ender_pearl",
+          "count": 3,
+          "accent": "#73cafa",
+          "icon": "panel-dc26987f314380ae.png",
+          "weight": 7
+        },
+        {
+          "name": "黑曜石",
+          "item": "minecraft:obsidian",
+          "count": 6,
+          "accent": "#b891ff",
+          "icon": "panel-ca450c1e6b58e7d7.png",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "name": "铁锭",
+      "item": "minecraft:iron_ingot",
+      "count": 8,
+      "accent": "#73cafa",
+      "icon": "panel-b28d4310791b242e.png",
+      "id": "supply0",
+      "price": 25,
+      "limit": 3,
+      "group": "航行补给",
+      "description": "铁锭 ×8。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-e6394892901eb4ed.png"
+    },
+    {
+      "name": "铜锭",
+      "item": "minecraft:copper_ingot",
+      "count": 16,
+      "accent": "#b891ff",
+      "icon": "panel-4ceaa35b51183806.png",
+      "id": "supply1",
+      "price": 30,
+      "limit": 4,
+      "group": "航行补给",
+      "description": "铜锭 ×16。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-458b463d116f8d7a.png"
+    },
+    {
+      "name": "纸",
+      "item": "minecraft:paper",
+      "count": 12,
+      "accent": "#ffcc60",
+      "icon": "panel-6b56d67ce71b75b5.png",
+      "id": "supply2",
+      "price": 35,
+      "limit": 5,
+      "group": "航行补给",
+      "description": "纸 ×12。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-d0429d863a8373cc.png"
+    },
+    {
+      "name": "红石",
+      "item": "minecraft:redstone",
+      "count": 8,
+      "accent": "#70e3cc",
+      "icon": "panel-b31247815944e80b.png",
+      "id": "supply3",
+      "price": 40,
+      "limit": 6,
+      "group": "航行补给",
+      "description": "红石 ×8。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-a9b9fe22de129c7b.png"
+    },
+    {
+      "name": "青金石",
+      "item": "minecraft:lapis_lazuli",
+      "count": 6,
+      "accent": "#73cafa",
+      "icon": "panel-8a51c6465cc80170.png",
+      "id": "supply4",
+      "price": 45,
+      "limit": 3,
+      "group": "航行补给",
+      "description": "青金石 ×6。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-4d7892c4cbcc6ce6.png"
+    },
+    {
+      "name": "金锭",
+      "item": "minecraft:gold_ingot",
+      "count": 4,
+      "accent": "#b891ff",
+      "icon": "panel-fac6a2feb2c2fd93.png",
+      "id": "supply5",
+      "price": 50,
+      "limit": 4,
+      "group": "航行补给",
+      "description": "金锭 ×4。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-5fb735052969fa45.png"
+    },
+    {
+      "name": "紫晶碎片",
+      "item": "minecraft:amethyst_shard",
+      "count": 8,
+      "accent": "#ffcc60",
+      "icon": "panel-d2dc27870fc97b23.png",
+      "id": "supply6",
+      "price": 55,
+      "limit": 5,
+      "group": "航行补给",
+      "description": "紫晶碎片 ×8。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-1a2240ad2a8036bc.png"
+    },
+    {
+      "name": "指南针",
+      "item": "minecraft:compass",
+      "count": 1,
+      "accent": "#70e3cc",
+      "icon": "panel-54c4b4dddb6b2101.png",
+      "id": "supply7",
+      "price": 60,
+      "limit": 6,
+      "group": "航行补给",
+      "description": "指南针 ×1。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-546fbdfe1da2b88c.png"
+    },
+    {
+      "name": "时钟",
+      "item": "minecraft:clock",
+      "count": 1,
+      "accent": "#73cafa",
+      "icon": "panel-9a282743e4080892.png",
+      "id": "supply8",
+      "price": 65,
+      "limit": 3,
+      "group": "航行补给",
+      "description": "时钟 ×1。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-12e07f09f83adbe4.png"
+    },
+    {
+      "name": "钻石",
+      "item": "minecraft:diamond",
+      "count": 1,
+      "accent": "#b891ff",
+      "icon": "panel-0b16a9282319ac7d.png",
+      "id": "supply9",
+      "price": 70,
+      "limit": 4,
+      "group": "航行补给",
+      "description": "钻石 ×1。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-a749492e4c111faf.png"
+    },
+    {
+      "name": "石英",
+      "item": "minecraft:quartz",
+      "count": 12,
+      "accent": "#ffcc60",
+      "icon": "panel-1e60a15220e288ec.png",
+      "id": "supply10",
+      "price": 75,
+      "limit": 5,
+      "group": "航行补给",
+      "description": "石英 ×12。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-2823689f8b7bf47f.png"
+    },
+    {
+      "name": "煤炭",
+      "item": "minecraft:coal",
+      "count": 16,
+      "accent": "#70e3cc",
+      "icon": "panel-9313e29c1705b9e9.png",
+      "id": "supply11",
+      "price": 80,
+      "limit": 6,
+      "group": "航行补给",
+      "description": "煤炭 ×16。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-ed8245b74684ab6f.png"
+    },
+    {
+      "name": "海晶砂粒",
+      "item": "minecraft:prismarine_crystals",
+      "count": 8,
+      "accent": "#73cafa",
+      "icon": "panel-e67aca7a4d5e9dbe.png",
+      "id": "supply12",
+      "price": 85,
+      "limit": 3,
+      "group": "航行补给",
+      "description": "海晶砂粒 ×8。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-3bf149642b617415.png"
+    },
+    {
+      "name": "烟花火箭",
+      "item": "minecraft:firework_rocket",
+      "count": 10,
+      "accent": "#b891ff",
+      "icon": "panel-e504ebc05dd63d57.png",
+      "id": "supply13",
+      "price": 90,
+      "limit": 4,
+      "group": "航行补给",
+      "description": "烟花火箭 ×10。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-9a8ba0e35f2064da.png"
+    },
+    {
+      "name": "玻璃",
+      "item": "minecraft:glass",
+      "count": 16,
+      "accent": "#ffcc60",
+      "icon": "panel-5b927e91f820df1b.png",
+      "id": "supply14",
+      "price": 95,
+      "limit": 5,
+      "group": "航行补给",
+      "description": "玻璃 ×16。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-510aa63d3c55d4e7.png"
+    },
+    {
+      "name": "绿宝石",
+      "item": "minecraft:emerald",
+      "count": 4,
+      "accent": "#70e3cc",
+      "icon": "panel-27a0e43cf4075d5a.png",
+      "id": "supply15",
+      "price": 100,
+      "limit": 6,
+      "group": "远征物资",
+      "description": "绿宝石 ×4。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-0f90392761ae38a8.png"
+    },
+    {
+      "name": "末影珍珠",
+      "item": "minecraft:ender_pearl",
+      "count": 3,
+      "accent": "#73cafa",
+      "icon": "panel-fae5ea383c65280d.png",
+      "id": "supply16",
+      "price": 105,
+      "limit": 3,
+      "group": "远征物资",
+      "description": "末影珍珠 ×3。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-304626148c08c1a6.png"
+    },
+    {
+      "name": "黑曜石",
+      "item": "minecraft:obsidian",
+      "count": 6,
+      "accent": "#b891ff",
+      "icon": "panel-b28d4310791b242e.png",
+      "id": "supply17",
+      "price": 110,
+      "limit": 4,
+      "group": "远征物资",
+      "description": "黑曜石 ×6。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-e6394892901eb4ed.png"
+    },
+    {
+      "name": "荧石粉",
+      "item": "minecraft:glowstone_dust",
+      "count": 10,
+      "accent": "#ffcc60",
+      "icon": "panel-4ceaa35b51183806.png",
+      "id": "supply18",
+      "price": 115,
+      "limit": 5,
+      "group": "远征物资",
+      "description": "荧石粉 ×10。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-458b463d116f8d7a.png"
+    },
+    {
+      "name": "回响碎片",
+      "item": "minecraft:echo_shard",
+      "count": 1,
+      "accent": "#70e3cc",
+      "icon": "panel-6b56d67ce71b75b5.png",
+      "id": "supply19",
+      "price": 120,
+      "limit": 6,
+      "group": "远征物资",
+      "description": "回响碎片 ×1。兑换后放入背包，背包已满时掉落在脚边。",
+      "detail": "panel-d0429d863a8373cc.png"
+    }
+  ]
+}

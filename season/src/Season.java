@@ -30,16 +30,19 @@ public final class Season {
     public Season(IEventBus bus){bus.addListener(SeasonPanel::register);NeoForge.EVENT_BUS.register(this);}
     @SubscribeEvent public void start(ServerStartedEvent e){
         if(!e.getServer().isDedicatedServer())return;
+        Comms.load(e.getServer());
         try{
             Path cfg=Path.of("config/season-node.json");
             if(Files.isRegularFile(cfg))bridge=new Bridge(e.getServer(),JsonParser.parseString(Files.readString(cfg)).getAsJsonObject());
         }catch(Exception ex){LOG.error("Season bridge disabled. Check config/season-node.json");}
     }
     @SubscribeEvent public void stop(ServerStoppingEvent e){
-        Bridge b=bridge;bridge=null;
+        StarChart.map=new JsonObject();Comms.clear();Catalog.clear();Bridge b=bridge;bridge=null;
         if(b!=null)b.close();
     }
+    @SubscribeEvent public void syncCatalog(net.neoforged.neoforge.event.OnDatapackSyncEvent e){Catalog.sync(e);Comms.sync(e,bridge);StarChart.sync(e);}
     @SubscribeEvent public void commands(RegisterCommandsEvent e){
+        Catalog.commands(e);Comms.commands(e,()->bridge);
         e.getDispatcher().register(Commands.literal("season")
             .executes(c->request(c.getSource().getPlayerOrException(),"status",""))
             .then(Commands.literal("hud").executes(c->request(c.getSource().getPlayerOrException(),"hud","")))
@@ -78,6 +81,7 @@ public final class Season {
         b.submit(m,true);
     }
     @SubscribeEvent public void travel(PlayerEvent.PlayerChangedDimensionEvent e){
+        if(e.getEntity() instanceof ServerPlayer player)StarChart.send(player);
         if(e.getEntity() instanceof ServerPlayer p && e.getFrom().location().toString().equals("rocketnautics:deep_space"))
             progress(p,"reentry",e.getTo().location().toString(),1);
     }
@@ -137,19 +141,37 @@ public final class Season {
             Files.writeString(temp,m.toString());
             Files.move(temp,out.resolve(id+".json"),StandardCopyOption.ATOMIC_MOVE);
         }
+        private JsonObject backgrounds(){
+            JsonObject out=new JsonObject();
+            var file=server.getResourceManager().getResource(net.minecraft.resources.ResourceLocation.parse("afterglow:season/backgrounds.json"));
+            if(file.isPresent())try(var in=file.get().openAsReader()){
+                var obj=com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
+                for(String k:java.util.List.of("pass","activity","a1","a2","a3","a4")){
+                    if(obj.get(k) instanceof com.google.gson.JsonPrimitive v&&v.isString()&&v.getAsString().length()<=128)
+                        out.addProperty(k,v.getAsString());
+                }
+            }catch(Exception e){System.err.println("Invalid afterglow:season/backgrounds.json "+e);}
+            return out;
+        }
         void reply(JsonObject m,JsonObject r){
             String op=m.get("op").getAsString();
             UUID uid=UUID.fromString(m.get("uid").getAsString());
-            if(r.has("error")){send(uid,Component.literal(r.get("error").getAsString()));return;}
+            if(!op.equals("comms")&&r.has("error")){send(uid,Component.literal(r.get("error").getAsString()));return;}
+            if(op.equals("comms")){
+                server.execute(()->{var p=server.getPlayerList().getPlayer(uid);if(p!=null)Comms.reply(p,this,m,r);});
+                return;
+            }
             if(op.equals("chat"))return;
             String note=r.get("notice").getAsString();
             if(m.has("hud")||op.equals("event")&&note.isEmpty())op="hud";
             r.addProperty("node",node);
             r.addProperty("op",op);
-            String payload=r.toString();
+            boolean withArt=!op.equals("hud");
             server.execute(()->{
                 var p=server.getPlayerList().getPlayer(uid);
                 if(p==null)return;
+                if(withArt)r.add("backgrounds",backgrounds());
+                String payload=r.toString();
                 if(p.connection.hasChannel(SeasonPanel.TYPE) && payload.length()<=32767)
                     net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new SeasonPanel(payload));
                 else p.sendSystemMessage(Component.literal(r.get("progress").getAsString()+"  "+r.get("wallet").getAsString()+"  "+note));
@@ -198,7 +220,7 @@ public final class Season {
                 }
                 while(!live.isEmpty()){
                     var m=live.getFirst();var response=post(m);
-                    if(Boolean.getBoolean("season.trace"))LOG.info("Season result {} {}",m.get("op"),response);
+                    if(!"comms".equals(m.get("op").getAsString())&&Boolean.getBoolean("season.trace"))LOG.info("Season result {} {}",m.get("op"),response);
                     reply(m,response);live.removeFirst();
                 }
             }catch(Exception ex){

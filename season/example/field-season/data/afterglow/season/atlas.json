@@ -1,0 +1,95 @@
+{
+  "minecraft:overworld": {
+    "accent": "#72C8FA",
+    "environment": "温带大陆 · 海洋",
+    "resources": [
+      {
+        "item": "minecraft:diamond",
+        "name": "钻石"
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "name": "铁锭"
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "name": "金锭"
+      }
+    ]
+  },
+  "afterglow:verdigris": {
+    "accent": "#7CE2D2",
+    "environment": "湿润 · 氧化岩层",
+    "resources": [
+      {
+        "item": "minecraft:copper_ingot",
+        "name": "铜锭"
+      },
+      {
+        "item": "minecraft:raw_copper",
+        "name": "粗铜"
+      }
+    ],
+    "background": "apricityui:apricity/afterglow/verdigris.png"
+  },
+  "afterglow:cinnabar": {
+    "accent": "#FF865F",
+    "environment": "干燥 · 红色岩床",
+    "resources": [
+      {
+        "item": "minecraft:redstone",
+        "name": "红石粉"
+      },
+      {
+        "item": "minecraft:quartz",
+        "name": "石英"
+      }
+    ],
+    "background": "apricityui:apricity/afterglow/cinnabar.png"
+  },
+  "twilightforest:twilight_forest": {
+    "accent": "#BC9FFA",
+    "environment": "永暮 · 森林",
+    "resources": [
+      {
+        "item": "twilightforest:steeleaf_ingot",
+        "name": "钢叶"
+      },
+      {
+        "item": "twilightforest:ironwood_ingot",
+        "name": "铁木锭"
+      }
+    ],
+    "background": "apricityui:apricity/afterglow/gloam.png"
+  },
+  "rocketnautics:moon": {
+    "accent": "#CFD6D9",
+    "environment": "真空 · 岩质地表",
+    "resources": [
+      {
+        "item": "minecraft:iron_ingot",
+        "name": "铁锭"
+      }
+    ]
+  },
+  "sol": {
+    "accent": "#DEDFDF",
+    "environment": "恒星",
+    "resources": []
+  },
+  "mars": {
+    "accent": "#DEDFDF",
+    "environment": "岩质行星",
+    "resources": []
+  },
+  "gas_giant": {
+    "accent": "#DEDFDF",
+    "environment": "气态巨行星",
+    "resources": []
+  },
+  "ice_world": {
+    "accent": "#DEDFDF",
+    "environment": "冰冻天体",
+    "resources": []
+  }
+}

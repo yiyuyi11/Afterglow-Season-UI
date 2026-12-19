@@ -1,0 +1,848 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+
+<style>/* AFTERGLOW PROTOCOL UI — design system (tokens · type · shapes · components · motion)
+ * 设计画布 1920 × 1080。只使用 ApricityUI 1.3.2 支持的 CSS 子集，写法约束见 design/README.md。
+ * 没有 radial-gradient / skew / currentColor / 虚线边框 / calc 乘除；动效只动 transform、opacity、颜色与宽高。 */
+
+@font-face { font-family: "AG Display"; src: url("archivoexpanded-bold.ttf"); }
+@font-face { font-family: "AG Label"; src: url("archivoexpanded-medium.ttf"); }
+@font-face { font-family: "AG Tech"; src: url("spacegrotesk-medium.ttf"); }
+
+/* ───────────── 令牌 ───────────── */
+html, body {
+  /* 中性阶：纸与墨 */
+  --n0: #ffffff; --n50: #fafafa; --n100: #f2f2f2; --n200: #e6e6e6; --n300: #d9d9d9; --n400: #b3b3b3;
+  --n500: #8a8a8a; --n600: #626262; --n700: #484848; --n800: #383838; --n850: #282828; --n900: #191919; --n950: #141414;
+  /* 信号黄：只做底，一屏不超过一成 */
+  --signal: #fcea00; --signal-press: #e9d800; --signal-deep: #d6c600; --signal-ink: #6b5d00;
+  /* 角色色：各司其职 */
+  --notice: #fc6c00; --gain: #bce41d; --data: #2a84b4; --region: #06a2a2; --alert: #f62a2a; --confirm: #00d872; --special: #904ef0;
+  /* 稀有度 */
+  --r1: #24bafc; --r2: #904ef6; --r3: #fcba00; --r4: #fc6c00;
+  /* 字体：中文黑体承担阅读，宽体英文承担结构，技术字承担数字 */
+  --f-sans: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --f-display: "AG Display", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --f-label: "AG Label", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --f-tech: "AG Tech", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  /* 动效：短、硬、进出不对称 */
+  --d-instant: 50ms; --d-fast: 200ms; --d-base: 300ms; --d-slow: 400ms; --d-enter: 600ms;
+  --e-std: ease; --e-out: ease-out; --e-inout: ease-in-out;
+  --e-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* 大面积入场：先快后稳，无过冲 */
+  --e-fill: cubic-bezier(1, 0, 0.7, 1);      /* 整屏黄色铺满：先慢后快 */
+}
+
+/* 暗色：运行界面、任务、通讯 */
+.theme-dark {
+  --surface: #141414; --raised: #1f1f1f; --sunken: #000000; --muted: #282828; --inverse: #fafafa;
+  --ink: #fafafa; --ink2: #b3b3b3; --ink3: #8a8a8a; --ink-dis: #626262; --ink-inv: #191919;
+  --line: #383838; --line2: #626262; --accent-ink: #fcea00; --tex: rgba(255, 255, 255, 0.06);
+  --btn: rgba(255, 255, 255, 0.2); --btn-hover: rgba(255, 255, 255, 0.3); --btn-press: rgba(255, 255, 255, 0.15); --on-btn: #d9d9d9;
+  color: #fafafa;
+}
+/* 亮色：仓库、商城、档案、设置 */
+.theme-light {
+  --surface: #ffffff; --raised: #fafafa; --sunken: #f2f2f2; --muted: #e6e6e6; --inverse: #191919;
+  --ink: #191919; --ink2: #626262; --ink3: #8a8a8a; --ink-dis: #b3b3b3; --ink-inv: #ffffff;
+  --line: #d9d9d9; --line2: #b3b3b3; --accent-ink: #6b5d00; --tex: rgba(0, 0, 0, 0.05);
+  --btn: #383838; --btn-hover: #484848; --btn-press: #282828; --on-btn: #eeeeee;
+  color: #191919;
+}
+
+/* ───────────── 基础 ───────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--f-sans); font-size: 18px; line-height: 1.6; background-color: #141414; }
+svg, img, canvas { image-rendering: high-quality; }
+.screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background-color: var(--surface); color: var(--ink); }
+.row-x { display: flex; flex-direction: row; align-items: center; }
+.col-y { display: flex; flex-direction: column; }
+.grow { flex-grow: 1; }
+.off { display: none; }
+.decor { position: absolute; pointer-events: none; user-select: none; }
+
+/* ───────────── 字体层 ───────────── */
+.t-display { font-family: var(--f-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+.t-label { font-family: var(--f-label); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; line-height: 1; color: var(--ink3); }
+.t-tech { font-family: var(--f-tech); line-height: 1; }
+.t-micro { font-family: var(--f-tech); font-size: 11px; line-height: 1; letter-spacing: 0.06em; color: var(--ink3); text-transform: uppercase; }
+.t-h1 { font-size: 52px; line-height: 1.1; font-weight: bold; }
+.t-h2 { font-size: 32px; line-height: 1.15; font-weight: bold; }
+.t-h3 { font-size: 22px; line-height: 1.2; font-weight: bold; }
+.t-body { font-size: 18px; line-height: 1.6; color: var(--ink2); }
+.t-sm { font-size: 14px; line-height: 1.4; }
+.c2 { color: var(--ink2); } .c3 { color: var(--ink3); } .c-acc { color: var(--accent-ink); }
+/* 镂空巨字：背景层，可越界、可截断，不可交互 */
+.ghost { font-family: var(--f-display); text-transform: uppercase; font-size: 200px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px var(--tex); text-stroke: 1.5px var(--tex); position: absolute; pointer-events: none; user-select: none; }
+.theme-dark .ghost { -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.11); text-stroke: 1.5px rgba(255, 255, 255, 0.11); }
+.theme-light .ghost { -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.13); text-stroke: 1.5px rgba(0, 0, 0, 0.13); }
+/* 分节标题：英文在上更轻，中文在下更重，左侧一条信号短竖条 */
+.sec { position: relative; padding-left: 16px; }
+.sec .bar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; background-color: var(--signal); }
+.sec .en { font-family: var(--f-label); text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; line-height: 1; color: var(--ink3); }
+.sec .cn { font-size: 26px; line-height: 1.2; font-weight: bold; margin-top: 6px; }
+/* 微标行：// 类目 日期 */
+.crumb { font-family: var(--f-label); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; }
+.crumb b { color: var(--ink); font-weight: normal; }
+.crumb .sl { color: var(--accent-ink); margin-right: 8px; }
+
+/* ───────────── 纹理（一屏选一到两种） ───────────── */
+.tex-stripe { background-image: repeating-linear-gradient(-45deg, var(--tex) 0px, var(--tex) 2px, transparent 2px, transparent 8px); }
+.tex-stripe-ink { background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 3px, transparent 3px, transparent 10px); }
+.tex-hazard { background-image: repeating-linear-gradient(-45deg, #fcea00 0px, #fcea00 10px, #191919 10px, #191919 20px); }
+.tex-grid { background-image: linear-gradient(90deg, var(--tex) 1px, transparent 1px), linear-gradient(180deg, var(--tex) 1px, transparent 1px); background-size: 48px 48px; }
+.tex-dots { background-image: url("dots-paper.png"); background-size: 20px 20px; opacity: 0.08; }
+.theme-light .tex-dots { background-image: url("dots-ink.png"); }
+/* 注册色条：印刷校准的三原色伴饰 */
+.reg { display: flex; flex-direction: row; gap: 2px; }
+.reg i { display: block; width: 6px; height: 14px; }
+.reg i:nth-child(1) { background-color: #fe1aab; } .reg i:nth-child(2) { background-color: #3bffb7; } .reg i:nth-child(3) { background-color: #fefb3c; }
+/* 刻度尺 */
+.ticks { height: 8px; background-image: repeating-linear-gradient(90deg, var(--line2) 0px, var(--line2) 1px, transparent 1px, transparent 12px); }
+
+/* ───────────── 形状 ───────────── */
+/* 切角只给行动、导航、权限类控件；一个元素只切一个角 */
+.cut-sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
+.cut-md { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.cut-lg { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+.cut-tr { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+/* 角括号：选中、取景 */
+.brk { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; pointer-events: none; }
+.brk i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--notice); }
+.brk i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; transform-origin: 0 0; }
+.brk i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; transform-origin: 100% 0; }
+.brk i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; transform-origin: 0 100%; }
+.brk i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; transform-origin: 100% 100%; }
+.brk.ink i { border-color: var(--ink); } .brk.sig i { border-color: var(--signal); }
+/* 准星 / 注册十字 */
+.cross { position: absolute; width: 13px; height: 13px; pointer-events: none; }
+.cross::before { content: ""; position: absolute; left: 6px; top: 0; width: 1px; height: 13px; background-color: var(--line2); }
+.cross::after { content: ""; position: absolute; left: 0; top: 6px; width: 13px; height: 1px; background-color: var(--line2); }
+.hair { height: 1px; background-color: var(--line); }
+.vhair { width: 1px; background-color: var(--line); }
+
+/* ───────────── 系统外壳 ───────────── */
+.shell-top { position: absolute; left: 0; top: 0; right: 0; height: 88px; padding: 0 40px 0 32px; display: flex; flex-direction: row; align-items: center; gap: 24px; z-index: 20; }
+.shell-top .line { position: absolute; left: 32px; right: 40px; bottom: 0; height: 1px; background-color: var(--line); transform-origin: 0 50%; }
+.back { width: 48px; height: 48px; border-radius: 48px; background-color: var(--raised); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25); transition: background-color 200ms ease; }
+.back:hover { background-color: var(--signal); }
+.back img.vector { width: 20px; height: 20px; }
+.title-cn { font-size: 30px; font-weight: bold; line-height: 1; }
+.shell-foot { position: absolute; left: 32px; right: 40px; bottom: 0; height: 56px; display: flex; flex-direction: row; align-items: center; gap: 28px; z-index: 20; }
+.shell-foot .line { position: absolute; left: 0; right: 0; top: 0; height: 1px; background-color: var(--line); transform-origin: 0 50%; }
+.hint { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); line-height: 1; }
+/* 键位提示：白色小方块键帽，独立成层 */
+.key { min-width: 24px; height: 24px; padding: 0 6px; background-color: #fafafa; color: #191919; border-radius: 2px; font-family: var(--f-tech); font-size: 13px; line-height: 24px; text-align: center; }
+.theme-light .key { background-color: #191919; color: #fafafa; }
+/* 关闭：悬停转 90° */
+.close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease; }
+.close img.vector { width: 18px; height: 18px; transition: transform 300ms ease; }
+.close:hover { background-color: var(--btn-hover); }
+.close:hover img.vector { transform: rotate(90deg); }
+/* 资源胶囊：圆形图标 + 等宽数字 */
+.cap { height: 40px; padding: 0 6px 0 4px; border-radius: 40px; background-color: var(--muted); display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.cap .ico { width: 32px; height: 32px; border-radius: 32px; background-color: var(--inverse); display: flex; align-items: center; justify-content: center; }
+.cap .ico i { display: block; width: 12px; height: 12px; background-color: var(--signal); transform: rotate(45deg); }
+.cap .ico.b i { background-color: var(--r1); border-radius: 12px; transform: none; }
+.cap .val { font-family: var(--f-tech); font-size: 18px; line-height: 1; min-width: 56px; text-align: right; }
+.cap .plus { width: 28px; height: 28px; border-radius: 28px; background-color: var(--btn); color: var(--on-btn); font-family: var(--f-tech); font-size: 18px; line-height: 28px; text-align: center; cursor: pointer; transition: background-color 200ms ease; }
+.cap .plus:hover { background-color: var(--signal); color: #191919; }
+
+/* ───────────── 控件 ───────────── */
+/* 中性按钮：悬停只换色，不上浮、不放大 */
+.btn { height: 48px; padding: 0 22px; border-radius: 4px; background-color: var(--btn); color: var(--on-btn); font-size: 17px; font-weight: bold; line-height: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease; }
+.btn:hover { background-color: var(--btn-hover); color: #ffffff; }
+.btn:active { background-color: var(--btn-press); }
+.btn.is-dis, .btn.is-dis:hover { background-color: var(--muted); color: var(--ink-dis); cursor: default; }
+/* 竖条变箭头：这里可以前往 */
+.mk { position: relative; width: 12px; height: 18px; }
+.mk i { position: absolute; left: 0; top: 0; width: 3px; height: 18px; background-color: var(--signal); transition: opacity 200ms ease, transform 300ms ease; }
+.mk b { position: absolute; left: 0; top: 2px; width: 10px; height: 14px; background-color: var(--signal); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms ease; }
+.btn:hover .mk i, .go:hover .mk i { opacity: 0; transform: translateX(6px); }
+.btn:hover .mk b, .go:hover .mk b { opacity: 1; transform: translateX(4px); }
+/* 主行动（工具面）：白色胶囊 + 圆形图标章 */
+.act { height: 64px; padding: 0 8px 0 32px; border-radius: 64px; background-color: #fafafa; color: #191919; font-size: 20px; font-weight: bold; line-height: 1; display: flex; flex-direction: row; align-items: center; gap: 20px; cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); transition: background-color 200ms ease; }
+.act .stamp { width: 48px; height: 48px; border-radius: 48px; background-color: #191919; display: flex; align-items: center; justify-content: center; transition: background-color 200ms ease, transform 300ms ease; }
+.act .stamp img.vector { width: 20px; height: 20px; }
+.act:hover { background-color: var(--signal); }
+.act:hover .stamp { transform: translateX(4px); }
+.act:active { background-color: var(--signal-press); }
+.act.dark { background-color: var(--btn); color: var(--on-btn); box-shadow: none; }
+.act.dark .stamp { background-color: rgba(255, 255, 255, 0.16); }
+.act.dark:hover { background-color: var(--btn-hover); color: #ffffff; }
+/* 强调行动（机械面）：黄色切角块 + 斜纹 */
+.launch { position: relative; height: 72px; padding: 0 28px 0 32px; background-color: var(--signal); color: #191919; display: flex; flex-direction: row; align-items: center; gap: 18px; cursor: pointer; overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); transition: background-color 200ms ease; }
+.launch .tx { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; }
+.launch .cn { font-size: 24px; font-weight: bold; line-height: 1; }
+.launch .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; margin-top: 6px; color: #3d3600; }
+.launch .arr { position: relative; width: 28px; height: 28px; transition: transform 300ms ease; }
+.launch:hover { background-color: #fff35c; }
+.launch:hover .arr { transform: translateX(8px); }
+.launch:active { background-color: var(--signal-press); }
+/* 筛选胶囊：选中反转 */
+.chip { height: 36px; padding: 0 18px; border-radius: 36px; background-color: var(--muted); color: var(--ink2); font-size: 15px; line-height: 36px; cursor: pointer; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease; }
+.chip:hover { color: var(--ink); }
+.chip.on { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+/* 小标签 */
+.tag { display: inline-block; height: 22px; padding: 0 8px; border-radius: 2px; font-family: var(--f-tech); font-size: 12px; line-height: 22px; letter-spacing: 0.04em; background-color: var(--inverse); color: var(--ink-inv); white-space: nowrap; }
+.tag.new { background-color: var(--signal); color: #191919; }
+.tag.notice { background-color: var(--notice); color: #191919; }
+.tag.gain { background-color: var(--gain); color: #191919; }
+.tag.alert { background-color: #de0909; color: #ffffff; }
+.tag.ok { background-color: var(--confirm); color: #191919; }
+.tag.line { background-color: transparent; color: var(--ink2); border: 1px solid var(--line2); line-height: 20px; }
+/* 通知角标：橙色菱形 */
+.pip { width: 10px; height: 10px; background-color: var(--notice); transform: rotate(45deg); }
+/* 倒计时胶囊：绿 = 充裕，橙 = 注意，红 = 紧迫 */
+.timer { height: 26px; padding: 0 12px 0 10px; border-radius: 26px; display: flex; flex-direction: row; align-items: center; gap: 6px; font-family: var(--f-tech); font-size: 13px; line-height: 1; background-color: rgba(0, 216, 114, 0.16); color: #00d872; white-space: nowrap; }
+.timer i { display: block; width: 6px; height: 6px; border-radius: 6px; background-color: #00d872; }
+.timer.warn { background-color: rgba(252, 108, 0, 0.18); color: #fc6c00; } .timer.warn i { background-color: #fc6c00; }
+.timer.crit { background-color: rgba(246, 42, 42, 0.18); color: #f74040; } .timer.crit i { background-color: #f74040; }
+/* 页签：选中是填充反转 + 文字让位给箭头 */
+.tabs { display: flex; flex-direction: row; align-items: center; }
+.tab { position: relative; height: 48px; padding: 0 22px; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 17px; line-height: 1; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.tab .n { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); transition: color 200ms ease; }
+.tab .go { width: 0; height: 12px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.tab .go i { display: block; width: 10px; height: 12px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tab:hover { background-color: var(--muted); color: var(--ink); }
+.tab.on { background-color: var(--signal); color: #191919; font-weight: bold; padding: 0 16px 0 22px; }
+.tab.on .n { color: #5c5500; }
+.tab.on .go { width: 10px; opacity: 1; }
+.tab + .tab::before { content: ""; position: absolute; left: 0; top: 16px; width: 1px; height: 16px; background-color: var(--line); }
+.tab.on::before, .tab.on + .tab::before { opacity: 0; }
+/* 进度：灰轨 + 黄填充 */
+.prog { position: relative; height: 6px; background-color: var(--muted); overflow: hidden; }
+.prog i { position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--signal); transform-origin: 0 50%; }
+.prog.thick { height: 10px; }
+/* 分组标题：深色横带 + 左端黄色短竖条 */
+.band { position: relative; height: 32px; padding: 0 12px 0 20px; background-color: var(--inverse); color: var(--ink-inv); display: flex; flex-direction: row; align-items: center; gap: 12px; font-size: 14px; font-weight: bold; line-height: 1; }
+.band::before { content: ""; position: absolute; left: 8px; top: 9px; width: 4px; height: 14px; background-color: var(--signal); }
+.band .t-micro { color: var(--ink3); }
+/* 物品格：白卡，稀有度是底部向上消散的渐变 */
+.cell { position: relative; width: 112px; height: 132px; background-color: #fafafa; color: #191919; cursor: pointer; }
+.cell .art { position: absolute; left: 0; top: 0; right: 0; height: 100px; display: flex; align-items: center; justify-content: center; }
+.cell .art img.vector { width: 52px; height: 52px; }
+.cell .rar { position: absolute; left: 0; right: 0; top: 40px; height: 60px; }
+.cell .edge { position: absolute; left: 0; right: 0; top: 98px; height: 3px; }
+.cell .q { position: absolute; left: 0; right: 0; bottom: 0; height: 31px; padding: 0 8px; background-color: #191919; color: #fafafa; font-family: var(--f-tech); font-size: 15px; line-height: 31px; text-align: right; }
+.cell.r1 .rar { background-image: linear-gradient(0deg, rgba(36, 186, 252, 0.5), rgba(36, 186, 252, 0)); } .cell.r1 .edge { background-color: var(--r1); }
+.cell.r2 .rar { background-image: linear-gradient(0deg, rgba(144, 78, 246, 0.5), rgba(144, 78, 246, 0)); } .cell.r2 .edge { background-color: var(--r2); }
+.cell.r3 .rar { background-image: linear-gradient(0deg, rgba(252, 186, 0, 0.6), rgba(252, 186, 0, 0)); } .cell.r3 .edge { background-color: var(--r3); }
+.cell.r4 .rar { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 2px, transparent 7px), linear-gradient(0deg, rgba(252, 108, 0, 0.7), rgba(252, 108, 0, 0)); } .cell.r4 .edge { background-color: var(--r4); }
+.cell .brk { opacity: 0; }
+.cell.on .brk { opacity: 1; }
+.cell.on .brk i { animation: ag-brk 200ms ease-out both; }
+/* 开关、分段、滑块 */
+.switch { position: relative; width: 56px; height: 28px; border-radius: 28px; background-color: var(--line2); cursor: pointer; transition: background-color 200ms ease; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 22px; background-color: #ffffff; transition: transform 200ms ease; }
+.switch.on { background-color: #191919; } .theme-dark .switch.on { background-color: var(--signal); }
+.switch.on i { transform: translateX(28px); } .theme-dark .switch.on i { background-color: #191919; }
+.seg { display: flex; flex-direction: row; background-color: var(--sunken); padding: 3px; border-radius: 4px; }
+.seg span { height: 34px; padding: 0 18px; border-radius: 2px; font-size: 15px; line-height: 34px; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.seg span.on { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+.slider { position: relative; height: 28px; }
+.slider .tr { position: absolute; left: 0; right: 0; top: 12px; height: 4px; background-color: var(--muted); }
+.slider .fl { position: absolute; left: 0; top: 12px; height: 4px; background-color: var(--ink); }
+.slider .th { position: absolute; top: 4px; width: 8px; height: 20px; margin-left: -4px; background-color: var(--ink); }
+/* 浮层：背景模糊让人"窥见"被盖住的上一页 */
+.scrim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.56); backdrop-filter: blur(10px); z-index: 300; }
+.dialog { position: absolute; z-index: 310; background-color: var(--raised); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 0 24px rgba(0, 0, 0, 0.3); }
+.toast { position: absolute; z-index: 400; background-color: #191919; color: #fafafa; box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); }
+
+/* ───────────── 动效 ─────────────
+ * 时长两档为主：200ms（颜色、记号）· 300ms（位移、展开）。入场 300ms，退场 200ms。
+ * 位移 4–8px 只提示方向。没有弹跳、回弹和持续漂浮。闪烁点亮只用于入场，一屏一个。 */
+@keyframes ag-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ag-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ag-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ag-left { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-right { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-far { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-far-r { from { opacity: 0; transform: translateX(64px); } to { opacity: 1; transform: translateX(0px); } }
+/* 线：从起点一端画到头 */
+@keyframes ag-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ag-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* 滑块揭示：色块滑入 → 盖住 → 向另一侧退出，露出文字 */
+@keyframes ag-cover { 0% { transform: translateX(-101%); } 45% { transform: translateX(0%); } 55% { transform: translateX(0%); } 100% { transform: translateX(101%); } }
+@keyframes ag-uncover { 0% { opacity: 0; } 49% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
+/* 色块滑入并停住（分节标题的底块） */
+@keyframes ag-slide { from { transform: translateX(-101%); } to { transform: translateX(0%); } }
+/* 箭头从 -45° 转正 */
+@keyframes ag-turn { from { opacity: 0; transform: rotate(-45deg); } to { opacity: 1; transform: rotate(0deg); } }
+/* 闪烁点亮：前两次挨得近，第三次隔得远，模拟通电 */
+@keyframes ag-flash { 0% { opacity: 0; } 10% { opacity: 0.5; } 11% { opacity: 0; } 20% { opacity: 0.5; } 21% { opacity: 0; } 40% { opacity: 0.5; } 41% { opacity: 0; } 100% { opacity: 1; } }
+/* 快速闪动：半周期 25ms，两次 */
+@keyframes ag-flick { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 1; } }
+/* 整屏铺满：黄色从左往右盖过，再向右退出 */
+@keyframes ag-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ag-fill-out { from { transform: translateX(0%); } to { transform: translateX(101%); } }
+/* 角括号：八段短线从角的顶点伸到满长 */
+@keyframes ag-brk { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* 选中：填充反转从左缘擦入 */
+@keyframes ag-pick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* 退场：比入场短，不挡路 */
+@keyframes ag-out { from { opacity: 1; transform: translateY(0px); } to { opacity: 0; transform: translateY(-4px); } }
+/* 循环：只有加载、呼吸、跑马灯 */
+@keyframes ag-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ag-spin-r { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes ag-breath { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes ag-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+@keyframes ag-marquee { 0% { transform: translateX(0%); } 80% { transform: translateX(-50%); } 100% { transform: translateX(-50%); } }
+
+/* 入场工具类：写在基础选择器上，延迟用 d-* 叠加 */
+.a-fade { animation: ag-fade 300ms ease-out both; }
+.a-rise { animation: ag-rise 300ms ease-out both; }
+.a-drop { animation: ag-drop 300ms ease-out both; }
+.a-left { animation: ag-left 300ms ease-out both; }
+.a-right { animation: ag-right 300ms ease-out both; }
+.a-far { animation: ag-far 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.a-far-r { animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.a-draw { animation: ag-draw 400ms ease-out both; transform-origin: 0 50%; }
+.a-draw-y { animation: ag-draw-y 400ms ease-out both; transform-origin: 50% 0; }
+.a-flash { animation: ag-flash 600ms linear both; }
+.a-flick { animation: ag-flick 100ms steps(1, end) both; }
+.a-turn { animation: ag-turn 300ms ease-out both; }
+.a-slide { animation: ag-slide 300ms ease-out both; }
+/* !important：面板里后写的 animation 简写会把延迟清零，错开量必须压得住 */
+.d-1 { animation-delay: 40ms !important; } .d-2 { animation-delay: 80ms !important; } .d-3 { animation-delay: 120ms !important; } .d-4 { animation-delay: 160ms !important; }
+.d-5 { animation-delay: 200ms !important; } .d-6 { animation-delay: 240ms !important; } .d-7 { animation-delay: 280ms !important; } .d-8 { animation-delay: 320ms !important; }
+.d-9 { animation-delay: 360ms !important; } .d-10 { animation-delay: 400ms !important; } .d-12 { animation-delay: 480ms !important; } .d-15 { animation-delay: 600ms !important; } .d-20 { animation-delay: 800ms !important; }
+/* 滑块揭示组件：<span class="rv"><b></b><span>文字</span></span> */
+.rv { position: relative; display: inline-block; overflow: hidden; }
+.rv > b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); animation: ag-cover 500ms ease-in-out both; }
+.rv > span { display: inline-block; animation: ag-uncover 500ms linear both; }
+.rv.ink > b { background-color: var(--inverse); }
+.rv.d-3 > b, .rv.d-3 > span { animation-delay: 120ms; } .rv.d-5 > b, .rv.d-5 > span { animation-delay: 200ms; } .rv.d-8 > b, .rv.d-8 > span { animation-delay: 320ms; }
+/* 整屏转场层 */
+.wipe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1000; pointer-events: none; overflow: hidden; }
+.wipe i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); transform-origin: 0 50%; transform: scaleX(0); }
+.wipe.in i { animation: ag-fill 600ms cubic-bezier(1, 0, 0.7, 1) both; }
+.wipe.out i { transform: scaleX(1); animation: ag-fill-out 400ms ease-out both; }
+
+/* ───────────── 补充组件 ───────────── */
+/* 列表行：左缘类型色条；选中是整行明暗反转 + 箭头让位 */
+.lrow { position: relative; display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 72px; padding: 0 20px 0 24px; background-color: var(--raised); color: var(--ink); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.lrow .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--line2); }
+.lrow .ttl { font-size: 19px; font-weight: bold; line-height: 1.2; }
+.lrow .sub { font-size: 14px; line-height: 1.2; color: var(--ink3); margin-top: 6px; transition: color 200ms ease; }
+.lrow .arr { width: 0; height: 14px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.lrow .arr i { display: block; width: 12px; height: 14px; background-color: var(--ink-inv); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.lrow:hover { background-color: var(--muted); }
+.lrow.on { background-color: var(--inverse); color: var(--ink-inv); padding: 0 16px 0 24px; }
+.lrow.on .sub { color: var(--ink3); }
+.lrow.on .arr { width: 12px; opacity: 1; }
+.lrow.on .bar { background-color: var(--signal); }
+.lrow.done { color: var(--ink3); }
+/* 名 / 值标签：贴在一起，不留缝 */
+.kv { display: flex; flex-direction: row; align-items: stretch; height: 28px; font-size: 14px; line-height: 28px; }
+.kv .k { padding: 0 10px; background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+.kv .v { padding: 0 10px; background-color: var(--sunken); color: var(--ink); font-family: var(--f-tech); }
+/* 头像：正圆；选中是外圈实色环 */
+.avatar { position: relative; width: 64px; height: 64px; border-radius: 64px; background-color: var(--muted); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.avatar.on { box-shadow: 0 0 0 3px var(--signal); }
+/* 浮在内容之上的面板：允许整圈边框，零偏移环境阴影 */
+.panel { background-color: var(--raised); border: 1px solid var(--line); box-shadow: 0 0 12px rgba(0, 0, 0, 0.1); }
+/* 立绘 / 图像占位：没有美术资源时如实标注，不伪造 */
+.ph { position: relative; background-color: var(--muted); overflow: hidden; }
+.ph .lbl { position: absolute; left: 12px; bottom: 10px; font-family: var(--f-tech); font-size: 11px; letter-spacing: 0.06em; color: var(--ink3); text-transform: uppercase; line-height: 1; }
+
+
+/* 04 HEADHUNT · 寻访（活动与主视觉）。当期池的主题色整页接管：铜绿星限定池取地区青，复刻池取紫，常驻池退回中性灰。
+ * 外壳、页签、保底与行动对保持系统色。主角是斜楔上的立绘占位，偏右；左缘寻访池，右缘保底，右下一白一黄的 ×1 / ×10。 */
+.view { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+.v-teal { --th: #06a2a2; --th-a: rgba(6, 162, 162, 0.88); }
+.v-violet { --th: #904ef0; --th-a: rgba(144, 78, 240, 0.86); }
+.v-std { --th: #626262; --th-a: rgba(98, 98, 98, 0.9); }
+.c-teal { --th: #06a2a2; } .c-violet { --th: #904ef0; } .c-std { --th: #8a8a8a; }
+
+/* 背景层：星球渲染图压暗，左侧给文字让出深底 */
+.bgimg { left: 0; top: 0; width: 1920px; height: 1080px; background-size: cover; background-position: 50% 50%; animation: ag-fade 900ms ease-out both; }
+.v-teal .bgimg { background-image: url("verdigris.jpg"); }
+.v-violet .bgimg { background-image: url("gloam.jpg"); }
+.veil { left: 0; top: 0; width: 1920px; height: 1080px; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.92) 24%, rgba(20, 20, 20, 0.5) 50%, rgba(20, 20, 20, 0.66) 74%, rgba(20, 20, 20, 0.96) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.55) 0%, rgba(20, 20, 20, 0) 18%, rgba(20, 20, 20, 0) 70%, rgba(20, 20, 20, 0.92) 100%); }
+/* 主题色斜楔：整页接管的那一块；右缘一条平行的墨色斜纹带 */
+.wedge { left: 640px; top: 0; width: 920px; height: 1080px; background-color: var(--th-a); clip-path: polygon(360px 0, 920px 0, 560px 1080px, 0 1080px); animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both; }
+.wedge .str { position: absolute; left: 0; top: 0; width: 920px; height: 1080px; clip-path: polygon(796px 0, 920px 0, 560px 1080px, 436px 1080px); }
+.wedge .sh { position: absolute; left: 0; top: 0; width: 920px; height: 1080px; background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.38) 100%); }
+.sliver { left: 1574px; top: 0; width: 400px; height: 1080px; background-color: var(--th); clip-path: polygon(0 0, 6px 0, -354px 1080px, -360px 1080px); opacity: 0.7; }
+/* 巨型描边标题：背景平面，被立绘压住一部分 */
+.gt { left: 368px; top: 164px; font-size: 176px; line-height: 0.96; letter-spacing: -0.02em; white-space: nowrap; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.42); text-stroke: 2px rgba(255, 255, 255, 0.42); animation: ag-far 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+.v-std .gt { font-size: 140px; }
+/* 立绘占位：几何剪影 + 构造线，如实标注 */
+.art { left: 760px; top: 80px; width: 720px; height: 1000px; background-color: transparent; }
+.art img.vector { position: absolute; left: 0; top: 0; width: 720px; height: 1000px; }
+.art .fig { animation: ag-flash 600ms linear 200ms both; }
+.alb { left: 1034px; top: 112px; gap: 6px; animation: ag-fade 300ms ease-out 600ms both; }
+.alb span { height: 22px; padding: 0 8px; background-color: #141414; color: #b3b3b3; font-family: var(--f-tech); font-size: 11px; letter-spacing: 0.06em; line-height: 22px; text-transform: uppercase; white-space: nowrap; }
+.alb b { height: 22px; padding: 0 8px; background-color: #fafafa; color: #191919; font-size: 12px; font-weight: bold; line-height: 22px; white-space: nowrap; }
+
+/* 左侧文字块：池名、时间、说明 */
+.tb { left: 392px; top: 132px; width: 500px; }
+.tb .cn { margin-top: 216px; font-size: 104px; font-weight: bold; line-height: 1.1; letter-spacing: 0.02em; }
+.tb .sub { margin-top: 18px; gap: 14px; }
+.tb .sub b { font-size: 22px; line-height: 1; }
+.tb .sub span { font-family: var(--f-label); font-size: 13px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.tb .meta { margin-top: 18px; gap: 12px; }
+.tb .date { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
+.tb .desc { margin-top: 18px; width: 470px; font-size: 17px; line-height: 1.65; color: var(--ink2); }
+.tb .desc b { color: var(--ink); }
+
+/* 概率提升：左缘稀有度色条 + 自左消散的稀有度渐变 */
+.upl { left: 392px; top: 690px; width: 488px; }
+.hd { height: 24px; gap: 10px; margin-bottom: 10px; }
+.up { position: relative; height: 60px; margin-bottom: 6px; padding: 0 16px 0 20px; gap: 14px; background-color: rgba(20, 20, 20, 0.84); color: var(--ink); cursor: pointer; transition: background-color 200ms ease, padding 300ms ease; }
+.up .rb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.up .rg { position: absolute; left: 4px; top: 0; bottom: 0; width: 180px; }
+.up.r4 .rb { background-color: var(--r4); } .up.r4 .rg { background-image: linear-gradient(90deg, rgba(252, 108, 0, 0.3), rgba(252, 108, 0, 0)); }
+.up.r3 .rb { background-color: var(--r3); } .up.r3 .rg { background-image: linear-gradient(90deg, rgba(252, 186, 0, 0.24), rgba(252, 186, 0, 0)); }
+.up.r2 .rb { background-color: var(--r2); } .up.r2 .rg { background-image: linear-gradient(90deg, rgba(144, 78, 246, 0.3), rgba(144, 78, 246, 0)); }
+.av { position: relative; width: 40px; height: 40px; border-radius: 40px; background-color: #383838; overflow: hidden; flex-shrink: 0; }
+.av i { position: absolute; left: 14px; top: 7px; width: 12px; height: 12px; border-radius: 12px; background-color: #8a8a8a; }
+.av b { position: absolute; left: 7px; top: 21px; width: 26px; height: 24px; border-radius: 13px; background-color: #8a8a8a; }
+.up .nm .n { font-size: 19px; font-weight: bold; line-height: 1; }
+.up .nm .e { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 7px; white-space: nowrap; }
+.pips { gap: 4px; }
+.pips i { display: block; width: 6px; height: 6px; transform: rotate(45deg); }
+.r4 .pips i { background-color: var(--r4); } .r3 .pips i { background-color: var(--r3); } .r2 .pips i { background-color: var(--r2); } .r1 .pips i { background-color: var(--r1); }
+.up .pc { width: 64px; text-align: right; font-family: var(--f-tech); font-size: 22px; line-height: 1; }
+.up .pc small { font-size: 13px; color: var(--ink3); }
+.up .ar { width: 0; height: 12px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.up .ar i { display: block; width: 10px; height: 12px; background-color: #fafafa; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.up:hover { background-color: rgba(56, 56, 56, 0.94); padding: 0 12px 0 20px; }
+.up:hover .ar { width: 10px; opacity: 1; }
+
+/* 左缘：寻访池竖向页签。选中 = 白色反转 + 主题色边条 + 箭头让位 */
+.bans { left: 32px; top: 128px; width: 304px; }
+.bt { position: relative; height: 128px; margin-bottom: 10px; padding: 0 14px 0 12px; gap: 16px; background-color: rgba(31, 31, 31, 0.88); color: var(--ink); cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.bt .eb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--th); opacity: 0; transition: opacity 200ms ease; }
+.bt .tn { position: relative; width: 84px; height: 104px; background-color: #0c0c0c; overflow: hidden; flex-shrink: 0; }
+.bt .tn .w { position: absolute; left: 0; top: 0; width: 84px; height: 104px; background-color: var(--th); clip-path: polygon(44px 0, 84px 0, 46px 104px, 6px 104px); }
+.bt .tn .h { position: absolute; left: 36px; top: 22px; width: 18px; height: 18px; border-radius: 18px; background-color: #141414; }
+.bt .tn .b { position: absolute; left: 24px; top: 42px; width: 42px; height: 62px; background-color: #141414; clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%); }
+.bt .ty { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; transition: color 200ms ease; }
+.bt .nm { font-size: 22px; font-weight: bold; line-height: 1; margin-top: 9px; }
+.bt .ne { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 6px; transition: color 200ms ease; }
+.bt .timer, .bt .tag { margin-top: 12px; align-self: flex-start; }
+.bt .ar { width: 0; height: 14px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.bt .ar i { display: block; width: 12px; height: 14px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bt:hover { background-color: rgba(56, 56, 56, 0.94); }
+.bt.on { background-color: #fafafa; color: #191919; padding: 0 12px 0 16px; }
+.bt.on .eb { opacity: 1; }
+.bt.on .ty, .bt.on .ne { color: #626262; }
+.bt.on .ar { width: 12px; opacity: 1; }
+.bt.on .timer { background-color: rgba(0, 127, 67, 0.12); color: #007f43; } .bt.on .timer i { background-color: #007f43; }
+.bt.on .timer.warn { background-color: rgba(183, 78, 0, 0.12); color: #b74e00; } .bt.on .timer.warn i { background-color: #b74e00; }
+.bt.on .tag.line { color: #484848; border-color: #b3b3b3; }
+
+/* 右缘：保底 */
+.pity { left: 1544px; top: 132px; width: 336px; }
+.pity .pl { font-size: 16px; color: var(--ink2); margin-top: 20px; line-height: 1; }
+.pity .pn { align-items: flex-end; gap: 10px; margin-top: 12px; }
+.pity .pn b { font-family: var(--f-tech); font-size: 104px; font-weight: normal; line-height: 0.78; }
+.pity .pn span { font-size: 20px; font-weight: bold; line-height: 1; }
+.pity .prog { margin-top: 22px; }
+.pity .prog i { animation: ag-draw 600ms ease-out 500ms both; }
+.pity .pm { margin-top: 10px; font-family: var(--f-tech); font-size: 14px; color: var(--ink2); line-height: 1; }
+.pity .pm b { color: var(--ink); font-weight: normal; font-size: 18px; }
+.pity .g2 { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pity .g2 .tx { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+.lks { left: 1544px; top: 512px; width: 336px; }
+.lk { position: relative; height: 52px; margin-bottom: 8px; padding: 0 18px 0 18px; gap: 14px; background-color: rgba(31, 31, 31, 0.88); color: var(--ink); cursor: pointer; transition: background-color 200ms ease; }
+.lk .c { font-size: 17px; font-weight: bold; line-height: 1; }
+.lk .e { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.lk .n { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; }
+.lk:hover { background-color: rgba(56, 56, 56, 0.94); }
+
+/* 右下：一白一黄的行动对，带巨型描边数字 */
+.pnote { left: 1084px; top: 818px; width: 796px; height: 34px; padding: 0 14px 0 6px; gap: 12px; background-color: rgba(20, 20, 20, 0.92); animation: ag-fade 300ms ease-out 600ms both; }
+.pnote .t { font-size: 14px; color: var(--ink2); line-height: 1; white-space: nowrap; }
+.pnote .t-micro { color: var(--ink3); }
+.pull { left: 1084px; top: 860px; gap: 16px; animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both; }
+.pb { position: relative; height: 128px; padding: 24px 28px 0 28px; overflow: hidden; cursor: pointer; color: #191919;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); transition: background-color 200ms ease, color 200ms ease; }
+.pb.one { width: 360px; background-color: #fafafa; }
+.pb.ten { width: 420px; background-color: var(--signal); }
+.pb .dg { position: absolute; right: 18px; top: -18px; font-family: var(--f-display); font-size: 200px; line-height: 1; letter-spacing: -0.04em; color: transparent;
+  -webkit-text-stroke: 2px rgba(25, 25, 25, 0.22); text-stroke: 2px rgba(25, 25, 25, 0.22); pointer-events: none; transition: transform 300ms ease; }
+.pb .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #626262; line-height: 1; transition: color 200ms ease; }
+.pb.ten .en { color: #5c5500; }
+.pb .cn { position: relative; font-size: 30px; font-weight: bold; line-height: 1; margin-top: 10px; }
+.pb .cost { position: relative; margin-top: 16px; gap: 8px; }
+.pb .ci { width: 24px; height: 24px; border-radius: 24px; background-color: #191919; display: flex; align-items: center; justify-content: center; }
+.pb .ci i { display: block; width: 10px; height: 10px; border-radius: 10px; background-color: var(--r1); }
+.pb .cost b { font-family: var(--f-tech); font-size: 24px; font-weight: normal; line-height: 1; }
+.pb .cost span { font-size: 14px; color: #484848; line-height: 1; transition: color 200ms ease; }
+.pb .perk { position: absolute; right: 24px; bottom: 26px; background-color: #191919; color: #fafafa; }
+.pb .arr { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border: 0 solid #191919; border-top-width: 3px; border-right-width: 3px; transform: rotate(45deg); }
+.pb .go2 { position: absolute; right: 28px; top: 26px; width: 20px; height: 20px; transition: transform 300ms ease; }
+.pb.one:hover { background-color: #191919; color: #fafafa; }
+.pb.one:hover .en, .pb.one:hover .cost span { color: #b3b3b3; }
+.pb.one:hover .ci { background-color: #fafafa; }
+.pb.one:hover .arr { border-color: #fafafa; }
+.pb.one:hover .dg { -webkit-text-stroke: 2px rgba(255, 255, 255, 0.24); text-stroke: 2px rgba(255, 255, 255, 0.24); }
+.pb.ten:hover { background-color: #fff35c; }
+.pb:hover .go2 { transform: translateX(6px); }
+.pb:hover .dg { transform: translateX(-8px); }
+.pb.one:active { background-color: #383838; }
+.pb.ten:active { background-color: var(--signal-press); }
+
+/* 浮层：概率公示、寻访记录、寻访确认 */
+.ovl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 300; }
+.ovl .scrim { animation: ag-fade 200ms ease-out both; }
+.dlg { left: 480px; top: 168px; width: 960px; animation: ag-rise 300ms ease-out both; }
+.dlg.sm { left: 600px; top: 270px; width: 720px; }
+.dh { position: relative; height: 72px; padding: 0 16px 0 28px; gap: 20px; border-bottom: 1px solid var(--line); }
+.dh .ttl { font-size: 24px; font-weight: bold; line-height: 1; }
+.dh .t-label { margin-top: 8px; }
+.dt { height: 40px; padding: 0 18px; font-size: 15px; line-height: 40px; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.dt:hover { background-color: var(--muted); color: var(--ink); }
+.dt.cur { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; cursor: default; }
+.db { padding: 28px 28px 8px 28px; gap: 36px; align-items: flex-start; }
+.df { height: 52px; padding: 0 28px; gap: 16px; border-top: 1px solid var(--line); }
+.df .t-micro b { color: var(--ink2); font-weight: normal; }
+.rt { position: relative; height: 56px; padding: 0 0 0 18px; gap: 16px; border-bottom: 1px solid var(--line); }
+.rt .rb { position: absolute; left: 0; top: 14px; width: 4px; height: 28px; }
+.rt.r4 .rb { background-color: var(--r4); } .rt.r3 .rb { background-color: var(--r3); } .rt.r2 .rb { background-color: var(--r2); } .rt.r1 .rb { background-color: var(--r1); }
+.rt .k { width: 44px; font-family: var(--f-tech); font-size: 18px; line-height: 1; }
+.rt .bar { width: 160px; height: 6px; background-color: var(--muted); position: relative; }
+.rt .bar i { position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--data); }
+.rt .v { width: 64px; text-align: right; font-family: var(--f-tech); font-size: 20px; line-height: 1; }
+.rt .x { font-size: 13px; color: var(--ink3); line-height: 1.3; }
+.rule { gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+.rule .i { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 22px; width: 20px; }
+.rule .s { font-size: 15px; line-height: 22px; color: var(--ink2); }
+.rule .s b { color: var(--ink); }
+.hrow { height: 46px; padding: 0 16px 0 18px; gap: 18px; border-bottom: 1px solid var(--line); position: relative; }
+.hrow .rb { position: absolute; left: 0; top: 13px; width: 3px; height: 20px; }
+.hrow.r3 .rb { background-color: var(--r3); } .hrow.r2 .rb { background-color: var(--r2); } .hrow.r1 .rb { background-color: var(--r1); }
+.hrow .tm { width: 150px; font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
+.hrow .pool { width: 140px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.hrow .who { font-size: 16px; font-weight: bold; line-height: 1; }
+.hrow .who span { font-family: var(--f-label); font-size: 10px; font-weight: normal; letter-spacing: 0.1em; color: var(--ink3); margin-left: 10px; }
+.hband { height: 30px; padding: 0 16px 0 18px; gap: 18px; background-color: var(--muted); border-radius: 30px; }
+.hband span { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.pv { gap: 14px; padding: 14px 18px; background-color: rgba(252, 108, 0, 0.12); position: relative; align-items: flex-start; }
+.pv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--notice); }
+.pv .s { font-size: 15px; line-height: 1.55; color: var(--ink2); }
+.pv .s b { color: var(--ink); }
+.cf .big { font-size: 34px; font-weight: bold; line-height: 1; }
+.cf .cost { gap: 10px; margin-top: 18px; font-family: var(--f-tech); font-size: 16px; color: var(--ink2); }
+.cf .cost b { color: var(--ink); font-weight: normal; font-size: 22px; }
+.cf .ci { width: 24px; height: 24px; border-radius: 24px; background-color: #fafafa; display: flex; align-items: center; justify-content: center; }
+.cf .ci i { display: block; width: 10px; height: 10px; border-radius: 10px; background-color: var(--r1); }
+
+.back i { display: block; width: 12px; height: 12px; border: 0 solid #fafafa; border-left-width: 2px; border-bottom-width: 2px; transform: translateX(2px) rotate(45deg); }
+.back:hover i { border-color: #191919; }
+.shell-top .ttl-blk { gap: 8px; }
+.cap .ico.t img.vector { width: 16px; height: 16px; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+
+    .screen .off,.screen .gone{display:none}
+    .shell-foot .sys{position:absolute;right:0;top:20px}
+
+    .screen .close,.screen .back{cursor:pointer}
+    .screen .shell-foot .grow{display:none}
+    .screen .bt{width:304px;clip-path:polygon(0 0,304px 0,304px 118px,294px 128px,0 128px)}
+    .screen .pb.one{clip-path:polygon(0 0,360px 0,360px 112px,344px 128px,0 128px)}
+    .screen .pb.ten{clip-path:polygon(0 0,420px 0,420px 112px,404px 128px,0 128px)}
+    .screen #pay{clip-path:polygon(0 0,400px 0,400px 50px,386px 64px,0 64px)}
+    .screen .shell-foot #pend{position:absolute;right:350px}
+    .screen .shell-foot #revert{position:absolute;right:184px}
+    .screen .shell-foot #apply{position:absolute;right:40px}
+     .screen .gt{width:860px;height:360px} .screen .pb .dg{opacity:.22} .screen .pity .pm .grow{width:36px;flex-grow:0} 
+        @keyframes panelIn{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes panelItem{from{opacity:.45;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes panelAccent{from{transform:scale(.92);opacity:.55}to{transform:scale(1);opacity:1}}
+        @keyframes panelLight{from{opacity:.65}to{opacity:1}}
+        .screen .shell-top,.screen .shell-foot{animation:none}
+        .screen .cell,.screen .mb.done{cursor:default}
+        .screen .card .art,.screen .tab,.screen .bt{transition:background-color 140ms ease-out,opacity 140ms ease-out}
+        .screen .mv,.screen .dlg,.screen .view .tb{animation:panelIn 240ms cubic-bezier(.16,1,.3,1) both}
+        .screen .art .fig{animation:panelIn 360ms cubic-bezier(.16,1,.3,1) both}
+        .screen .bgimg,.screen .seasonArt,.screen .floor{animation:panelLight 300ms ease-out both}
+        .screen .pull,.screen .dt,.screen .pnote,.screen .gt,.screen .ssn,.screen .alb{animation:panelIn 230ms ease-out both}
+        .screen .xpb .prog i,.screen .pity .prog i,.screen .railf{animation:ag-draw 380ms ease-out both}
+        .screen .col.cur .th,.screen .card.on .art img,.screen .itemDetail{animation:panelAccent 220ms ease-out both}
+        .screen .col.cur .brk i,.screen .card.on .brk i{animation:ag-brk 170ms ease-out both}
+        .screen .py.unavailable,.screen .py.unavailable:hover{background-color:#dededb;color:#575757;cursor:default;pointer-events:none}
+        .screen .cell:hover{transform:none;box-shadow:none}
+        
+    .screen .stepKey,.screen .stepKey:hover,.screen .qFill i,.screen .barLine .qFill i,.screen .qSlide:hover .qFill i,.screen .selected .barLine .qFill i{border:0;border-radius:0;background-color:transparent}
+    .screen .stepKey:hover{opacity:.7}
+    .screen .qFill i{width:20px;height:20px;right:-10px;top:-7px}
+    .screen .choice{border-radius:0}
+    </style>
+</head>
+<body>
+<div class="screen theme-dark">
+
+  <!-- ═════════ 01 · 铜绿星限定「潮汐测绘」 ═════════ -->
+  <div class="view v-teal" id="bv1" data-view="banner">
+    <div class="decor bgimg"></div>
+    <div class="decor veil"></div>
+    <div class="decor wedge"><div class="str tex-stripe-ink"></div><div class="sh"></div></div>
+    <div class="decor sliver"></div>
+    <div class="decor t-display gt"><img src="panel-2b53dfdc63d61f30.png" class="vector outline" style="position:absolute;left:184.4px;top:63.95px;width:122.93333333333334px;height:30.900000000000002px;transform:scale(4);opacity:.42;;pointer-events:none;"><img src="panel-2916fcadb72d3789.png" class="vector outline" style="position:absolute;left:337.075px;top:234.485px;width:224.71666666666667px;height:31.949999999999996px;transform:scale(4);opacity:.42;;pointer-events:none;"></div>
+    <div class="decor art ph">
+      <img src="panel-5ef0e165bad8fe09.png" class="vector fig" style=";width:720px;height:1000px;;pointer-events:none;">
+    </div>
+    <div class="decor alb col-y"><span>立绘占位 · ART PLACEHOLDER</span><b>汀岚 TINGLAN · 6★ 测绘先锋</b></div>
+
+    <div class="decor tb col-y">
+      <div class="row-x" style="gap:12px;"><div class="reg a-flick"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>HEADHUNT 01 · <b>LIMITED</b></div></div>
+      <div class="cn"><span class="rv"><b></b><span>潮汐测绘</span></span></div>
+      <div class="row-x sub"><b>铜绿星限定寻访</b><span>VERDIGRIS · TIDE SURVEY</span></div>
+      <div class="row-x meta"><div class="timer"><i></i>剩余 13天 08小时</div><span class="date">2026.12.19 — 2027.01.02</span></div>
+      <div class="desc">测绘先锋 <b>「汀岚」</b> 限时概率提升。本期出现 6★ 舰员时，有 50% 的概率为「汀岚」；她的潮汐测绘可以在铜绿星标出安全的浅滩航道。</div>
+    </div>
+
+    <div class="decor upl" style="pointer-events:auto;">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>RATE UP · <b>概率提升</b></div><div class="grow"></div><div class="t-micro">占同星级出率</div></div>
+      
+      
+      
+    </div>
+
+    <div class="decor pity col-y">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>PITY · <b>保底</b></div><div class="grow"></div><div class="t-micro">LIMITED POOL</div></div>
+      <div class="pl">距离 6★ 保底</div>
+      <div class="row-x pn"><b>18</b><span>次</span></div>
+      <div class="prog thick"><i style="width:77.5%;"></i></div>
+      <div class="row-x pm"><span>已寻访 <b>62</b> / 80</span><div class="grow"></div><span>第 80 次必得 6★</span></div>
+      <div class="g2">
+        <div class="kv"><span class="k">UP 保底</span><span class="v">未触发</span></div>
+        <div class="tx">若本期获得的 6★ 不是「汀岚」，下一个 6★ 必定是「汀岚」。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 02 · 暮林星复刻「林隙回声」 ═════════ -->
+  <div class="view v-violet off" id="bv2" data-view="banner">
+    <div class="decor bgimg"></div>
+    <div class="decor veil"></div>
+    <div class="decor wedge"><div class="str tex-stripe-ink"></div><div class="sh"></div></div>
+    <div class="decor sliver"></div>
+    <div class="decor t-display gt"><img src="panel-65e120a9502a131c.png" class="vector outline" style="position:absolute;left:351.8px;top:65.525px;width:234.53333333333333px;height:31.949999999999996px;transform:scale(4);opacity:.42;;pointer-events:none;"><img src="panel-dae5cdd04f4c676c.png" class="vector outline" style="position:absolute;left:233.77499999999998px;top:234.485px;width:155.85px;height:31.949999999999996px;transform:scale(4);opacity:.42;;pointer-events:none;"></div>
+    <div class="decor art ph">
+      <img src="panel-ca6b3dfc14e7b5b0.png" class="vector fig" style=";width:720px;height:1000px;;pointer-events:none;">
+    </div>
+    <div class="decor alb col-y"><span>立绘占位 · ART PLACEHOLDER</span><b>缄夜 HUSHNIGHT · 6★ 夜巡者</b></div>
+
+    <div class="decor tb col-y">
+      <div class="row-x" style="gap:12px;"><div class="reg a-flick"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>HEADHUNT 02 · <b>RERUN</b></div></div>
+      <div class="cn"><span class="rv"><b></b><span>林隙回声</span></span></div>
+      <div class="row-x sub"><b>暮林星复刻寻访</b><span>GLOAM · CANOPY ECHO</span></div>
+      <div class="row-x meta"><div class="timer warn"><i></i>剩余 2天 06小时</div><span class="date">2026.12.07 — 2026.12.21</span></div>
+      <div class="desc">夜巡者 <b>「缄夜」</b> 复刻概率提升。保底进度与「潮汐测绘」共享；本期结束后，未用完的寻访次数不会清零。</div>
+    </div>
+
+    <div class="decor upl" style="pointer-events:auto;">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>RATE UP · <b>概率提升</b></div><div class="grow"></div><div class="t-micro">占同星级出率</div></div>
+      
+      
+      
+    </div>
+
+    <div class="decor pity col-y">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>PITY · <b>保底</b></div><div class="grow"></div><div class="t-micro">LIMITED POOL</div></div>
+      <div class="pl">距离 6★ 保底</div>
+      <div class="row-x pn"><b>18</b><span>次</span></div>
+      <div class="prog thick"><i style="width:77.5%;"></i></div>
+      <div class="row-x pm"><span>已寻访 <b>62</b> / 80</span><div class="grow"></div><span>与限定池共享</span></div>
+      <div class="g2">
+        <div class="kv"><span class="k">UP 保底</span><span class="v">未触发</span></div>
+        <div class="tx">若本期获得的 6★ 不是「缄夜」，下一个 6★ 必定是「缄夜」。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 03 · 常驻「标准航线」 ═════════ -->
+  <div class="view v-std off" id="bv3" data-view="banner">
+    <div class="decor bgimg tex-grid"></div>
+    <div class="decor veil"></div>
+    <div class="decor wedge"><div class="str tex-stripe-ink"></div><div class="sh"></div></div>
+    <div class="decor sliver"></div>
+    <div class="decor t-display gt"><img src="panel-80e1c12ad1d4aadf.png" class="vector outline" style="position:absolute;left:362.60795454545456px;top:52.12215909090909px;width:241.73863636363637px;height:25.414772727272727px;transform:scale(4);opacity:.42;;pointer-events:none;"><img src="panel-dadaf682b7d9bfa6.png" class="vector outline" style="position:absolute;left:225.27272727272728px;top:186.5221590909091px;width:150.1818181818182px;height:25.414772727272727px;transform:scale(4);opacity:.42;;pointer-events:none;"></div>
+    <div class="decor art ph">
+      <img src="panel-050829b54b6d9ad3.png" class="vector fig" style=";width:720px;height:1000px;;pointer-events:none;">
+    </div>
+    <div class="decor alb col-y"><span>群像占位 · GROUP PLACEHOLDER</span><b>常驻舰员 · 共 46 名</b></div>
+
+    <div class="decor tb col-y">
+      <div class="row-x" style="gap:12px;"><div class="reg a-flick"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>HEADHUNT 03 · <b>STANDARD</b></div></div>
+      <div class="cn"><span class="rv"><b></b><span>标准航线</span></span></div>
+      <div class="row-x sub"><b>常驻寻访</b><span>STANDARD ROUTE · ALL CREW</span></div>
+      <div class="row-x meta"><span class="tag line">常驻 · PERMANENT</span><span class="date">每期轮换 2 名新晋舰员</span></div>
+      <div class="desc">包含全部常驻舰员。保底单独计算，不与限定寻访共享；本期新晋舰员获得概率与其他同星级舰员相同。</div>
+    </div>
+
+    <div class="decor upl" style="pointer-events:auto;">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>NEW IN POOL · <b>本期新晋</b></div><div class="grow"></div><div class="t-micro">不提升概率</div></div>
+      
+      
+    </div>
+
+    <div class="decor pity col-y">
+      <div class="row-x hd"><div class="crumb"><span class="sl">//</span>PITY · <b>保底</b></div><div class="grow"></div><div class="t-micro">STANDARD POOL</div></div>
+      <div class="pl">距离 6★ 保底</div>
+      <div class="row-x pn"><b>57</b><span>次</span></div>
+      <div class="prog thick"><i style="width:28.75%;"></i></div>
+      <div class="row-x pm"><span>已寻访 <b>23</b> / 80</span><div class="grow"></div><span>单独计算</span></div>
+      <div class="g2">
+        <div class="kv"><span class="k">UP 保底</span><span class="v">不适用</span></div>
+        <div class="tx">常驻寻访没有概率提升，也没有 UP 保底。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 共用：外壳、页签、链接、行动对 ═════════ -->
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html" id="proto3"><i></i></div>
+    <div class="col-y ttl-blk"><div class="crumb"><span class="sl">//</span>TERMINAL / <b>HEADHUNT</b></div><div class="title-cn">寻访</div></div>
+    <div class="grow"></div>
+    <div class="cap"><div class="ico t"><img src="panel-279c5d90656d471b.png" class="vector" style=";width:16px;height:16px;;pointer-events:none;"></div><div class="val" style="min-width:32px;">3</div><div class="t-micro" style="padding-right:10px;">寻访许可</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus" data-go="store.html" id="proto4">+</div></div>
+    <div class="close" data-go="hub.html" id="proto5"><img src="panel-e4caa561794147be.png" class="vector" style=";width:18px;height:18px;;pointer-events:none;"></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <div class="decor bans col-y" style="pointer-events:auto;">
+    <div class="row-x hd"><div class="crumb"><span class="sl">//</span>BANNERS</div><div class="grow"></div><div class="t-micro">03 POOLS</div></div>
+    <div class="bt row-x c-teal on" data-pick="banner" data-show="bv1" id="proto6"><i class="eb"></i><div class="tn"><i class="w"></i><i class="h"></i><i class="b"></i></div><div class="col-y grow"><div class="ty">LIMITED · 限定</div><div class="nm">潮汐测绘</div><div class="ne">VERDIGRIS</div><div class="timer"><i></i>13天 08小时</div></div><div class="ar"><i></i></div></div>
+    <div class="bt row-x c-violet" data-pick="banner" data-show="bv2" id="proto7"><i class="eb"></i><div class="tn"><i class="w"></i><i class="h"></i><i class="b"></i></div><div class="col-y grow"><div class="ty">RERUN · 复刻</div><div class="nm">林隙回声</div><div class="ne">GLOAM</div><div class="timer warn"><i></i>2天 06小时</div></div><div class="ar"><i></i></div></div>
+    <div class="bt row-x c-std" data-pick="banner" data-show="bv3" id="proto8"><i class="eb"></i><div class="tn"><i class="w"></i><i class="h"></i><i class="b"></i></div><div class="col-y grow"><div class="ty">STANDARD · 常驻</div><div class="nm">标准航线</div><div class="ne">ALL CREW</div><span class="tag line">常驻</span></div><div class="ar"><i></i></div></div>
+  </div>
+
+  <div class="decor lks col-y" style="pointer-events:auto;">
+    <div class="lk go row-x" data-pick="ovl" data-show="ov-rates" id="proto9"><div class="mk"><i></i><b></b></div><div class="col-y grow" style="gap:6px;"><div class="c">概率公示与规则</div><div class="e">RATES &amp; RULES</div></div><div class="n">6★ 2.0%</div></div>
+    <div class="lk go row-x" data-pick="ovl" data-show="ov-hist" id="proto10"><div class="mk"><i></i><b></b></div><div class="col-y grow" style="gap:6px;"><div class="c">寻访记录</div><div class="e">HISTORY</div></div><div class="n">85 次</div></div>
+  </div>
+
+  <div class="decor pnote row-x" style="pointer-events:auto;">
+    <span class="tag notice">预览 · 不结算</span>
+    <span class="t">设计预览：点击不扣除源石锭，也不产生寻访结果；本模组没有任何真实货币购买。</span>
+    <div class="grow"></div>
+    <span class="t-micro">PREVIEW ONLY</span>
+  </div>
+  <div class="decor pull row-x" style="pointer-events:auto;">
+    <div class="pb one" data-pick="ovl" data-show="ov-c1" id="proto11">
+      <div class="dg">1</div>
+      <div class="en">HEADHUNT × 1</div>
+      <div class="cn">寻访一次</div>
+      <div class="row-x cost"><div class="ci"><i></i></div><b>25</b><span>源石锭</span></div>
+      <div class="go2"><i class="arr"></i></div>
+    </div>
+    <div class="pb ten" data-pick="ovl" data-show="ov-c10" id="proto12">
+      <div class="dg">10</div>
+      <div class="en">HEADHUNT × 10</div>
+      <div class="cn">寻访十次</div>
+      <div class="row-x cost"><div class="ci"><i></i></div><b>250</b><span>源石锭</span></div>
+      <span class="tag perk">必得 5★ 及以上 ×1</span>
+      <div class="go2"><i class="arr"></i></div>
+    </div>
+  </div>
+
+  <div class="shell-foot">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    <div class="hint"><span class="key">W</span><span class="key">S</span>切换寻访池</div>
+    <div class="hint"><span class="key">I</span>概率公示</div>
+    <div class="hint"><span class="key">H</span>寻访记录</div>
+    <div class="grow"></div>
+    <div class="sys">HEADHUNT    /    PREVIEW</div>
+  </div>
+
+  <!-- ═════════ 浮层 ═════════ -->
+  <div class="ovl off" id="ov-rates" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none" id="proto14"></div>
+    <div class="dialog dlg">
+      <div class="dh row-x">
+        <div class="col-y"><div class="ttl">概率公示</div><div class="t-label">RATES &amp; RULES · VG-L01</div></div>
+        <div class="grow"></div>
+        <div class="row-x"><span class="dt cur">概率公示</span><span class="dt" data-pick="ovl" data-show="ov-hist" id="proto15">寻访记录</span></div>
+        <div class="close" data-pick="ovl" data-show="none" id="proto16"><img src="panel-e4caa561794147be.png" class="vector" style=";width:18px;height:18px;;pointer-events:none;"></div>
+      </div>
+      <div class="db row-x">
+        <div class="col-y" style="width:440px;">
+          <div class="row-x hd"><div class="crumb"><span class="sl">//</span>BASE RATES · <b>基础概率</b></div></div>
+          <div class="rt row-x r4"><i class="rb"></i><span class="k">6★</span><div class="bar"><i style="width:6px;"></i></div><span class="v">2.0%</span><span class="x grow">UP「汀岚」占 50%</span></div>
+          <div class="rt row-x r3"><i class="rb"></i><span class="k">5★</span><div class="bar"><i style="width:26px;"></i></div><span class="v">8.0%</span><span class="x grow">UP「铆钉」「鸥航」共占 50%</span></div>
+          <div class="rt row-x r2"><i class="rb"></i><span class="k">4★</span><div class="bar"><i style="width:160px;"></i></div><span class="v">50.0%</span><span class="x grow"></span></div>
+          <div class="rt row-x r1"><i class="rb"></i><span class="k">3★</span><div class="bar"><i style="width:128px;"></i></div><span class="v">40.0%</span><span class="x grow"></span></div>
+        </div>
+        <div class="col-y grow">
+          <div class="row-x hd"><div class="crumb"><span class="sl">//</span>RULES · <b>规则</b></div></div>
+          <div class="rule row-x"><span class="i">01</span><span class="s">连续 79 次未获得 6★ 时，第 80 次<b>必定获得 6★</b>。</span></div>
+          <div class="rule row-x"><span class="i">02</span><span class="s">自第 51 次起，6★ 概率每次提升 2%，获得 6★ 后重置。</span></div>
+          <div class="rule row-x"><span class="i">03</span><span class="s">本期获得的 6★ 不是「汀岚」时，下一个 6★ <b>必定为「汀岚」</b>。</span></div>
+          <div class="rule row-x"><span class="i">04</span><span class="s">保底进度在限定寻访之间继承；常驻寻访单独计算。</span></div>
+          <div class="rule row-x" style="border-bottom:0;"><span class="i">05</span><span class="s">每次寻访十次，至少获得 1 名 5★ 及以上舰员。</span></div>
+        </div>
+      </div>
+      <div class="df row-x"><span class="tag notice">预览 · 不结算</span><span class="t-micro">源石锭只能在游戏内获得 · 数据更新于 <b>2026.12.19</b></span></div>
+    </div>
+  </div>
+
+  <div class="ovl off" id="ov-hist" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none" id="proto18"></div>
+    <div class="dialog dlg">
+      <div class="dh row-x">
+        <div class="col-y"><div class="ttl">寻访记录</div><div class="t-label">HISTORY · LAST 30 DAYS</div></div>
+        <div class="grow"></div>
+        <div class="row-x"><span class="dt" data-pick="ovl" data-show="ov-rates" id="proto19">概率公示</span><span class="dt cur">寻访记录</span></div>
+        <div class="close" data-pick="ovl" data-show="none" id="proto20"><img src="panel-e4caa561794147be.png" class="vector" style=";width:18px;height:18px;;pointer-events:none;"></div>
+      </div>
+      <div class="col-y" style="padding:24px 28px 12px 28px;">
+        <div class="hband row-x"><span style="width:150px;">时间 TIME</span><span style="width:140px;">寻访池 POOL</span><span class="grow">舰员 CREW</span><span>稀有度 RARITY</span></div>
+        <div class="hrow row-x r3"><i class="rb"></i><span class="tm">2026.12.18 21:42</span><span class="pool">潮汐测绘</span><span class="who grow">鸥航<span>GULLWAY</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r2"><i class="rb"></i><span class="tm">2026.12.18 21:42</span><span class="pool">潮汐测绘</span><span class="who grow">苇草<span>REED</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r1"><i class="rb"></i><span class="tm">2026.12.18 21:42</span><span class="pool">潮汐测绘</span><span class="who grow">灯标<span>BEACON</span></span><div class="row-x pips"><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r2"><i class="rb"></i><span class="tm">2026.12.18 21:41</span><span class="pool">潮汐测绘</span><span class="who grow">汐纹<span>TIDEMARK</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r3"><i class="rb"></i><span class="tm">2026.12.17 19:06</span><span class="pool">林隙回声</span><span class="who grow">苔灯<span>MOSSLAMP</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r2"><i class="rb"></i><span class="tm">2026.12.17 19:06</span><span class="pool">林隙回声</span><span class="who grow">砧石<span>ANVIL</span></span><div class="row-x pips"><i></i><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r1"><i class="rb"></i><span class="tm">2026.12.16 22:30</span><span class="pool">标准航线</span><span class="who grow">沙锥<span>SNIPE</span></span><div class="row-x pips"><i></i><i></i><i></i></div></div>
+        <div class="hrow row-x r1" style="border-bottom:0;"><i class="rb"></i><span class="tm">2026.12.16 22:30</span><span class="pool">标准航线</span><span class="who grow">铁杉<span>HEMLOCK</span></span><div class="row-x pips"><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="df row-x"><span class="t-micro">显示最近 <b>8</b> 条 · 本赛季共寻访 <b>85</b> 次 · 限定 <b>62</b> / 常驻 <b>23</b></span></div>
+    </div>
+  </div>
+
+  <div class="ovl off" id="ov-c1" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none" id="proto22"></div>
+    <div class="dialog dlg sm">
+      <div class="dh row-x"><div class="col-y"><div class="ttl">寻访消耗预览</div><div class="t-label">CONFIRM · HEADHUNT × 1</div></div><div class="grow"></div><div class="close" data-pick="ovl" data-show="none" id="proto23"><img src="panel-e4caa561794147be.png" class="vector" style=";width:18px;height:18px;;pointer-events:none;"></div></div>
+      <div class="col-y cf" style="padding:28px 28px 24px 28px;">
+        <div class="big">寻访一次 · 潮汐测绘</div>
+        <div class="row-x cost"><div class="ci"><i></i></div><span>源石锭</span><b>25</b><span>· 持有 250 → 剩余 225</span></div>
+        <div class="pv row-x" style="margin-top:22px;"><span class="tag notice">预览 · 不结算</span><span class="s">仅展示消耗，不扣除资源，不生成寻访结果。</span></div>
+        <div class="row-x" style="gap:12px;margin-top:26px;justify-content:flex-end;"><div class="act" data-pick="ovl" data-show="none" id="proto24">返回卡池</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ovl off" id="ov-c10" data-view="ovl">
+    <div class="scrim" data-pick="ovl" data-show="none" id="proto26"></div>
+    <div class="dialog dlg sm">
+      <div class="dh row-x"><div class="col-y"><div class="ttl">寻访消耗预览</div><div class="t-label">CONFIRM · HEADHUNT × 10</div></div><div class="grow"></div><div class="close" data-pick="ovl" data-show="none" id="proto27"><img src="panel-e4caa561794147be.png" class="vector" style=";width:18px;height:18px;;pointer-events:none;"></div></div>
+      <div class="col-y cf" style="padding:28px 28px 24px 28px;">
+        <div class="big">寻访十次 · 潮汐测绘</div>
+        <div class="row-x cost"><div class="ci"><i></i></div><span>源石锭</span><b>250</b><span>· 持有 250 → 剩余 0</span></div>
+        <div class="pv row-x" style="margin-top:22px;"><span class="tag notice">预览 · 不结算</span><span class="s">仅展示消耗，不扣除资源，不生成寻访结果。</span></div>
+        <div class="row-x" style="gap:12px;margin-top:26px;justify-content:flex-end;"><div class="act" data-pick="ovl" data-show="none" id="proto28">返回卡池</div></div>
+      </div>
+    </div>
+  </div>
+
+  
+</div>
+</body></html>

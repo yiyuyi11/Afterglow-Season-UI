@@ -1,0 +1,713 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+
+<style>/* AFTERGLOW PROTOCOL UI — design system (tokens · type · shapes · components · motion)
+ * 设计画布 1920 × 1080。只使用 ApricityUI 1.3.2 支持的 CSS 子集，写法约束见 design/README.md。
+ * 没有 radial-gradient / skew / currentColor / 虚线边框 / calc 乘除；动效只动 transform、opacity、颜色与宽高。 */
+
+@font-face { font-family: "AG Display"; src: url("archivoexpanded-bold.ttf"); }
+@font-face { font-family: "AG Label"; src: url("archivoexpanded-medium.ttf"); }
+@font-face { font-family: "AG Tech"; src: url("spacegrotesk-medium.ttf"); }
+
+/* ───────────── 令牌 ───────────── */
+html, body {
+  /* 中性阶：纸与墨 */
+  --n0: #ffffff; --n50: #fafafa; --n100: #f2f2f2; --n200: #e6e6e6; --n300: #d9d9d9; --n400: #b3b3b3;
+  --n500: #8a8a8a; --n600: #626262; --n700: #484848; --n800: #383838; --n850: #282828; --n900: #191919; --n950: #141414;
+  /* 信号黄：只做底，一屏不超过一成 */
+  --signal: #fcea00; --signal-press: #e9d800; --signal-deep: #d6c600; --signal-ink: #6b5d00;
+  /* 角色色：各司其职 */
+  --notice: #fc6c00; --gain: #bce41d; --data: #2a84b4; --region: #06a2a2; --alert: #f62a2a; --confirm: #00d872; --special: #904ef0;
+  /* 稀有度 */
+  --r1: #24bafc; --r2: #904ef6; --r3: #fcba00; --r4: #fc6c00;
+  /* 字体：中文黑体承担阅读，宽体英文承担结构，技术字承担数字 */
+  --f-sans: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --f-display: "AG Display", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --f-label: "AG Label", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --f-tech: "AG Tech", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  /* 动效：短、硬、进出不对称 */
+  --d-instant: 50ms; --d-fast: 200ms; --d-base: 300ms; --d-slow: 400ms; --d-enter: 600ms;
+  --e-std: ease; --e-out: ease-out; --e-inout: ease-in-out;
+  --e-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* 大面积入场：先快后稳，无过冲 */
+  --e-fill: cubic-bezier(1, 0, 0.7, 1);      /* 整屏黄色铺满：先慢后快 */
+}
+
+/* 暗色：运行界面、任务、通讯 */
+.theme-dark {
+  --surface: #141414; --raised: #1f1f1f; --sunken: #000000; --muted: #282828; --inverse: #fafafa;
+  --ink: #fafafa; --ink2: #b3b3b3; --ink3: #8a8a8a; --ink-dis: #626262; --ink-inv: #191919;
+  --line: #383838; --line2: #626262; --accent-ink: #fcea00; --tex: rgba(255, 255, 255, 0.06);
+  --btn: rgba(255, 255, 255, 0.2); --btn-hover: rgba(255, 255, 255, 0.3); --btn-press: rgba(255, 255, 255, 0.15); --on-btn: #d9d9d9;
+  color: #fafafa;
+}
+/* 亮色：仓库、商城、档案、设置 */
+.theme-light {
+  --surface: #ffffff; --raised: #fafafa; --sunken: #f2f2f2; --muted: #e6e6e6; --inverse: #191919;
+  --ink: #191919; --ink2: #626262; --ink3: #8a8a8a; --ink-dis: #b3b3b3; --ink-inv: #ffffff;
+  --line: #d9d9d9; --line2: #b3b3b3; --accent-ink: #6b5d00; --tex: rgba(0, 0, 0, 0.05);
+  --btn: #383838; --btn-hover: #484848; --btn-press: #282828; --on-btn: #eeeeee;
+  color: #191919;
+}
+
+/* ───────────── 基础 ───────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--f-sans); font-size: 18px; line-height: 1.6; background-color: #141414; }
+svg, img, canvas { image-rendering: high-quality; }
+.screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background-color: var(--surface); color: var(--ink); }
+.row-x { display: flex; flex-direction: row; align-items: center; }
+.col-y { display: flex; flex-direction: column; }
+.grow { flex-grow: 1; }
+.off { display: none; }
+.decor { position: absolute; pointer-events: none; user-select: none; }
+
+/* ───────────── 字体层 ───────────── */
+.t-display { font-family: var(--f-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+.t-label { font-family: var(--f-label); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; line-height: 1; color: var(--ink3); }
+.t-tech { font-family: var(--f-tech); line-height: 1; }
+.t-micro { font-family: var(--f-tech); font-size: 11px; line-height: 1; letter-spacing: 0.06em; color: var(--ink3); text-transform: uppercase; }
+.t-h1 { font-size: 52px; line-height: 1.1; font-weight: bold; }
+.t-h2 { font-size: 32px; line-height: 1.15; font-weight: bold; }
+.t-h3 { font-size: 22px; line-height: 1.2; font-weight: bold; }
+.t-body { font-size: 18px; line-height: 1.6; color: var(--ink2); }
+.t-sm { font-size: 14px; line-height: 1.4; }
+.c2 { color: var(--ink2); } .c3 { color: var(--ink3); } .c-acc { color: var(--accent-ink); }
+/* 镂空巨字：背景层，可越界、可截断，不可交互 */
+.ghost { font-family: var(--f-display); text-transform: uppercase; font-size: 200px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px var(--tex); text-stroke: 1.5px var(--tex); position: absolute; pointer-events: none; user-select: none; }
+.theme-dark .ghost { -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.11); text-stroke: 1.5px rgba(255, 255, 255, 0.11); }
+.theme-light .ghost { -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.13); text-stroke: 1.5px rgba(0, 0, 0, 0.13); }
+/* 分节标题：英文在上更轻，中文在下更重，左侧一条信号短竖条 */
+.sec { position: relative; padding-left: 16px; }
+.sec .bar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; background-color: var(--signal); }
+.sec .en { font-family: var(--f-label); text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; line-height: 1; color: var(--ink3); }
+.sec .cn { font-size: 26px; line-height: 1.2; font-weight: bold; margin-top: 6px; }
+/* 微标行：// 类目 日期 */
+.crumb { font-family: var(--f-label); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; }
+.crumb b { color: var(--ink); font-weight: normal; }
+.crumb .sl { color: var(--accent-ink); margin-right: 8px; }
+
+/* ───────────── 纹理（一屏选一到两种） ───────────── */
+.tex-stripe { background-image: repeating-linear-gradient(-45deg, var(--tex) 0px, var(--tex) 2px, transparent 2px, transparent 8px); }
+.tex-stripe-ink { background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 3px, transparent 3px, transparent 10px); }
+.tex-hazard { background-image: repeating-linear-gradient(-45deg, #fcea00 0px, #fcea00 10px, #191919 10px, #191919 20px); }
+.tex-grid { background-image: linear-gradient(90deg, var(--tex) 1px, transparent 1px), linear-gradient(180deg, var(--tex) 1px, transparent 1px); background-size: 48px 48px; }
+.tex-dots { background-image: url("dots-paper.png"); background-size: 20px 20px; opacity: 0.08; }
+.theme-light .tex-dots { background-image: url("dots-ink.png"); }
+/* 注册色条：印刷校准的三原色伴饰 */
+.reg { display: flex; flex-direction: row; gap: 2px; }
+.reg i { display: block; width: 6px; height: 14px; }
+.reg i:nth-child(1) { background-color: #fe1aab; } .reg i:nth-child(2) { background-color: #3bffb7; } .reg i:nth-child(3) { background-color: #fefb3c; }
+/* 刻度尺 */
+.ticks { height: 8px; background-image: repeating-linear-gradient(90deg, var(--line2) 0px, var(--line2) 1px, transparent 1px, transparent 12px); }
+
+/* ───────────── 形状 ───────────── */
+/* 切角只给行动、导航、权限类控件；一个元素只切一个角 */
+.cut-sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
+.cut-md { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.cut-lg { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+.cut-tr { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+/* 角括号：选中、取景 */
+.brk { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; pointer-events: none; }
+.brk i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--notice); }
+.brk i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; transform-origin: 0 0; }
+.brk i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; transform-origin: 100% 0; }
+.brk i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; transform-origin: 0 100%; }
+.brk i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; transform-origin: 100% 100%; }
+.brk.ink i { border-color: var(--ink); } .brk.sig i { border-color: var(--signal); }
+/* 准星 / 注册十字 */
+.cross { position: absolute; width: 13px; height: 13px; pointer-events: none; }
+.cross::before { content: ""; position: absolute; left: 6px; top: 0; width: 1px; height: 13px; background-color: var(--line2); }
+.cross::after { content: ""; position: absolute; left: 0; top: 6px; width: 13px; height: 1px; background-color: var(--line2); }
+.hair { height: 1px; background-color: var(--line); }
+.vhair { width: 1px; background-color: var(--line); }
+
+/* ───────────── 系统外壳 ───────────── */
+.shell-top { position: absolute; left: 0; top: 0; right: 0; height: 88px; padding: 0 40px 0 32px; display: flex; flex-direction: row; align-items: center; gap: 24px; z-index: 20; }
+.shell-top .line { position: absolute; left: 32px; right: 40px; bottom: 0; height: 1px; background-color: var(--line); transform-origin: 0 50%; }
+.back { width: 48px; height: 48px; border-radius: 48px; background-color: var(--raised); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25); transition: background-color 200ms ease; }
+.back:hover { background-color: var(--signal); }
+.back svg { width: 20px; height: 20px; }
+.title-cn { font-size: 30px; font-weight: bold; line-height: 1; }
+.shell-foot { position: absolute; left: 32px; right: 40px; bottom: 0; height: 56px; display: flex; flex-direction: row; align-items: center; gap: 28px; z-index: 20; }
+.shell-foot .line { position: absolute; left: 0; right: 0; top: 0; height: 1px; background-color: var(--line); transform-origin: 0 50%; }
+.hint { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); line-height: 1; }
+/* 键位提示：白色小方块键帽，独立成层 */
+.key { min-width: 24px; height: 24px; padding: 0 6px; background-color: #fafafa; color: #191919; border-radius: 2px; font-family: var(--f-tech); font-size: 13px; line-height: 24px; text-align: center; }
+.theme-light .key { background-color: #191919; color: #fafafa; }
+/* 关闭：悬停转 90° */
+.close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease; }
+.close svg { width: 18px; height: 18px; transition: transform 300ms ease; }
+.close:hover { background-color: var(--btn-hover); }
+.close:hover svg { transform: rotate(90deg); }
+/* 资源胶囊：圆形图标 + 等宽数字 */
+.cap { height: 40px; padding: 0 6px 0 4px; border-radius: 40px; background-color: var(--muted); display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.cap .ico { width: 32px; height: 32px; border-radius: 32px; background-color: var(--inverse); display: flex; align-items: center; justify-content: center; }
+.cap .ico i { display: block; width: 12px; height: 12px; background-color: var(--signal); transform: rotate(45deg); }
+.cap .ico.b i { background-color: var(--r1); border-radius: 12px; transform: none; }
+.cap .val { font-family: var(--f-tech); font-size: 18px; line-height: 1; min-width: 56px; text-align: right; }
+.cap .plus { width: 28px; height: 28px; border-radius: 28px; background-color: var(--btn); color: var(--on-btn); font-family: var(--f-tech); font-size: 18px; line-height: 28px; text-align: center; cursor: pointer; transition: background-color 200ms ease; }
+.cap .plus:hover { background-color: var(--signal); color: #191919; }
+
+/* ───────────── 控件 ───────────── */
+/* 中性按钮：悬停只换色，不上浮、不放大 */
+.btn { height: 48px; padding: 0 22px; border-radius: 4px; background-color: var(--btn); color: var(--on-btn); font-size: 17px; font-weight: bold; line-height: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease; }
+.btn:hover { background-color: var(--btn-hover); color: #ffffff; }
+.btn:active { background-color: var(--btn-press); }
+.btn.is-dis, .btn.is-dis:hover { background-color: var(--muted); color: var(--ink-dis); cursor: default; }
+/* 竖条变箭头：这里可以前往 */
+.mk { position: relative; width: 12px; height: 18px; }
+.mk i { position: absolute; left: 0; top: 0; width: 3px; height: 18px; background-color: var(--signal); transition: opacity 200ms ease, transform 300ms ease; }
+.mk b { position: absolute; left: 0; top: 2px; width: 10px; height: 14px; background-color: var(--signal); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms ease; }
+.btn:hover .mk i, .go:hover .mk i { opacity: 0; transform: translateX(6px); }
+.btn:hover .mk b, .go:hover .mk b { opacity: 1; transform: translateX(4px); }
+/* 主行动（工具面）：白色胶囊 + 圆形图标章 */
+.act { height: 64px; padding: 0 8px 0 32px; border-radius: 64px; background-color: #fafafa; color: #191919; font-size: 20px; font-weight: bold; line-height: 1; display: flex; flex-direction: row; align-items: center; gap: 20px; cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); transition: background-color 200ms ease; }
+.act .stamp { width: 48px; height: 48px; border-radius: 48px; background-color: #191919; display: flex; align-items: center; justify-content: center; transition: background-color 200ms ease, transform 300ms ease; }
+.act .stamp svg { width: 20px; height: 20px; }
+.act:hover { background-color: var(--signal); }
+.act:hover .stamp { transform: translateX(4px); }
+.act:active { background-color: var(--signal-press); }
+.act.dark { background-color: var(--btn); color: var(--on-btn); box-shadow: none; }
+.act.dark .stamp { background-color: rgba(255, 255, 255, 0.16); }
+.act.dark:hover { background-color: var(--btn-hover); color: #ffffff; }
+/* 强调行动（机械面）：黄色切角块 + 斜纹 */
+.launch { position: relative; height: 72px; padding: 0 28px 0 32px; background-color: var(--signal); color: #191919; display: flex; flex-direction: row; align-items: center; gap: 18px; cursor: pointer; overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); transition: background-color 200ms ease; }
+.launch .tx { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; }
+.launch .cn { font-size: 24px; font-weight: bold; line-height: 1; }
+.launch .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; margin-top: 6px; color: #3d3600; }
+.launch .arr { position: relative; width: 28px; height: 28px; transition: transform 300ms ease; }
+.launch:hover { background-color: #fff35c; }
+.launch:hover .arr { transform: translateX(8px); }
+.launch:active { background-color: var(--signal-press); }
+/* 筛选胶囊：选中反转 */
+.chip { height: 36px; padding: 0 18px; border-radius: 36px; background-color: var(--muted); color: var(--ink2); font-size: 15px; line-height: 36px; cursor: pointer; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease; }
+.chip:hover { color: var(--ink); }
+.chip.on { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+/* 小标签 */
+.tag { display: inline-block; height: 22px; padding: 0 8px; border-radius: 2px; font-family: var(--f-tech); font-size: 12px; line-height: 22px; letter-spacing: 0.04em; background-color: var(--inverse); color: var(--ink-inv); white-space: nowrap; }
+.tag.new { background-color: var(--signal); color: #191919; }
+.tag.notice { background-color: var(--notice); color: #191919; }
+.tag.gain { background-color: var(--gain); color: #191919; }
+.tag.alert { background-color: #de0909; color: #ffffff; }
+.tag.ok { background-color: var(--confirm); color: #191919; }
+.tag.line { background-color: transparent; color: var(--ink2); border: 1px solid var(--line2); line-height: 20px; }
+/* 通知角标：橙色菱形 */
+.pip { width: 10px; height: 10px; background-color: var(--notice); transform: rotate(45deg); }
+/* 倒计时胶囊：绿 = 充裕，橙 = 注意，红 = 紧迫 */
+.timer { height: 26px; padding: 0 12px 0 10px; border-radius: 26px; display: flex; flex-direction: row; align-items: center; gap: 6px; font-family: var(--f-tech); font-size: 13px; line-height: 1; background-color: rgba(0, 216, 114, 0.16); color: #00d872; white-space: nowrap; }
+.timer i { display: block; width: 6px; height: 6px; border-radius: 6px; background-color: #00d872; }
+.timer.warn { background-color: rgba(252, 108, 0, 0.18); color: #fc6c00; } .timer.warn i { background-color: #fc6c00; }
+.timer.crit { background-color: rgba(246, 42, 42, 0.18); color: #f74040; } .timer.crit i { background-color: #f74040; }
+/* 页签：选中是填充反转 + 文字让位给箭头 */
+.tabs { display: flex; flex-direction: row; align-items: center; }
+.tab { position: relative; height: 48px; padding: 0 22px; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 17px; line-height: 1; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.tab .n { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); transition: color 200ms ease; }
+.tab .go { width: 0; height: 12px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.tab .go i { display: block; width: 10px; height: 12px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tab:hover { background-color: var(--muted); color: var(--ink); }
+.tab.on { background-color: var(--signal); color: #191919; font-weight: bold; padding: 0 16px 0 22px; }
+.tab.on .n { color: #5c5500; }
+.tab.on .go { width: 10px; opacity: 1; }
+.tab + .tab::before { content: ""; position: absolute; left: 0; top: 16px; width: 1px; height: 16px; background-color: var(--line); }
+.tab.on::before, .tab.on + .tab::before { opacity: 0; }
+/* 进度：灰轨 + 黄填充 */
+.prog { position: relative; height: 6px; background-color: var(--muted); overflow: hidden; }
+.prog i { position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--signal); transform-origin: 0 50%; }
+.prog.thick { height: 10px; }
+/* 分组标题：深色横带 + 左端黄色短竖条 */
+.band { position: relative; height: 32px; padding: 0 12px 0 20px; background-color: var(--inverse); color: var(--ink-inv); display: flex; flex-direction: row; align-items: center; gap: 12px; font-size: 14px; font-weight: bold; line-height: 1; }
+.band::before { content: ""; position: absolute; left: 8px; top: 9px; width: 4px; height: 14px; background-color: var(--signal); }
+.band .t-micro { color: var(--ink3); }
+/* 物品格：白卡，稀有度是底部向上消散的渐变 */
+.cell { position: relative; width: 112px; height: 132px; background-color: #fafafa; color: #191919; cursor: pointer; }
+.cell .art { position: absolute; left: 0; top: 0; right: 0; height: 100px; display: flex; align-items: center; justify-content: center; }
+.cell .art svg { width: 52px; height: 52px; }
+.cell .rar { position: absolute; left: 0; right: 0; top: 40px; height: 60px; }
+.cell .edge { position: absolute; left: 0; right: 0; top: 98px; height: 3px; }
+.cell .q { position: absolute; left: 0; right: 0; bottom: 0; height: 31px; padding: 0 8px; background-color: #191919; color: #fafafa; font-family: var(--f-tech); font-size: 15px; line-height: 31px; text-align: right; }
+.cell.r1 .rar { background-image: linear-gradient(0deg, rgba(36, 186, 252, 0.5), rgba(36, 186, 252, 0)); } .cell.r1 .edge { background-color: var(--r1); }
+.cell.r2 .rar { background-image: linear-gradient(0deg, rgba(144, 78, 246, 0.5), rgba(144, 78, 246, 0)); } .cell.r2 .edge { background-color: var(--r2); }
+.cell.r3 .rar { background-image: linear-gradient(0deg, rgba(252, 186, 0, 0.6), rgba(252, 186, 0, 0)); } .cell.r3 .edge { background-color: var(--r3); }
+.cell.r4 .rar { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 2px, transparent 7px), linear-gradient(0deg, rgba(252, 108, 0, 0.7), rgba(252, 108, 0, 0)); } .cell.r4 .edge { background-color: var(--r4); }
+.cell .brk { opacity: 0; }
+.cell.on .brk { opacity: 1; }
+.cell.on .brk i { animation: ag-brk 200ms ease-out both; }
+/* 开关、分段、滑块 */
+.switch { position: relative; width: 56px; height: 28px; border-radius: 28px; background-color: var(--line2); cursor: pointer; transition: background-color 200ms ease; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 22px; background-color: #ffffff; transition: transform 200ms ease; }
+.switch.on { background-color: #191919; } .theme-dark .switch.on { background-color: var(--signal); }
+.switch.on i { transform: translateX(28px); } .theme-dark .switch.on i { background-color: #191919; }
+.seg { display: flex; flex-direction: row; background-color: var(--sunken); padding: 3px; border-radius: 4px; }
+.seg span { height: 34px; padding: 0 18px; border-radius: 2px; font-size: 15px; line-height: 34px; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.seg span.on { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+.slider { position: relative; height: 28px; }
+.slider .tr { position: absolute; left: 0; right: 0; top: 12px; height: 4px; background-color: var(--muted); }
+.slider .fl { position: absolute; left: 0; top: 12px; height: 4px; background-color: var(--ink); }
+.slider .th { position: absolute; top: 4px; width: 8px; height: 20px; margin-left: -4px; background-color: var(--ink); }
+/* 浮层：背景模糊让人"窥见"被盖住的上一页 */
+.scrim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.56); backdrop-filter: blur(10px); z-index: 300; }
+.dialog { position: absolute; z-index: 310; background-color: var(--raised); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 0 24px rgba(0, 0, 0, 0.3); }
+.toast { position: absolute; z-index: 400; background-color: #191919; color: #fafafa; box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); }
+
+/* ───────────── 动效 ─────────────
+ * 时长两档为主：200ms（颜色、记号）· 300ms（位移、展开）。入场 300ms，退场 200ms。
+ * 位移 4–8px 只提示方向。没有弹跳、回弹和持续漂浮。闪烁点亮只用于入场，一屏一个。 */
+@keyframes ag-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ag-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ag-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ag-left { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-right { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-far { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-far-r { from { opacity: 0; transform: translateX(64px); } to { opacity: 1; transform: translateX(0px); } }
+/* 线：从起点一端画到头 */
+@keyframes ag-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ag-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* 滑块揭示：色块滑入 → 盖住 → 向另一侧退出，露出文字 */
+@keyframes ag-cover { 0% { transform: translateX(-101%); } 45% { transform: translateX(0%); } 55% { transform: translateX(0%); } 100% { transform: translateX(101%); } }
+@keyframes ag-uncover { 0% { opacity: 0; } 49% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
+/* 色块滑入并停住（分节标题的底块） */
+@keyframes ag-slide { from { transform: translateX(-101%); } to { transform: translateX(0%); } }
+/* 箭头从 -45° 转正 */
+@keyframes ag-turn { from { opacity: 0; transform: rotate(-45deg); } to { opacity: 1; transform: rotate(0deg); } }
+/* 闪烁点亮：前两次挨得近，第三次隔得远，模拟通电 */
+@keyframes ag-flash { 0% { opacity: 0; } 10% { opacity: 0.5; } 11% { opacity: 0; } 20% { opacity: 0.5; } 21% { opacity: 0; } 40% { opacity: 0.5; } 41% { opacity: 0; } 100% { opacity: 1; } }
+/* 快速闪动：半周期 25ms，两次 */
+@keyframes ag-flick { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 1; } }
+/* 整屏铺满：黄色从左往右盖过，再向右退出 */
+@keyframes ag-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ag-fill-out { from { transform: translateX(0%); } to { transform: translateX(101%); } }
+/* 角括号：八段短线从角的顶点伸到满长 */
+@keyframes ag-brk { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* 选中：填充反转从左缘擦入 */
+@keyframes ag-pick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* 退场：比入场短，不挡路 */
+@keyframes ag-out { from { opacity: 1; transform: translateY(0px); } to { opacity: 0; transform: translateY(-4px); } }
+/* 循环：只有加载、呼吸、跑马灯 */
+@keyframes ag-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ag-spin-r { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes ag-breath { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes ag-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+@keyframes ag-marquee { 0% { transform: translateX(0%); } 80% { transform: translateX(-50%); } 100% { transform: translateX(-50%); } }
+
+/* 入场工具类：写在基础选择器上，延迟用 d-* 叠加 */
+.a-fade { animation: ag-fade 300ms ease-out both; }
+.a-rise { animation: ag-rise 300ms ease-out both; }
+.a-drop { animation: ag-drop 300ms ease-out both; }
+.a-left { animation: ag-left 300ms ease-out both; }
+.a-right { animation: ag-right 300ms ease-out both; }
+.a-far { animation: ag-far 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.a-far-r { animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.a-draw { animation: ag-draw 400ms ease-out both; transform-origin: 0 50%; }
+.a-draw-y { animation: ag-draw-y 400ms ease-out both; transform-origin: 50% 0; }
+.a-flash { animation: ag-flash 600ms linear both; }
+.a-flick { animation: ag-flick 100ms steps(1, end) both; }
+.a-turn { animation: ag-turn 300ms ease-out both; }
+.a-slide { animation: ag-slide 300ms ease-out both; }
+/* !important：面板里后写的 animation 简写会把延迟清零，错开量必须压得住 */
+.d-1 { animation-delay: 40ms !important; } .d-2 { animation-delay: 80ms !important; } .d-3 { animation-delay: 120ms !important; } .d-4 { animation-delay: 160ms !important; }
+.d-5 { animation-delay: 200ms !important; } .d-6 { animation-delay: 240ms !important; } .d-7 { animation-delay: 280ms !important; } .d-8 { animation-delay: 320ms !important; }
+.d-9 { animation-delay: 360ms !important; } .d-10 { animation-delay: 400ms !important; } .d-12 { animation-delay: 480ms !important; } .d-15 { animation-delay: 600ms !important; } .d-20 { animation-delay: 800ms !important; }
+/* 滑块揭示组件：<span class="rv"><b></b><span>文字</span></span> */
+.rv { position: relative; display: inline-block; overflow: hidden; }
+.rv > b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); animation: ag-cover 500ms ease-in-out both; }
+.rv > span { display: inline-block; animation: ag-uncover 500ms linear both; }
+.rv.ink > b { background-color: var(--inverse); }
+.rv.d-3 > b, .rv.d-3 > span { animation-delay: 120ms; } .rv.d-5 > b, .rv.d-5 > span { animation-delay: 200ms; } .rv.d-8 > b, .rv.d-8 > span { animation-delay: 320ms; }
+/* 整屏转场层 */
+.wipe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1000; pointer-events: none; overflow: hidden; }
+.wipe i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); transform-origin: 0 50%; transform: scaleX(0); }
+.wipe.in i { animation: ag-fill 600ms cubic-bezier(1, 0, 0.7, 1) both; }
+.wipe.out i { transform: scaleX(1); animation: ag-fill-out 400ms ease-out both; }
+
+/* ───────────── 补充组件 ───────────── */
+/* 列表行：左缘类型色条；选中是整行明暗反转 + 箭头让位 */
+.lrow { position: relative; display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 72px; padding: 0 20px 0 24px; background-color: var(--raised); color: var(--ink); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.lrow .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--line2); }
+.lrow .ttl { font-size: 19px; font-weight: bold; line-height: 1.2; }
+.lrow .sub { font-size: 14px; line-height: 1.2; color: var(--ink3); margin-top: 6px; transition: color 200ms ease; }
+.lrow .arr { width: 0; height: 14px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.lrow .arr i { display: block; width: 12px; height: 14px; background-color: var(--ink-inv); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.lrow:hover { background-color: var(--muted); }
+.lrow.on { background-color: var(--inverse); color: var(--ink-inv); padding: 0 16px 0 24px; }
+.lrow.on .sub { color: var(--ink3); }
+.lrow.on .arr { width: 12px; opacity: 1; }
+.lrow.on .bar { background-color: var(--signal); }
+.lrow.done { color: var(--ink3); }
+/* 名 / 值标签：贴在一起，不留缝 */
+.kv { display: flex; flex-direction: row; align-items: stretch; height: 28px; font-size: 14px; line-height: 28px; }
+.kv .k { padding: 0 10px; background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+.kv .v { padding: 0 10px; background-color: var(--sunken); color: var(--ink); font-family: var(--f-tech); }
+/* 头像：正圆；选中是外圈实色环 */
+.avatar { position: relative; width: 64px; height: 64px; border-radius: 64px; background-color: var(--muted); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.avatar.on { box-shadow: 0 0 0 3px var(--signal); }
+/* 浮在内容之上的面板：允许整圈边框，零偏移环境阴影 */
+.panel { background-color: var(--raised); border: 1px solid var(--line); box-shadow: 0 0 12px rgba(0, 0, 0, 0.1); }
+/* 立绘 / 图像占位：没有美术资源时如实标注，不伪造 */
+.ph { position: relative; background-color: var(--muted); overflow: hidden; }
+.ph .lbl { position: absolute; left: 12px; bottom: 10px; font-family: var(--f-tech); font-size: 11px; letter-spacing: 0.06em; color: var(--ink3); text-transform: uppercase; line-height: 1; }
+
+
+/* 设置 SETTINGS（家族 G：索引 + 阅读列）。左缘分类轨，中间是阅读宽度的表单列，右侧是 HUD 实时预览（全屏唯一的图像面，偏右的主角）与当前选项说明。 */
+.screen .off { display: none; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+
+/* 左缘：分类轨，选中 = 整行反转 + 黄色边条 + 箭头让位（.lrow） */
+.rail { left: 32px; top: 120px; width: 300px; }
+.rail .hd { height: 24px; gap: 12px; margin-bottom: 16px; }
+.cat { margin-bottom: 2px; min-height: 76px; }
+.cat .no { width: 26px; font-family: var(--f-tech); font-size: 14px; line-height: 1; color: var(--ink3); }
+.cat .ttl { font-size: 20px; }
+.cat .sub { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 7px; }
+.rfoot { left: 32px; bottom: 80px; width: 300px; gap: 8px; }
+
+/* 中间：表单列，阅读宽度 760 */
+.form { left: 400px; top: 120px; width: 760px; height: 880px; }
+.view { position: absolute; left: 0; top: 0; width: 760px; animation: ag-fade 200ms ease-out both; }
+.gnum { left: -376px; top: 500px; font-size: 260px; }
+.vh .vt { font-size: 48px; font-weight: bold; line-height: 1.1; margin-top: 14px; }
+.vh .vm { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; padding-bottom: 12px; gap: 10px; }
+.vh .vm .pn { color: #b74e00; }
+.vh .vd { font-size: 15px; line-height: 1.6; color: var(--ink2); margin-top: 8px; }
+.grp { margin-top: 26px; }
+.grp .sec { margin-bottom: 12px; }
+.opt { position: relative; height: 56px; padding: 0 16px 0 20px; display: flex; flex-direction: row; align-items: center; gap: 16px; border-top: 1px solid var(--line); cursor: pointer; transition: background-color 200ms ease, padding 300ms ease; }
+.opt::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; background-color: var(--signal); opacity: 0; transition: opacity 200ms ease; }
+.opt:hover { background-color: var(--raised); }
+.opt.on { background-color: var(--sunken); padding: 0 16px 0 24px; }
+.opt.on::before { opacity: 1; }
+.opts .opt:last-child { border-bottom: 1px solid var(--line); }
+.opt .lab { flex-grow: 1; }
+.opt .n { font-size: 17px; line-height: 1.2; display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.opt .s { font-size: 13px; line-height: 1.2; color: var(--ink3); margin-top: 5px; }
+.opt .ctl { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.opt .n .key { height: 20px; min-width: 20px; line-height: 20px; font-size: 11px; padding: 0 5px; }
+.opt .dm { display: none; gap: 6px; font-size: 12px; color: #b74e00; }
+.opt .dm .pip { width: 7px; height: 7px; }
+.opt.dirty .dm { display: flex; }
+.opt.k { height: 42px; }
+#v-keys .grp { margin-top: 20px; }
+#v-keys .dz { margin-top: 18px; }
+.grp .lb2 { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; color: var(--ink3); line-height: 1; margin-bottom: 10px; }
+/* 滑块：分级停靠，点刻度改值；滑块头和走过的一段 200ms 滑过去 */
+.sld { width: 240px; cursor: pointer; }
+.sld .fl { transition: width 200ms ease; }
+.sld .th { transition: left 200ms ease; }
+.sld .st { position: absolute; top: 20px; width: 1px; height: 5px; background-color: var(--line2); }
+.sld .hit { position: absolute; top: 0; height: 28px; }
+.val { min-width: 76px; text-align: right; font-family: var(--f-tech); font-size: 20px; line-height: 1; }
+.val small { font-size: 13px; color: var(--ink3); margin-left: 2px; }
+.val .vs { display: block; font-size: 11px; color: var(--ink3); margin-top: 4px; letter-spacing: 0.04em; }
+/* 开关 + 状态字 */
+.swc { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; }
+.swc .st { font-size: 14px; color: var(--ink2); }
+.swc .st .t1 { display: none; }
+.swc .switch.on + .st .t1 { display: inline; }
+.swc .switch.on + .st .t0 { display: none; }
+/* 键位槽 */
+.bind { min-width: 172px; height: 34px; padding: 0 10px; background-color: var(--sunken); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: background-color 200ms ease; }
+.opt.on .bind { background-color: var(--muted); }
+.bind:hover { background-color: var(--muted); }
+.bind .sep { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); }
+.bind .hold { font-size: 12px; color: var(--ink3); }
+.bind .wait { display: none; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-inv); }
+.bind .wait i { display: block; width: 2px; height: 14px; background-color: var(--signal); animation: ag-pulse 1000ms steps(1, end) infinite; }
+.bind.on, .opt.on .bind.on { background-color: var(--inverse); }
+.bind.on .key, .bind.on .sep, .bind.on .hold { display: none; }
+.bind.on .wait { display: flex; }
+.bind.lock, .bind.lock:hover, .opt.on .bind.lock { background-color: transparent; cursor: default; }
+.bind.lock svg { width: 14px; height: 14px; }
+/* 只读状态 */
+.ro { display: flex; flex-direction: row; align-items: center; gap: 8px; font-family: var(--f-tech); font-size: 15px; color: var(--ink); }
+.ro i { display: block; width: 8px; height: 8px; border-radius: 8px; background-color: var(--confirm); }
+.ro .c3 { font-size: 13px; }
+/* 危险操作：红色是角色色，只给会丢数据的动作 */
+.dz { margin-top: 26px; }
+.dz .lb { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; color: #de0909; line-height: 1; margin-bottom: 10px; }
+.opt.red { border-bottom: 1px solid var(--line); }
+.opt.red::before { background-color: #de0909; opacity: 1; top: 0; bottom: 0; }
+.btn.dg { height: 40px; padding: 0 18px; font-size: 15px; background-color: #de0909; color: #ffffff; }
+.btn.dg:hover { background-color: #b80808; color: #ffffff; }
+.btn.dg .t2 { display: none; }
+.btn.dg.arm { background-color: #191919; color: #ff5a5a; }
+.btn.dg.arm .t1 { display: none; }
+.btn.dg.arm .t2 { display: inline; }
+
+/* 右侧：HUD 实时预览 */
+.side { left: 1240px; top: 120px; width: 640px; }
+.side .hd { height: 24px; gap: 12px; }
+.pv { position: relative; width: 640px; height: 360px; margin-top: 12px; overflow: hidden; background-color: #0d1418; color: #fafafa; }
+.pv .img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-image: url("verdigris.jpg"); background-size: cover; background-position: 50% 50%; }
+.pv .veil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(180deg, rgba(8, 12, 16, 0.6) 0%, rgba(8, 12, 16, 0) 30%, rgba(8, 12, 16, 0) 64%, rgba(8, 12, 16, 0.72) 100%); }
+.hudl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: opacity 200ms ease; }
+.pv.hid .hudl { opacity: 0; }
+.pv .hidl { position: absolute; left: 0; top: 168px; width: 100%; text-align: center; font-size: 14px; color: #fafafa; opacity: 0; transition: opacity 200ms ease; }
+.pv.hid .hidl { opacity: 1; }
+.pg { position: absolute; transition: transform 200ms ease; }
+.pg.tl { left: 18px; top: 16px; transform-origin: 0 0; }
+.pg.tr { right: 16px; top: 14px; transform-origin: 100% 0; display: flex; flex-direction: column; align-items: flex-end; }
+.pg.ml { left: 18px; top: 150px; transform-origin: 0 50%; }
+.pg.bl { left: 18px; bottom: 18px; transform-origin: 0 100%; }
+.pg.br { right: 16px; bottom: 18px; transform-origin: 100% 100%; }
+.pg.cc { left: 304px; top: 164px; width: 32px; height: 32px; transform-origin: 50% 50%; }
+.m-mode { display: flex; flex-direction: row; align-items: center; gap: 4px; height: 12px; padding: 0 6px; border-radius: 12px; background-color: rgba(252, 108, 0, 0.22); color: #fc6c00; font-family: var(--f-tech); font-size: 7px; line-height: 1; white-space: nowrap; align-self: flex-start; }
+.m-mode i { display: block; width: 4px; height: 4px; border-radius: 4px; background-color: #fc6c00; }
+.m-pl { font-size: 15px; font-weight: bold; line-height: 1; margin-top: 7px; }
+.m-en { font-family: var(--f-label); font-size: 6px; letter-spacing: 0.1em; color: #b3b3b3; line-height: 1; margin-top: 4px; }
+.m-xy { font-family: var(--f-tech); font-size: 9px; line-height: 1; margin-top: 6px; }
+.m-map { position: relative; width: 86px; height: 86px; transition: width 200ms ease, height 200ms ease; }
+.m-map svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.m-ic { display: flex; flex-direction: row; gap: 5px; margin-top: 6px; }
+.m-ic i { display: block; width: 9px; height: 9px; background-color: rgba(250, 250, 250, 0.85); }
+.m-ms { position: relative; padding-left: 7px; width: 120px; }
+.m-ms .b { position: absolute; left: 0; top: 1px; width: 2px; height: 10px; background-color: #fcea00; }
+.m-ms .t { font-size: 10px; font-weight: bold; line-height: 1.2; }
+.m-ms .o { font-size: 7px; line-height: 1.2; color: #d9d9d9; margin-top: 3px; }
+.m-ms .p { height: 2px; margin-top: 5px; background-color: rgba(255, 255, 255, 0.24); }
+.m-ms .p i { display: block; width: 50%; height: 2px; background-color: #fcea00; }
+.m-ch { width: 150px; }
+.m-ch div { font-size: 7px; line-height: 1.5; color: #d9d9d9; white-space: nowrap; }
+.m-ch b { font-family: var(--f-tech); font-weight: normal; color: #06a2a2; margin-right: 3px; }
+.m-st { width: 112px; }
+.m-st .r { display: flex; flex-direction: row; align-items: center; gap: 5px; font-family: var(--f-tech); font-size: 7px; line-height: 1; color: #d9d9d9; margin-top: 4px; }
+.m-st .r .bar { flex-grow: 1; height: 2px; background-color: rgba(255, 255, 255, 0.22); }
+.m-st .r .bar i { display: block; height: 2px; }
+.m-st .sp { font-family: var(--f-tech); font-size: 13px; line-height: 1; text-align: right; margin-top: 6px; }
+.m-st .sp small { font-size: 7px; color: #b3b3b3; margin-left: 2px; }
+.pv .hb { position: absolute; left: 252px; bottom: 6px; display: flex; flex-direction: row; gap: 2px; }
+.pv .hb i { display: block; width: 14px; height: 14px; background-color: rgba(0, 0, 0, 0.32); }
+.pv .safe i { position: absolute; width: 12px; height: 12px; border: 0 solid rgba(255, 255, 255, 0.4); }
+.pv .safe i:nth-child(1) { left: 8px; top: 8px; border-left-width: 1px; border-top-width: 1px; }
+.pv .safe i:nth-child(2) { right: 8px; top: 8px; border-right-width: 1px; border-top-width: 1px; }
+.pv .safe i:nth-child(3) { left: 8px; bottom: 8px; border-left-width: 1px; border-bottom-width: 1px; }
+.pv .safe i:nth-child(4) { right: 8px; bottom: 8px; border-right-width: 1px; border-bottom-width: 1px; }
+.pvr { margin-top: 12px; gap: 8px; }
+.desc { position: relative; margin-top: 34px; }
+.ds { animation: ag-fade 200ms ease-out both; }
+.ds .dt { font-size: 28px; font-weight: bold; line-height: 1.2; margin-top: 14px; }
+.ds .de { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.ds .db { font-size: 16px; line-height: 1.7; color: var(--ink2); margin-top: 16px; width: 600px; }
+.ds .dmeta { gap: 8px; margin-top: 18px; }
+.ds .dk { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.04em; color: var(--ink3); line-height: 1; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ds .dk b { color: var(--ink); font-weight: normal; }
+
+/* 页脚：待应用数 + 还原 / 应用（紧凑型白胶囊 + 圆章） */
+.pend { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: #b74e00; line-height: 1; margin-right: 6px; }
+.pend .pip { width: 8px; height: 8px; }
+.act.sm { height: 44px; padding: 0 4px 0 22px; font-size: 16px; gap: 14px; }
+.act.sm .stamp { width: 36px; height: 36px; }
+.act.sm .stamp svg { width: 18px; height: 18px; }
+.act.dis, .act.dis:hover { background-color: var(--muted); color: var(--ink-dis); box-shadow: none; cursor: default; }
+.act.dis .stamp, .act.dis:hover .stamp { background-color: var(--line2); transform: none; }
+.tst { right: 40px; top: 104px; width: 420px; padding: 16px 20px 16px 26px; animation: ag-fade 200ms ease-out both, st-in 300ms ease-out both; }
+.tst .cb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--confirm); }
+.tst .tt { font-size: 17px; font-weight: bold; line-height: 1.2; }
+.tst .ts { font-family: var(--f-tech); font-size: 12px; color: #b3b3b3; line-height: 1; margin-top: 8px; letter-spacing: 0.04em; }
+@keyframes st-in { from { transform: translateX(8px); } to { transform: translateX(0px); } }
+/* 第一次切换分类后，默认页不再重播入场：只留 200ms 淡入 */
+.still .view .a-rise, .still .view .a-fade, .still .view .a-far { animation: none; }
+.still .view .rv > b { animation: none; opacity: 0; }
+.still .view .rv > span { animation: none; }
+
+    .screen .off,.screen .gone{display:none}
+    .shell-foot .sys{position:absolute;right:0;top:20px}
+
+    .screen .close,.screen .back{cursor:pointer}
+    .screen .shell-foot .grow{display:none}
+    .screen .bt{width:304px;clip-path:polygon(0 0,304px 0,304px 118px,294px 128px,0 128px)}
+    .screen .pb.one{clip-path:polygon(0 0,360px 0,360px 112px,344px 128px,0 128px)}
+    .screen .pb.ten{clip-path:polygon(0 0,420px 0,420px 112px,404px 128px,0 128px)}
+    .screen #pay{clip-path:polygon(0 0,400px 0,400px 50px,386px 64px,0 64px)}
+    .screen .shell-foot #pend{position:absolute;right:350px}
+    .screen .shell-foot #revert{position:absolute;right:184px}
+    .screen .shell-foot #apply{position:absolute;right:40px}
+    .catalog .line{margin-bottom:12px} .catalog .ticks{width:100%;margin-bottom:24px}
+        .screen .opt{height:68px;cursor:pointer;border-left:4px solid transparent;transition:background-color 180ms ease}
+        .screen .opt.on{background-color:#e9e9e6;border-left-color:#191919;padding-left:20px}
+        .screen .opt:hover{background-color:#eeeeed;border-left-color:#fcea00}
+        .screen .opt .n{font-size:19px;font-weight:bold}
+        .screen .opt .s{font-size:14px;color:#666}
+        .screen .grp{margin-top:24px}
+        .screen .grp .sec{margin-bottom:9px}
+        .screen .agVal{font-family:var(--f-tech);font-size:18px;min-width:62px;text-align:center}
+        .qSlide{position:relative;width:185px;height:44px;cursor:pointer}
+        .railLine{position:absolute;left:0;top:19px;width:100%;height:6px;background-color:#c7c7c7;pointer-events:none}
+        .qFill{position:relative;height:6px;background-color:#191919;pointer-events:none}
+        .qFill i{position:absolute;top:-6px;right:-9px;width:18px;height:18px;border-radius:10px;background-color:#fcea00;border:3px solid #191919;pointer-events:none}
+        .qSlide:hover .qFill i{background-color:#fafafa}
+        .screen .stepKey{width:34px;height:34px;line-height:32px;text-align:center;background-color:#191919;color:white;font-size:23px;border-radius:17px}
+        .screen .stepKey:hover{background-color:#fcea00;color:#191919}
+        #nativeLink,#catalogLink{cursor:pointer;margin-left:18px}
+        #catalogLink{border-bottom:2px solid #fcea00}
+        #catalogLink:hover{background-color:#eeeeee}
+        #nativeLink:hover{color:#777}
+        .screen .switch.on i{background-color:#fcea00}
+        .screen .opt.changed{border-left-color:#fcea00}
+        .screen .opt.changed .agVal{color:#925000}
+        .screen #apply.ready{background-color:#fcea00}
+        
+    .screen .stepKey,.screen .stepKey:hover,.screen .qFill i,.screen .barLine .qFill i,.screen .qSlide:hover .qFill i,.screen .selected .barLine .qFill i{border:0;border-radius:0;background-color:transparent}
+    .screen .stepKey:hover{opacity:.7}
+    .screen .qFill i{width:20px;height:20px;right:-10px;top:-7px}
+    .screen .choice{border-radius:0}
+    </style>
+</head>
+<body>
+<div class="screen theme-light" id="screen">
+
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html" id="proto0"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4 L6.5 10 L12.5 16" stroke="#191919" stroke-width="2"></path></svg></div>
+    <div class="title-cn">设置</div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>SETTINGS</b></div>
+    <div class="grow"></div>
+    
+    <div class="close" data-go="hub.html" id="proto1"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#eeeeee" stroke-width="2"></path></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <!-- 左缘：分类轨 -->
+  <div class="decor rail col-y" style="pointer-events:auto;">
+    <div class="row-x hd a-fade d-2"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>CATEGORY</div><div class="grow"></div><div class="t-micro">05</div></div>
+    <div class="lrow cat a-left d-2" data-pick="cat" data-show="v-disp" id="proto2"><div class="bar"></div><span class="no">01</span><div class="grow"><div class="ttl">画面</div><div class="sub">DISPLAY</div></div><div class="arr"><i></i></div></div>
+    <div class="lrow cat on a-left d-3" data-pick="cat" data-show="v-ui" id="proto3"><div class="bar"></div><span class="no">02</span><div class="grow"><div class="ttl">界面</div><div class="sub">INTERFACE</div></div><div class="arr"><i></i></div></div>
+    <div class="lrow cat a-left d-4" data-pick="cat" data-show="v-keys" id="proto4"><div class="bar"></div><span class="no">03</span><div class="grow"><div class="ttl">操作</div><div class="sub">CONTROLS</div></div><div class="arr"><i></i></div></div>
+    <div class="lrow cat a-left d-5" data-pick="cat" data-show="v-comm" id="proto5"><div class="bar"></div><span class="no">04</span><div class="grow"><div class="ttl">通讯</div><div class="sub">COMMUNICATION</div></div><div class="arr"><i></i></div></div>
+    <div class="lrow cat a-left d-6" data-pick="cat" data-show="v-acct" id="proto6"><div class="bar"></div><span class="no">05</span><div class="grow"><div class="ttl">系统</div><div class="sub">SYSTEM</div></div><div class="arr"><i></i></div></div>
+  </div>
+  <div class="decor rfoot col-y a-fade d-12">
+    
+    
+    
+  </div>
+
+  <!-- 中间：表单列 -->
+  <div class="decor form" style="pointer-events:auto;">
+
+    <!-- 02 界面（默认） -->
+    <div class="view" id="v-ui" data-view="cat">
+      <div class="vh">
+        <div class="crumb a-fade d-3"><span class="sl">//</span>02 / 05　·　<b>INTERFACE</b></div>
+        <div class="row-x" style="align-items:flex-end;">
+          <div class="vt"><span class="rv d-5"><b></b><span>界面</span></span></div>
+          <div class="grow"></div>
+          
+        </div>
+        <div class="vd a-fade d-8">管理终端入口和飞行 HUD。开启接管后仍可随时进入原版设置。</div>
+      </div>
+
+      <div class="grp a-rise d-4"><div class="sec"><div class="bar"></div><div class="en">MINECRAFT</div><div class="cn">菜单接管</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-take" id="proto8"><div class="lab"><div class="n">接管原版设置</div><div class="s">从标题页或暂停菜单进入选项时打开此页。按住 Shift 点击可绕过。</div></div><div class="ctl"><span id="val-ds-take" class="agVal"></span><div id="sw-take" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-esc" id="proto9"><div class="lab"><div class="n">Esc 优先打开终端</div><div class="s">游戏中按 Shift + Esc 仍会打开原版暂停菜单。</div></div><div class="ctl"><span id="val-ds-esc" class="agVal"></span><div id="sw-esc" class="switch"><i></i></div></div></div></div></div><div class="grp a-rise d-6"><div class="sec"><div class="bar"></div><div class="en">HUD DISPLAY</div><div class="cn">常驻显示</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-hud" id="proto10"><div class="lab"><div class="n">常驻 HUD</div><div class="s">在游戏画面上显示导航与追踪任务，按 V 可临时切换。</div></div><div class="ctl"><span id="val-ds-hud" class="agVal"></span><div id="sw-hud" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-jm" id="proto11"><div class="lab"><div class="n">接管 JourneyMap 小地图</div><div class="s">关闭后交还 JourneyMap 控制小地图。</div></div><div class="ctl"><span id="val-ds-jm" class="agVal"></span><div id="sw-jm" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-msize" id="proto12"><div class="lab"><div class="n">小地图尺寸</div><div class="s">调整 HUD 中地图的大小。</div></div><div class="ctl"><div class="qSlide" id="slide-msize"><div class="railLine"><div class="qFill" id="quickFill-msize"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-msize" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-msize" class="agVal"></span><div class="stepKey" id="inc-msize"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div><div class="opt" data-pick="row" data-show="ds-zoom" id="proto13"><div class="lab"><div class="n">地图比例</div><div class="s">调整地图缩放倍率。</div></div><div class="ctl"><div class="qSlide" id="slide-zoom"><div class="railLine"><div class="qFill" id="quickFill-zoom"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-zoom" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-zoom" class="agVal"></span><div class="stepKey" id="inc-zoom"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div></div></div><div class="grp a-rise d-8"><div class="sec"><div class="bar"></div><div class="en">DEFAULTS</div><div class="cn">恢复默认</div></div><div class="opts"><div class="opt" data-go="reset-ui" id="proto14"><div class="lab"><div class="n">重置界面设置</div><div class="s">恢复这一页的默认值，按应用后生效。</div></div><div class="ctl"><span class="key">→</span></div></div></div></div></div>
+
+    <!-- 03 按键 -->
+    <div class="view off" id="v-keys" data-view="cat">
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>03 / 05　·　<b>CONTROLS</b></div>
+        <div class="row-x" style="align-items:flex-end;">
+          <div class="vt">操作</div>
+          <div class="grow"></div>
+          
+        </div>
+        <div class="vd">鼠标与移动选项直接使用 Minecraft 当前值。</div>
+      </div>
+      <div class="grp a-rise d-4"><div class="sec"><div class="bar"></div><div class="en">MOUSE</div><div class="cn">鼠标</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-sense" id="proto16"><div class="lab"><div class="n">鼠标灵敏度</div><div class="s">调整鼠标移动时的视角转速。</div></div><div class="ctl"><div class="qSlide" id="slide-sense"><div class="railLine"><div class="qFill" id="quickFill-sense"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-sense" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-sense" class="agVal"></span><div class="stepKey" id="inc-sense"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div><div class="opt" data-pick="row" data-show="ds-invert" id="proto17"><div class="lab"><div class="n">反转鼠标</div><div class="s">颠倒垂直视角输入。</div></div><div class="ctl"><span id="val-ds-invert" class="agVal"></span><div id="sw-invert" class="switch"><i></i></div></div></div></div></div><div class="grp a-rise d-6"><div class="sec"><div class="bar"></div><div class="en">MOVEMENT</div><div class="cn">移动</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-jump" id="proto18"><div class="lab"><div class="n">自动跳跃</div><div class="s">靠近一格高的障碍时自动跳跃。</div></div><div class="ctl"><span id="val-ds-jump" class="agVal"></span><div id="sw-jump" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-sprint" id="proto19"><div class="lab"><div class="n">切换疾跑</div><div class="s">开启后无需持续按住疾跑键。</div></div><div class="ctl"><span id="val-ds-sprint" class="agVal"></span><div id="sw-sprint" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-sneak" id="proto20"><div class="lab"><div class="n">切换潜行</div><div class="s">开启后无需持续按住潜行键。</div></div><div class="ctl"><span id="val-ds-sneak" class="agVal"></span><div id="sw-sneak" class="switch"><i></i></div></div></div><div class="opt" data-go="controls" id="proto21"><div class="lab"><div class="n">控制与按键绑定</div><div class="s">在原版控制页修改游戏和模组按键。</div></div><div class="ctl"><span class="key">→</span></div></div></div></div></div>
+
+    <!-- 01 画面 -->
+    <div class="view off" id="v-disp" data-view="cat">
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>01 / 05　·　<b>DISPLAY</b></div>
+        <div class="vt">画面</div>
+        <div class="vd">调整画面与声音。光影和资源包可从完整原版设置进入。</div>
+      </div>
+      <div class="grp a-rise d-4"><div class="sec"><div class="bar"></div><div class="en">CAMERA</div><div class="cn">镜头</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-fov" id="proto23"><div class="lab"><div class="n">视野</div><div class="s">改变游戏视角的宽度。</div></div><div class="ctl"><div class="qSlide" id="slide-fov"><div class="railLine"><div class="qFill" id="quickFill-fov"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-fov" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-fov" class="agVal"></span><div class="stepKey" id="inc-fov"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div><div class="opt" data-pick="row" data-show="ds-bob" id="proto24"><div class="lab"><div class="n">行走时视角摇晃</div><div class="s">随脚步移动镜头。</div></div><div class="ctl"><span id="val-ds-bob" class="agVal"></span><div id="sw-bob" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-gamma" id="proto25"><div class="lab"><div class="n">亮度</div><div class="s">光影开启时，曝光还受着色器影响。</div></div><div class="ctl"><div class="qSlide" id="slide-gamma"><div class="railLine"><div class="qFill" id="quickFill-gamma"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-gamma" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-gamma" class="agVal"></span><div class="stepKey" id="inc-gamma"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div></div></div><div class="grp a-rise d-6"><div class="sec"><div class="bar"></div><div class="en">RENDERING</div><div class="cn">渲染与声音</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-vsync" id="proto26"><div class="lab"><div class="n">垂直同步</div><div class="s">让帧率与显示器刷新率同步。</div></div><div class="ctl"><span id="val-ds-vsync" class="agVal"></span><div id="sw-vsync" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-shadow" id="proto27"><div class="lab"><div class="n">实体阴影</div><div class="s">显示原版实体脚下的阴影。</div></div><div class="ctl"><span id="val-ds-shadow" class="agVal"></span><div id="sw-shadow" class="switch"><i></i></div></div></div><div class="opt" data-go="graphics" id="proto28"><div class="lab"><div class="n">Sodium · 图形设置</div><div class="s">G   渲染质量、性能与高级选项。</div></div><div class="ctl"><span class="key">→</span></div></div><div class="opt" data-go="shaders" id="proto29"><div class="lab"><div class="n">Iris · 光影设置</div><div class="s">I   切换光影包，编辑当前光影参数。</div></div><div class="ctl"><span class="key">→</span></div></div><div class="opt" data-go="video" id="proto30"><div class="lab"><div class="n">视频设置</div><div class="s">打开游戏的视频与图形选项。</div></div><div class="ctl"><span class="key">→</span></div></div><div class="opt" data-go="audio" id="proto31"><div class="lab"><div class="n">音乐和声音</div><div class="s">调整各类声音的音量。</div></div><div class="ctl"><span class="key">→</span></div></div></div></div></div>
+
+    <!-- 04 通讯 -->
+    <div class="view off" id="v-comm" data-view="cat">
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>04 / 05　·　<b>COMMUNICATION</b></div>
+        <div class="vt">通讯</div>
+        <div class="vd">这些选项控制 Minecraft 原版聊天窗口。</div>
+      </div>
+      <div class="grp a-rise d-4"><div class="sec"><div class="bar"></div><div class="en">CHAT</div><div class="cn">聊天</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-opacity" id="proto33"><div class="lab"><div class="n">聊天不透明度</div><div class="s">调整原版聊天文字的可见度。</div></div><div class="ctl"><div class="qSlide" id="slide-opacity"><div class="railLine"><div class="qFill" id="quickFill-opacity"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-opacity" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-opacity" class="agVal"></span><div class="stepKey" id="inc-opacity"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div><div class="opt" data-pick="row" data-show="ds-scale" id="proto34"><div class="lab"><div class="n">聊天缩放</div><div class="s">调整原版聊天窗口的大小。</div></div><div class="ctl"><div class="qSlide" id="slide-scale"><div class="railLine"><div class="qFill" id="quickFill-scale"><i><svg viewBox="0 0 20 20" style="width:20px;height:20px;pointer-events:none"><circle cx="10" cy="10" r="10" fill="#191919" opacity=".28"/><circle cx="10" cy="10" r="9.5" fill="#191919" opacity=".6"/><circle cx="10" cy="10" r="9" fill="#191919"/><circle cx="10" cy="10" r="6.7" fill="#fcea00" opacity=".23"/><circle cx="10" cy="10" r="6.2" fill="#fcea00" opacity=".55"/><circle cx="10" cy="10" r="5.7" fill="#fcea00"/></svg></i></div></div></div><div id="dec-scale" class="stepKey"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/></svg></div><span id="val-ds-scale" class="agVal"></span><div class="stepKey" id="inc-scale"><svg viewBox="0 0 34 34" style="width:34px;height:34px;pointer-events:none"><circle cx="17" cy="17" r="17" fill="#191919" opacity="0.07"/><circle cx="17" cy="17" r="16.75" fill="#191919" opacity="0.13"/><circle cx="17" cy="17" r="16.5" fill="#191919" opacity="0.21"/><circle cx="17" cy="17" r="16.25" fill="#191919" opacity="0.29"/><circle cx="17" cy="17" r="16" fill="#191919" opacity="0.39"/><circle cx="17" cy="17" r="15.75" fill="#191919" opacity="0.52"/><circle cx="17" cy="17" r="15.5" fill="#191919" opacity="0.7"/><circle cx="17" cy="17" r="15.25" fill="#191919" opacity="1"/><rect x="9" y="15.6" width="16" height="2.8" fill="#ffffff"/><rect x="15.6" y="9" width="2.8" height="16" fill="#ffffff"/></svg></div></div></div><div class="opt" data-pick="row" data-show="ds-colors" id="proto35"><div class="lab"><div class="n">聊天颜色</div><div class="s">显示聊天消息的格式颜色。</div></div><div class="ctl"><span id="val-ds-colors" class="agVal"></span><div id="sw-colors" class="switch"><i></i></div></div></div><div class="opt" data-pick="row" data-show="ds-links" id="proto36"><div class="lab"><div class="n">网页链接</div><div class="s">允许点击消息里的网址。</div></div><div class="ctl"><span id="val-ds-links" class="agVal"></span><div id="sw-links" class="switch"><i></i></div></div></div><div class="opt" data-go="chat" id="proto37"><div class="lab"><div class="n">完整聊天设置</div><div class="s">打开原版聊天设置。</div></div><div class="ctl"><span class="key">→</span></div></div></div></div><div class="grp a-rise d-6"><div class="sec"><div class="bar"></div><div class="en">ACCESSIBILITY</div><div class="cn">辅助功能</div></div><div class="opts"><div class="opt" data-pick="row" data-show="ds-subtitles" id="proto38"><div class="lab"><div class="n">声音字幕</div><div class="s">显示附近游戏声音的方向与名称。</div></div><div class="ctl"><span id="val-ds-subtitles" class="agVal"></span><div id="sw-subtitles" class="switch"><i></i></div></div></div><div class="opt" data-go="access" id="proto39"><div class="lab"><div class="n">辅助功能设置</div><div class="s">调整字幕和其他辅助选项。</div></div><div class="ctl"><span class="key">→</span></div></div></div></div></div>
+
+    <!-- 05 账号与节点 -->
+    <div class="view off" id="v-acct" data-view="cat">
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>05 / 05　·　<b>SYSTEM</b></div>
+        <div class="vt">系统</div>
+        <div class="vd">保留所有原版与第三方选项。返回后，未应用的更改仍会保留。</div>
+      </div>
+      <div class="grp a-rise d-4"><div class="sec"><div class="bar"></div><div class="en">MINECRAFT</div><div class="cn">原版入口</div></div><div class="opts"><div class="opt" data-go="browser" id="proto41"><div class="lab"><div class="n">全部游戏选项</div><div class="s">浏览 Minecraft 创建的完整选项列表。</div></div><div class="ctl"><span class="key">→</span></div></div><div class="opt" data-go="native" id="proto42"><div class="lab"><div class="n">完整原版设置</div><div class="s">在这里访问资源包、语言、皮肤以及其他模组的选项。</div></div><div class="ctl"><span class="key">→</span></div></div><div class="opt" data-go="audio" id="proto43"><div class="lab"><div class="n">音乐和声音</div><div class="s">打开原版声音分类。</div></div><div class="ctl"><span class="key">→</span></div></div><div class="opt" data-go="controls" id="proto44"><div class="lab"><div class="n">控制与按键绑定</div><div class="s">编辑全部按键映射。</div></div><div class="ctl"><span class="key">→</span></div></div></div></div></div>
+  </div>
+
+  <!-- 右侧：实时预览 + 选项说明 -->
+  <div class="decor side" style="pointer-events:auto;">
+    <div class="row-x hd a-fade d-4"><div class="crumb"><span class="sl">//</span>STATUS　<b>当前状态</b></div><div class="grow"></div><div class="t-micro" id="resolution">1920 × 1080 · GUI AUTO</div></div>
+    
+    <div class="row-x pvr a-fade d-12">
+      <div class="kv"><span class="k">HUD</span><span class="v" id="pv-s">100%</span></div>
+      <div class="kv"><span class="k">原版入口</span><span class="v" id="pv-a">90%</span></div>
+      <div class="kv"><span class="k">小地图</span><span class="v" id="pv-m">120%</span></div>
+      <div class="grow"></div>
+      <div class="t-micro">SAFE ZONE 4% · 中心与快捷栏留空</div>
+    </div>
+
+    <div class="desc a-rise d-12">
+      <!-- 界面 -->
+      
+      
+      
+      
+      
+      
+      
+      
+      <!-- 按键 -->
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      <!-- 画面 / 通讯 / 账号 -->
+      
+      
+      
+      
+      
+      
+      
+      
+      
+    <div class="ds off" id="ds-fov" data-view="row"><div class="crumb"><span class="sl">//</span>01-A　·　<b>CAMERA</b></div><div class="dt">视野</div><div class="de">DISPLAY / 镜头</div><div class="db">改变游戏视角的宽度。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-bob" data-view="row"><div class="crumb"><span class="sl">//</span>01-A　·　<b>CAMERA</b></div><div class="dt">行走时视角摇晃</div><div class="de">DISPLAY / 镜头</div><div class="db">随脚步移动镜头。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-gamma" data-view="row"><div class="crumb"><span class="sl">//</span>01-A　·　<b>CAMERA</b></div><div class="dt">亮度</div><div class="de">DISPLAY / 镜头</div><div class="db">光影开启时，曝光还受着色器影响。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-vsync" data-view="row"><div class="crumb"><span class="sl">//</span>01-B　·　<b>RENDERING</b></div><div class="dt">垂直同步</div><div class="de">DISPLAY / 渲染与声音</div><div class="db">让帧率与显示器刷新率同步。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-shadow" data-view="row"><div class="crumb"><span class="sl">//</span>01-B　·　<b>RENDERING</b></div><div class="dt">实体阴影</div><div class="de">DISPLAY / 渲染与声音</div><div class="db">显示原版实体脚下的阴影。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-take" data-view="row"><div class="crumb"><span class="sl">//</span>02-A　·　<b>MINECRAFT</b></div><div class="dt">接管原版设置</div><div class="de">INTERFACE / 菜单接管</div><div class="db">从标题页或暂停菜单进入选项时打开此页。按住 Shift 点击可绕过。</div><div class="dk">config/afterglow-ui.json</div></div><div class="ds off" id="ds-esc" data-view="row"><div class="crumb"><span class="sl">//</span>02-A　·　<b>MINECRAFT</b></div><div class="dt">Esc 优先打开终端</div><div class="de">INTERFACE / 菜单接管</div><div class="db">游戏中按 Shift + Esc 仍会打开原版暂停菜单。</div><div class="dk">config/afterglow-ui.json</div></div><div class="ds off" id="ds-hud" data-view="row"><div class="crumb"><span class="sl">//</span>02-B　·　<b>HUD DISPLAY</b></div><div class="dt">常驻 HUD</div><div class="de">INTERFACE / 常驻显示</div><div class="db">在游戏画面上显示导航与追踪任务，按 V 可临时切换。</div><div class="dk">config/afterglow-ui.json</div></div><div class="ds off" id="ds-jm" data-view="row"><div class="crumb"><span class="sl">//</span>02-B　·　<b>HUD DISPLAY</b></div><div class="dt">接管 JourneyMap 小地图</div><div class="de">INTERFACE / 常驻显示</div><div class="db">关闭后交还 JourneyMap 控制小地图。</div><div class="dk">config/afterglow-ui.json</div></div><div class="ds off" id="ds-msize" data-view="row"><div class="crumb"><span class="sl">//</span>02-B　·　<b>HUD DISPLAY</b></div><div class="dt">小地图尺寸</div><div class="de">INTERFACE / 常驻显示</div><div class="db">调整 HUD 中地图的大小。</div><div class="dk">config/afterglow-ui.json</div></div><div class="ds off" id="ds-zoom" data-view="row"><div class="crumb"><span class="sl">//</span>02-B　·　<b>HUD DISPLAY</b></div><div class="dt">地图比例</div><div class="de">INTERFACE / 常驻显示</div><div class="db">调整地图缩放倍率。</div><div class="dk">config/afterglow-ui.json</div></div><div class="ds off" id="ds-sense" data-view="row"><div class="crumb"><span class="sl">//</span>03-A　·　<b>MOUSE</b></div><div class="dt">鼠标灵敏度</div><div class="de">CONTROLS / 鼠标</div><div class="db">调整鼠标移动时的视角转速。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-invert" data-view="row"><div class="crumb"><span class="sl">//</span>03-A　·　<b>MOUSE</b></div><div class="dt">反转鼠标</div><div class="de">CONTROLS / 鼠标</div><div class="db">颠倒垂直视角输入。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-jump" data-view="row"><div class="crumb"><span class="sl">//</span>03-B　·　<b>MOVEMENT</b></div><div class="dt">自动跳跃</div><div class="de">CONTROLS / 移动</div><div class="db">靠近一格高的障碍时自动跳跃。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-sprint" data-view="row"><div class="crumb"><span class="sl">//</span>03-B　·　<b>MOVEMENT</b></div><div class="dt">切换疾跑</div><div class="de">CONTROLS / 移动</div><div class="db">开启后无需持续按住疾跑键。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-sneak" data-view="row"><div class="crumb"><span class="sl">//</span>03-B　·　<b>MOVEMENT</b></div><div class="dt">切换潜行</div><div class="de">CONTROLS / 移动</div><div class="db">开启后无需持续按住潜行键。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-opacity" data-view="row"><div class="crumb"><span class="sl">//</span>04-A　·　<b>CHAT</b></div><div class="dt">聊天不透明度</div><div class="de">COMMUNICATION / 聊天</div><div class="db">调整原版聊天文字的可见度。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-scale" data-view="row"><div class="crumb"><span class="sl">//</span>04-A　·　<b>CHAT</b></div><div class="dt">聊天缩放</div><div class="de">COMMUNICATION / 聊天</div><div class="db">调整原版聊天窗口的大小。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-colors" data-view="row"><div class="crumb"><span class="sl">//</span>04-A　·　<b>CHAT</b></div><div class="dt">聊天颜色</div><div class="de">COMMUNICATION / 聊天</div><div class="db">显示聊天消息的格式颜色。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-links" data-view="row"><div class="crumb"><span class="sl">//</span>04-A　·　<b>CHAT</b></div><div class="dt">网页链接</div><div class="de">COMMUNICATION / 聊天</div><div class="db">允许点击消息里的网址。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="ds-subtitles" data-view="row"><div class="crumb"><span class="sl">//</span>04-B　·　<b>ACCESSIBILITY</b></div><div class="dt">声音字幕</div><div class="de">COMMUNICATION / 辅助功能</div><div class="db">显示附近游戏声音的方向与名称。</div><div class="dk">Minecraft · options.txt</div></div><div class="ds off" id="systemInfo"><div class="crumb"><span class="sl">//</span>05　·　<b>MINECRAFT</b></div><div class="dt">完整原版设置</div><div class="de">SYSTEM / MINECRAFT</div><div class="db">按 F4 直接打开原版选项。在标题页或暂停菜单按住 Shift 点击选项，也可临时跳过接管。</div></div></div>
+  </div>
+
+  
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint">Esc　返回</div>
+    <div class="hint"><span class="key">Q</span><span class="key">E</span>切换分类</div>
+    
+    <div class="hint"><span class="key">←</span><span class="key">→</span>调整</div>
+    <div class="grow"></div>
+    <div id="catalogLink" data-go="browser" class="hint"><span class="key">A</span>全部选项</div><div id="nativeLink" data-go="native" class="hint"><span class="key">F4</span>原版设置</div><div class="pend" id="pend"><div class="pip"></div><span id="pend-n">3</span> 项更改未应用</div>
+    <div class="act dark sm" id="revert">还原<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M5.2 8.5 A5.5 5.5 0 1 1 6 13.6" stroke="#fafafa" stroke-width="1.8"></path><path d="M4.5 4.2 V8.8 H9" stroke="#fafafa" stroke-width="1.8"></path></svg></span></div>
+    <div class="act sm" id="apply">应用<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5 L8.5 14.5 L15.5 6" stroke="#fcea00" stroke-width="2.2"></path></svg></span></div>
+  </div>
+
+  
+</div>
+</body></html>

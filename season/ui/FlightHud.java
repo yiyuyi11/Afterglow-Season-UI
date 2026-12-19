@@ -208,7 +208,7 @@ final class FlightHud {
         if(pointer==null){doc=null;feed=false;}
         cache.clear();
     }
-    void logout(){close();pointer=null;draft="";composing=false;channel=0;node="联机";title=objective=dim="";lines.clear();next=until=0;}
+    void logout(){lastLevel=null;resumeOverlay=0;close();pointer=null;draft="";composing=false;channel=0;node="联机";title=objective=dim="";lines.clear();next=until=0;}
     void sync(JsonObject data,String selected){
         if(data.has("node"))node=data.get("node").getAsString().equals("srv-aero")?"航空学":"生电";
         if(!data.has("rows"))return;
@@ -248,6 +248,8 @@ final class FlightHud {
         String cls=visible?"visible":"off";
         if(changed(id,cls))doc.getElementById(id).setClassName(cls);
     }
+    private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> lastLevel;
+    private long resumeOverlay;
     void tick(Minecraft mc,String selected){
         var player=mc.player;
         var con=mc.getConnection();
@@ -256,7 +258,14 @@ final class FlightHud {
             if(!enabled&&player!=null)JourneyMapBridge.syncMinimap(false);
             close();return;
         }
+        // AUI can invalidate its document on a world change. Avoid rebuilding
+        // the radar and glyph atlas on the same frame as the vehicle transfer.
+        if(lastLevel!=mc.level.dimension()){
+            resumeOverlay=lastLevel==null?0:System.nanoTime()+180_000_000L;
+            lastLevel=mc.level.dimension();
+        }
         boolean passive=mc.screen==null;
+        if(passive && System.nanoTime()<resumeOverlay)return;
         // Other screens and F1 only hide the overlay; its document and canvas stay alive for the return.
         if(mc.options.hideGui||!passive&&mc.screen!=pointer){feed=false;return;}
         JourneyMapBridge.syncMinimap(true);
@@ -333,7 +342,7 @@ final class FlightHud {
         int yaw=Math.floorMod(Math.round(player.getYRot())+180,360);
         if(first||angle!=yaw){angle=yaw;doc.getElementById("bearing").setInlineStyleProperty("transform","rotate("+yaw+"deg)");}
         boolean zoomChanged=Math.abs(AfterglowUI.minimapZoom-prevZoom)>0.005f;
-        if(first||zoomChanged||!world.equals(dim)||player.tickCount%10==0||
+        if(first||zoomChanged||("rocketnautics:deep_space".equals(world)&&player.tickCount%3==0)||!world.equals(dim)||player.tickCount%10==0||
              (player.tickCount%2==0&&(Math.abs(px-prevX)>=0.35||Math.abs(pz-prevZ)>=0.35))){
             prevX=px;prevZ=pz;prevZoom=AfterglowUI.minimapZoom;dim=world;map(mc,px,pz);
         }
@@ -406,6 +415,10 @@ final class FlightHud {
         if(!(doc.getElementById("terrain") instanceof Canvas canvas))return;
         var image=canvas.getSurface();
         if(image==null)return;
+        if("rocketnautics:deep_space".equals(dim) && SpaceRadar.paint(canvas,image,AfterglowUI.minimapZoom)){
+            drawnSig=Long.MIN_VALUE;
+            return;
+        }
         int level=System.identityHashCode(mc.level);
         if(level!=columnsLevel){columnsLevel=level;Arrays.fill(colKey,Long.MIN_VALUE);}
         redraws++;

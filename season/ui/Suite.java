@@ -30,7 +30,29 @@ final class Suite {
     private int tokens=6500,points=2400;
     private boolean entrance;
     private final boolean ready;
-    Suite(Document doc){
+    private final Runnable back;
+    private final java.util.function.BiConsumer<Boolean,Integer> terminal;
+    private JsonObject data;
+    void snapshot(JsonObject latest){
+        boolean artChanged=!java.util.Objects.equals(data.get("backgrounds"),latest.get("backgrounds"));
+        data=latest;
+        if(artChanged&&screen.equals("activity")&&!activeEvent.isBlank())show(activeEvent);
+    }
+    static String artwork(JsonObject data,String key,String fallback){
+        if(data==null||!(data.get("backgrounds") instanceof JsonObject art))return fallback;
+        for(String id:key.equals("pass")?List.of(key):List.of(key,"activity")){
+            if(!(art.get(id) instanceof JsonPrimitive p)||!p.isString())continue;
+            String f=p.getAsString();
+            if(f.length()>128||!f.matches("(?:[a-z0-9_-]+/)*[a-z0-9_-]+[.](png|jpg|jpeg)"))continue;
+            var loc=net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/"+f);
+            if(Minecraft.getInstance().getResourceManager().getResource(loc).isPresent())return f;
+        }
+        return fallback;
+    }
+    Suite(JsonObject data,Document doc,Runnable back,java.util.function.BiConsumer<Boolean,Integer> terminal){
+        this.data=data;
+        this.back=back;
+        this.terminal=terminal;
         this.doc=doc;
         stage=doc.getElementById("sourceStage");
         fx=doc.getElementById("sourceFx");
@@ -47,7 +69,18 @@ final class Suite {
         if(source!=null||missing)return source;
         try(var in=Minecraft.getInstance().getResourceManager().openAsReader(
           net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/original.json"))){
-            if(JsonParser.parseReader(in) instanceof JsonObject root&&root.get("layouts") instanceof JsonObject&&root.get("fx") instanceof JsonObject)return source=root;
+            if(JsonParser.parseReader(in) instanceof JsonObject root&&root.get("layouts") instanceof JsonObject&&root.get("fx") instanceof JsonObject){
+                try(var field=Minecraft.getInstance().getResourceManager().openAsReader(
+                    net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/field.json"))){
+                    JsonParser.parseReader(field).getAsJsonObject().entrySet().forEach(e->{
+                        root.getAsJsonObject("layouts").add(e.getKey(),e.getValue());
+                        root.getAsJsonObject("fx").remove(e.getKey());
+                    });
+                }catch(java.io.IOException|RuntimeException ex){
+                    AfterglowUI.LOG.warn("Unable to load terminal panels",ex);
+                }
+                return source=root;
+            }
             AfterglowUI.LOG.warn("[Afterglow UI] original.json has no layouts/fx, design preview disabled");
         }catch(java.io.IOException|RuntimeException ex){
             AfterglowUI.LOG.warn("[Afterglow UI] original.json unavailable, design preview disabled",ex);
@@ -94,16 +127,18 @@ final class Suite {
     private void page(String name,String layout){
         boolean fresh=!name.equals(screen);
         screen=name;entrance=fresh;
+        if(name.equals("activity")){activeEvent="";lastArt="";}
         if(name.equals("tech"))tech="t1";
         if(name.equals("gacha"))pool="gp1";
         if(name.equals("quest"))quest="q1";
         for(String id:List.of("quests","store","terminalFoot"))doc.getElementById(id).setClassName("off");
-        stage.setClassName("source");fx.setClassName("source");
+        stage.setClassName(fresh?"source agEnter":"source");fx.setClassName("source");
         show(layout);
         var transition=effects.get(name);
         if(fresh&&transition!=null)fx.setInnerHTML(transition.getAsString());
         doc.markDirty(7);
     }
+    private String activeEvent="",lastArt="";
     private void show(String key){
         boolean animate=entrance;entrance=false;
         var layout=layouts.getAsJsonObject(key);
@@ -156,7 +191,25 @@ final class Suite {
         }
         // Re-rendering the same page after a click must not slide every element in again.
         if(!animate)html=ENTRANCE.matcher(html).replaceAll("");
+        if(key.equals("activity")||key.matches("a[1-4]")){
+            activeEvent=key.equals("activity")?"a1":key;
+            String file=artwork(data,activeEvent,switch(activeEvent){
+                case "a2" -> "verdigris.jpg";
+                case "a3" -> "cinnabar.jpg";
+                default -> "gloam.jpg";
+            });
+            for(int i=0;i<4;i++){
+                String thumb=artwork(data,"a"+(i+1),null);
+                if(thumb!=null)html=html.replaceFirst("(<img id=\"eventThumb"+i+"\" src=\")[^\"]+","$1"+thumb);
+            }
+            if(file!=null)html=html.replaceFirst("(<img id=\"eventArt\"[^>]* src=\")[^\"]+","$1"+file);
+            if(animate&&!lastArt.isBlank()){
+                html="<img src=\""+lastArt+"\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;animation:eventExit 90ms linear 510ms both;\">"+html;
+            }
+            lastArt=file;
+        }
         stage.setInnerHTML(html);
+        bindExtra("agBack",back);
         if(screen.equals("radar")){
             bindExtra("esc_opt",()->{var mc=Minecraft.getInstance();mc.setScreen(new OptionsScreen(mc.screen,mc.options));});
             bindExtra("esc_level",()->page("activity"));
@@ -183,12 +236,17 @@ final class Suite {
             var button=doc.getElementById("ref"+i);
             if(button==null)continue;
             button.addEventListener("click",e->act(action,v,button));
-            if(action.equals("mclaim")&&claims.contains(v))button.setTextContent("已领取");
-            if(action.equals("perm"))button.setInlineStyleProperty("background-color",perms.getOrDefault(v,false)?"#e9f93b":"#31343a");
+            if(action.equals("mclaim")&&claims.contains(v))button.setTextContent("已模拟领取");
+            if(action.equals("perm")){
+                boolean on=perms.getOrDefault(v,false);
+                button.setInlineStyleProperty("background-color",on?"#fcea00":"#464646");
+                button.setInlineStyleProperty("color",on?"#191919":"#fafafa");
+                button.setTextContent(on?"开启":"关闭");
+            }
             if(action.equals("qTrackBtn"))button.setInnerHTML(button.getInnerHTML().replace("停止追踪","开始追踪").replace("开始追踪",tracked.equals(quest)?"停止追踪":"开始追踪"));
             if(action.equals("ck")){
                 int state=cells.getOrDefault(v,0);
-                button.setInlineStyleProperty("background-color",new String[]{"rgba(0,0,0,0.35)","rgba(56,189,248,0.2)","rgba(233,249,59,0.28)"}[state]);
+                button.setInlineStyleProperty("background-color",new String[]{"rgba(0,0,0,0.69)","rgba(56,189,248,0.2)","rgba(252,234,0,0.45)"}[state]);
                 button.setInlineStyleProperty("border-color",new String[]{"#45494e","#38bdf8","#e9f93b"}[state]);
                 button.setInnerHTML(button.getInnerHTML().replaceAll(">[·■⚡]<",">"+new String[]{"·","■","⚡"}[state]+"<"));
             }
@@ -459,12 +517,16 @@ final class Suite {
     }
     private void act(String k,String v,Element b){
         switch(k){
-            case "screen"->{if(v.equals("hud"))Minecraft.getInstance().setScreen(null);else page(v);}
+            case "screen"->{if(v.equals("hud"))back.run();
+                else if(v.equals("shop")||v.equals("quest")){leave();terminal.accept(v.equals("shop"),-1);}
+                else if(v.equals("activity")||v.equals("gacha"))terminal.accept(false,v.equals("activity")?1:2);
+                else {subView="";page(v);}}
             case "qcat"->show(v.equals("ALL")?"quest":"cat"+v);
             case "qid"->{quest=v;show(v);}
             case "qTrackBtn"->{tracked=tracked.equals(quest)?"":quest;show(quest);}
-            case "atab"->show(v);
-            case "mclaim"->{claims.add(v);b.setTextContent("已领取");}
+            case "eventLink"->terminal.accept(false,Integer.parseInt(v));
+            case "atab"->{if(!v.equals(activeEvent)){entrance=true;show(v);}}
+            case "mclaim"->{claims.add(v);b.setTextContent("已模拟领取");}
             case "rfocus"->{subView=v.equals("boss")?"":"dungeon";show(v.equals("boss")?"radar":"dungeon");}
             case "stab"->show("tab"+v);
             case "shelf"->show("shelf"+v);
@@ -472,9 +534,9 @@ final class Suite {
                 int i=v.charAt(1)-'1',cost=new int[]{1200,400,800}[i];
                 if(points>=cost&&bought[i]<new int[]{3,5,2}[i]){points-=cost;bought[i]++;show("shop");}
             }
-            case "farmTokensBtn"->{tokens+=5000;show(pool);}
+            case "farmTokensBtn"->{tokens=Math.min(999999,tokens+5000);show(pool);}
             case "gpool"->{pool=v;show(pool);}
-            case "pull"->{int n=Integer.parseInt(v);if(tokens>=500*n){tokens-=500*n;show(pool+"x"+n);}}
+            case "pull"->{int n=Integer.parseInt(v);if(tokens>=500*n){tokens-=500*n;show(pool+"x"+n);}else b.setTextContent("模拟代币不足");}
             case "closePull"->show(pool);
             case "tsrv"->{tech=v.equals("aero")?"t1":"s1";show(tech+"-0");}
             case "tid"->{tech=v;show(tech+"-0");}

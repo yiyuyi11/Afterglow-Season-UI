@@ -1,0 +1,16 @@
+<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false"><meta name="aui-mouse-events" content="intercept">
+<style>
+@font-face{font-family:AGTech;src:url("spacegrotesk-medium.ttf")}
+html,body,#liveRoot{position:absolute;left:0;top:0;margin:0;width:100%;height:100%;overflow:hidden}
+body{background-color:#191919;font-family:"Microsoft YaHei",sans-serif}
+.agText{display:flex;align-items:center;overflow:hidden;pointer-events:none}
+.hot{cursor:pointer;transition:background-color 140ms ease-out}
+.hot:hover{background-color:rgba(250,220,0,.13);border-bottom:4px solid #fcea00}
+.hot:active{background-color:rgba(250,220,0,.3)}
+.stagger{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:liftIn 225ms ease-out both}
+.stagger .hot{pointer-events:auto}
+@keyframes liftIn{from{transform:translateY(10px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@keyframes softFocus{from{transform:scale(.95);opacity:.6}to{transform:scale(1);opacity:1}}
+@keyframes fadeArt{from{opacity:.7}to{opacity:1}}
+@keyframes growRail{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+</style></head><body><div id="liveRoot"></div><input type="text" maxlength="150" id="draft" placeholder="输入频道消息…" style="position:absolute;left:640px;top:907px;width:652px;height:62px;padding:0 12px;background-color:#282828;color:#fafafa;font-size:22px;pointer-events:auto;cursor:text;border:0" /><input type="text" maxlength="16" id="recipient" placeholder="输入完整玩家名" style="position:absolute;left:32px;top:190px;width:395px;height:48px;background-color:#282828;color:#fafafa;font-size:21px;pointer-events:auto;cursor:text;border:0" /><input id="price" type="text" maxlength="8" placeholder="输入整组价格" style="position:absolute;left:1520px;top:600px;width:350px;height:58px;font-size:24px;background-color:#282828;color:#fafafa;pointer-events:auto;cursor:text;border:0" /></body></html>

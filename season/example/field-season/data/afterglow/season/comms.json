@@ -1,0 +1,268 @@
+{
+  "channels": [
+    {
+      "id": "global",
+      "name": "跨服公共频道"
+    },
+    {
+      "id": "flight",
+      "name": "联合试航"
+    },
+    {
+      "id": "trade",
+      "name": "物资交换"
+    }
+  ],
+  "mail": [
+    {
+      "id": "trial_01_0",
+      "title": "联合试航第二阶段补给",
+      "group": "航空学服",
+      "subtitle": "JOINT TRIAL    /    PHASE 02 SUPPLY",
+      "body": "领航员，欢迎返回暮林星轨道。联合试航第二阶段的补给已抵达。请在出航前检查背包空间，并将铁锭和铜锭送到机库。\n\n同一封邮件的物资只能领取一次。",
+      "sender": "航空学调度中心",
+      "art": "gloam.jpg",
+      "date": "联合试航  /  01",
+      "items": [
+        {
+          "name": "铁锭",
+          "item": "minecraft:iron_ingot",
+          "count": 8,
+          "icon": "panel-5168062232a5a7df.png"
+        },
+        {
+          "name": "铜锭",
+          "item": "minecraft:copper_ingot",
+          "count": 16,
+          "icon": "panel-dc26987f314380ae.png"
+        },
+        {
+          "name": "纸",
+          "item": "minecraft:paper",
+          "count": 12,
+          "icon": "panel-538f4cfd3f191d18.png"
+        }
+      ]
+    },
+    {
+      "id": "trial_01_1",
+      "title": "中枢维护补偿",
+      "group": "系统",
+      "subtitle": "NETWORK    /    SERVICE RECOVERY",
+      "body": "通讯中枢维护结束。附上红石和青金石，供你修复信标、恢复航线。",
+      "sender": "协议中枢",
+      "art": "verdigris.jpg",
+      "date": "联合试航  /  01",
+      "items": [
+        {
+          "name": "红石",
+          "item": "minecraft:redstone",
+          "count": 8,
+          "icon": "panel-5d7b65012b39c37c.png"
+        },
+        {
+          "name": "青金石",
+          "item": "minecraft:lapis_lazuli",
+          "count": 6,
+          "icon": "panel-e5b65ba17c3381ef.png"
+        }
+      ]
+    },
+    {
+      "id": "trial_01_2",
+      "title": "本周物资交接",
+      "group": "生电服",
+      "subtitle": "LOGISTICS    /    TECH DIVISION",
+      "body": "物资交接频道已开放。请在频道中说明所需物资、数量和交接地点。",
+      "sender": "生电联合工坊",
+      "art": "cinnabar.jpg",
+      "date": "联合试航  /  01",
+      "items": []
+    },
+    {
+      "id": "trial_01_3",
+      "title": "试航赛季结算",
+      "group": "系统",
+      "subtitle": "SEASON    /    SETTLEMENT",
+      "body": "感谢参加本期试航。请查收结算奖励。",
+      "sender": "赛季事务处",
+      "art": "gloam.jpg",
+      "date": "联合试航  /  01",
+      "items": [
+        {
+          "name": "金锭",
+          "item": "minecraft:gold_ingot",
+          "count": 4,
+          "icon": "panel-8cc78f5b95756205.png"
+        }
+      ]
+    },
+    {
+      "id": "trial_01_4",
+      "title": "跨服身份与收件说明",
+      "group": "系统",
+      "subtitle": "COMMS    /    IDENTITY",
+      "body": "接入中枢的两服按同一 UUID 同步已读与领取状态。请在需要物品的服务器领取。",
+      "sender": "协议中枢",
+      "art": "verdigris.jpg",
+      "date": "联合试航  /  01",
+      "items": []
+    },
+    {
+      "id": "trial_01_5",
+      "title": "远征先遣队招募结束",
+      "group": "航空学服",
+      "subtitle": "ARCHIVE    /    EXPEDITION",
+      "body": "本期远征招募已经结束。",
+      "sender": "远征指挥部",
+      "art": "cinnabar.jpg",
+      "date": "联合试航  /  01",
+      "items": [],
+      "expires": 1700000000
+    }
+  ],
+  "postage": [
+    {
+      "item": "minecraft:iron_ingot",
+      "icon": "panel-b28d4310791b242e.png",
+      "name": "铁锭",
+      "value": 10
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "icon": "panel-4ceaa35b51183806.png",
+      "name": "铜锭",
+      "value": 6
+    },
+    {
+      "item": "minecraft:paper",
+      "icon": "panel-6b56d67ce71b75b5.png",
+      "name": "纸",
+      "value": 2
+    },
+    {
+      "item": "minecraft:redstone",
+      "icon": "panel-b31247815944e80b.png",
+      "name": "红石",
+      "value": 4
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "icon": "panel-8a51c6465cc80170.png",
+      "name": "青金石",
+      "value": 5
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "icon": "panel-fac6a2feb2c2fd93.png",
+      "name": "金锭",
+      "value": 18
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "icon": "panel-d2dc27870fc97b23.png",
+      "name": "紫晶碎片",
+      "value": 6
+    },
+    {
+      "item": "minecraft:compass",
+      "icon": "panel-54c4b4dddb6b2101.png",
+      "name": "指南针",
+      "value": 36
+    },
+    {
+      "item": "minecraft:clock",
+      "icon": "panel-9a282743e4080892.png",
+      "name": "时钟",
+      "value": 42
+    },
+    {
+      "item": "minecraft:diamond",
+      "icon": "panel-0b16a9282319ac7d.png",
+      "name": "钻石",
+      "value": 120
+    },
+    {
+      "item": "minecraft:quartz",
+      "icon": "panel-1e60a15220e288ec.png",
+      "name": "石英",
+      "value": 5
+    },
+    {
+      "item": "minecraft:coal",
+      "icon": "panel-9313e29c1705b9e9.png",
+      "name": "煤炭",
+      "value": 4
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "icon": "panel-e67aca7a4d5e9dbe.png",
+      "name": "海晶砂粒",
+      "value": 7
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "icon": "panel-e504ebc05dd63d57.png",
+      "name": "烟花火箭",
+      "value": 10
+    },
+    {
+      "item": "minecraft:glass",
+      "icon": "panel-5b927e91f820df1b.png",
+      "name": "玻璃",
+      "value": 3
+    },
+    {
+      "item": "minecraft:emerald",
+      "icon": "panel-27a0e43cf4075d5a.png",
+      "name": "绿宝石",
+      "value": 36
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "icon": "panel-fae5ea383c65280d.png",
+      "name": "末影珍珠",
+      "value": 25
+    },
+    {
+      "item": "minecraft:obsidian",
+      "icon": "panel-b28d4310791b242e.png",
+      "name": "黑曜石",
+      "value": 16
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "icon": "panel-4ceaa35b51183806.png",
+      "name": "荧石粉",
+      "value": 5
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "icon": "panel-6b56d67ce71b75b5.png",
+      "name": "回响碎片",
+      "value": 60
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "name": "钻石剑",
+      "value": 250,
+      "components": true,
+      "icon": "panel-0b16a9282319ac7d.png"
+    },
+    {
+      "item": "minecraft:purple_shulker_box",
+      "name": "紫色潜影盒",
+      "value": 190,
+      "components": true,
+      "icon": "panel-b28d4310791b242e.png"
+    },
+    {
+      "item": "twilightforest:steeleaf_ingot",
+      "name": "钢叶锭",
+      "value": 45,
+      "components": true,
+      "icon": "panel-27a0e43cf4075d5a.png"
+    }
+  ],
+  "enchantRate": 12
+}

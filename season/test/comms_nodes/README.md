@@ -1,0 +1,1 @@
+在隔离的开发环境中，用测试模组 season_fixture 的元数据和本目录 Fixture.java 构建测试 JAR。运行 python two.py <含 java.args 的干净服务端目录> <含 build/season 的开发工程根目录> <测试 JAR>。仅使用本机回环地址 28618–28620。测试角色通过测试模组临时注入，不要在实际游戏服安装 fixture.jar。

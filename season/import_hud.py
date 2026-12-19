@@ -27,6 +27,10 @@ hud=raw(25)
 for i in [72,82,98,103]:hud=hud.replace(raw(i),'')
 for i,key in [(30,'node'),(34,'dimension'),(36,'coords'),(65,'target'),(71,'objective'),(40,'guideKey'),(44,'partyKey'),(51,'questKey'),(58,'chatKey'),(92,'shopKey'),(96,'pullKey'),(101,'eventKey'),(106,'bossKey'),(110,'dungeonKey'),(115,'radarKey')]:
  hud=hud.replace(raw(i),ident(i,key))
+# The mockup measured individual glyphs. Reserve the full keycap for live bindings such as F10.
+hud,count=re.subn(r'(id="(?:shop|pull|event|boss|dungeon|radar)Key" style="position:absolute;)left:[^;]+;top:20%;width:[^;]+;',
+                  r'\1left:0%;top:20%;width:100%;text-align:center;',hud)
+assert count==6, count
 hud=hud.replace(raw(59).split('>')[0]+'>','<div id="mission" class="off" '+raw(59)[5:].split('>')[0]+'>',1)
 hud=hud.replace(n[64][2]['style'],n[64][2]['style'].replace('25.35211%','80%'))
 hud=hud.replace(n[35][2]['style'],n[35][2]['style'].replace('35.83174%','44%').replace('59.27342%','55%'))
@@ -75,19 +79,20 @@ out="""<!DOCTYPE html><html><head><meta name="aui-viewport" content="mode=browse
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background-color:transparent;font-family:"Microsoft YaHei UI","Bahnschrift",default,sans-serif;color:#f0f2f5;}
 body,div,svg,canvas{pointer-events:none;}
 svg,canvas,img{image-rendering:high-quality;}
-#feed{position:absolute;left:1.56%;bottom:8%;width:26%;padding:14px 18px;background-color:rgba(18,20,25,0.84);border:1px solid rgba(255,255,255,0.20);border-left:3px solid #e9f93b;border-radius:3px;}
+#feed{position:absolute;left:1.56%;bottom:8%;width:26%;padding:14px 18px;background-color:rgba(18,20,25,0.84);border:1px solid rgba(255,255,255,0.20);border-left:3px solid #fcea00;border-radius:3px;}
 #channel,#compose{display:flex;flex-direction:row;align-items:center;gap:8px;}
 #compose{margin-top:12px;background-color:rgba(0,0,0,0.45);}
 #compose.off{display:none;}
 #chatInput{font-size:23px;color:white;flex-grow:1;height:46px;padding:4px 10px;background-color:transparent;border:0;}
 .tab{color:#bfc4c9;padding:6px 11px;}
-.tab.active,#send{color:#14171a;background-color:#e9f93b;}
+.tab.active,#send{color:#14171a;background-color:#fcea00;}
 #send,#fold{width:40px;height:40px;display:flex;justify-content:center;align-items:center;}
-#channel{color:#e9f93b;font-size:22px;padding-bottom:8px;border-bottom:1px solid #666;}
+#channel{color:#fcea00;font-size:22px;padding-bottom:8px;border-bottom:1px solid #666;}
 #lines{font-size:22px;line-height:32px;white-space:pre-wrap;margin-top:10px;}
 #target,#objective{overflow:hidden;white-space:nowrap;}
 #guideKey,#partyKey,#questKey,#chatKey,#shopKey,#pullKey,#eventKey,#bossKey,#dungeonKey,#radarKey{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .off,#feed.off,#mission.off{display:none;}
+#feed{border-radius:0;border-left:3px solid #fcea00;} .tab{border-radius:20px;} #channel{gap:6px;}
 </style></html>"""
 assert not any(x in out for x in ('ENDFIELD','RESERVED','霜穹','-4280','裂隙侵蚀','冰核巨构','>68%<','04:32','ref18'))
 (p/'tracking.html').write_text(out,encoding='utf8')
@@ -95,8 +100,8 @@ interactive=out.replace('body,div,svg,canvas{pointer-events:none;}\nsvg,canvas,i
 
 svg,canvas,.action div,.tab div{pointer-events:none;}
 .action,.tab,#mission,#minimapBtn{pointer-events:auto;cursor:pointer;}
-.action:hover,.tab:hover,#mission:hover{background-color:rgba(233,249,59,0.26);}
-#minimapBtn:hover{border-top:2px solid #e9f93b;border-bottom:2px solid #e9f93b;}
+.action:hover,.tab:hover,#mission:hover{background-color:rgba(252,234,0,0.22);}
+#minimapBtn:hover{border-top:2px solid #fcea00;border-bottom:2px solid #fcea00;}
 #chatInput{pointer-events:auto;cursor:text;}''').replace('</head>','<meta name="aui-mouse-events" content="intercept"></head>',1)
 assert interactive!=out
 (p/'interaction.html').write_text(interactive,encoding='utf8')

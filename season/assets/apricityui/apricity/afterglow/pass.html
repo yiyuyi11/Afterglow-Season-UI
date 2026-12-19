@@ -1,0 +1,729 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+
+<style>/* AFTERGLOW PROTOCOL UI — design system (tokens · type · shapes · components · motion)
+ * 设计画布 1920 × 1080。只使用 ApricityUI 1.3.2 支持的 CSS 子集，写法约束见 design/README.md。
+ * 没有 radial-gradient / skew / currentColor / 虚线边框 / calc 乘除；动效只动 transform、opacity、颜色与宽高。 */
+
+@font-face { font-family: "AG Display"; src: url("archivoexpanded-bold.ttf"); }
+@font-face { font-family: "AG Label"; src: url("archivoexpanded-medium.ttf"); }
+@font-face { font-family: "AG Tech"; src: url("spacegrotesk-medium.ttf"); }
+
+/* ───────────── 令牌 ───────────── */
+html, body {
+  /* 中性阶：纸与墨 */
+  --n0: #ffffff; --n50: #fafafa; --n100: #f2f2f2; --n200: #e6e6e6; --n300: #d9d9d9; --n400: #b3b3b3;
+  --n500: #8a8a8a; --n600: #626262; --n700: #484848; --n800: #383838; --n850: #282828; --n900: #191919; --n950: #141414;
+  /* 信号黄：只做底，一屏不超过一成 */
+  --signal: #fcea00; --signal-press: #e9d800; --signal-deep: #d6c600; --signal-ink: #6b5d00;
+  /* 角色色：各司其职 */
+  --notice: #fc6c00; --gain: #bce41d; --data: #2a84b4; --region: #06a2a2; --alert: #f62a2a; --confirm: #00d872; --special: #904ef0;
+  /* 稀有度 */
+  --r1: #24bafc; --r2: #904ef6; --r3: #fcba00; --r4: #fc6c00;
+  /* 字体：中文黑体承担阅读，宽体英文承担结构，技术字承担数字 */
+  --f-sans: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --f-display: "AG Display", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --f-label: "AG Label", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --f-tech: "AG Tech", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  /* 动效：短、硬、进出不对称 */
+  --d-instant: 50ms; --d-fast: 200ms; --d-base: 300ms; --d-slow: 400ms; --d-enter: 600ms;
+  --e-std: ease; --e-out: ease-out; --e-inout: ease-in-out;
+  --e-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* 大面积入场：先快后稳，无过冲 */
+  --e-fill: cubic-bezier(1, 0, 0.7, 1);      /* 整屏黄色铺满：先慢后快 */
+}
+
+/* 暗色：运行界面、任务、通讯 */
+.theme-dark {
+  --surface: #141414; --raised: #1f1f1f; --sunken: #000000; --muted: #282828; --inverse: #fafafa;
+  --ink: #fafafa; --ink2: #b3b3b3; --ink3: #8a8a8a; --ink-dis: #626262; --ink-inv: #191919;
+  --line: #383838; --line2: #626262; --accent-ink: #fcea00; --tex: rgba(255, 255, 255, 0.06);
+  --btn: rgba(255, 255, 255, 0.2); --btn-hover: rgba(255, 255, 255, 0.3); --btn-press: rgba(255, 255, 255, 0.15); --on-btn: #d9d9d9;
+  color: #fafafa;
+}
+/* 亮色：仓库、商城、档案、设置 */
+.theme-light {
+  --surface: #ffffff; --raised: #fafafa; --sunken: #f2f2f2; --muted: #e6e6e6; --inverse: #191919;
+  --ink: #191919; --ink2: #626262; --ink3: #8a8a8a; --ink-dis: #b3b3b3; --ink-inv: #ffffff;
+  --line: #d9d9d9; --line2: #b3b3b3; --accent-ink: #6b5d00; --tex: rgba(0, 0, 0, 0.05);
+  --btn: #383838; --btn-hover: #484848; --btn-press: #282828; --on-btn: #eeeeee;
+  color: #191919;
+}
+
+/* ───────────── 基础 ───────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { font-family: var(--f-sans); font-size: 18px; line-height: 1.6; background-color: #141414; }
+svg, img, canvas { image-rendering: high-quality; }
+.screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background-color: var(--surface); color: var(--ink); }
+.row-x { display: flex; flex-direction: row; align-items: center; }
+.col-y { display: flex; flex-direction: column; }
+.grow { flex-grow: 1; }
+.off { display: none; }
+.decor { position: absolute; pointer-events: none; user-select: none; }
+
+/* ───────────── 字体层 ───────────── */
+.t-display { font-family: var(--f-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+.t-label { font-family: var(--f-label); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; line-height: 1; color: var(--ink3); }
+.t-tech { font-family: var(--f-tech); line-height: 1; }
+.t-micro { font-family: var(--f-tech); font-size: 11px; line-height: 1; letter-spacing: 0.06em; color: var(--ink3); text-transform: uppercase; }
+.t-h1 { font-size: 52px; line-height: 1.1; font-weight: bold; }
+.t-h2 { font-size: 32px; line-height: 1.15; font-weight: bold; }
+.t-h3 { font-size: 22px; line-height: 1.2; font-weight: bold; }
+.t-body { font-size: 18px; line-height: 1.6; color: var(--ink2); }
+.t-sm { font-size: 14px; line-height: 1.4; }
+.c2 { color: var(--ink2); } .c3 { color: var(--ink3); } .c-acc { color: var(--accent-ink); }
+/* 镂空巨字：背景层，可越界、可截断，不可交互 */
+.ghost { font-family: var(--f-display); text-transform: uppercase; font-size: 200px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px var(--tex); text-stroke: 1.5px var(--tex); position: absolute; pointer-events: none; user-select: none; }
+.theme-dark .ghost { -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.11); text-stroke: 1.5px rgba(255, 255, 255, 0.11); }
+.theme-light .ghost { -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.13); text-stroke: 1.5px rgba(0, 0, 0, 0.13); }
+/* 分节标题：英文在上更轻，中文在下更重，左侧一条信号短竖条 */
+.sec { position: relative; padding-left: 16px; }
+.sec .bar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; background-color: var(--signal); }
+.sec .en { font-family: var(--f-label); text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; line-height: 1; color: var(--ink3); }
+.sec .cn { font-size: 26px; line-height: 1.2; font-weight: bold; margin-top: 6px; }
+/* 微标行：// 类目 日期 */
+.crumb { font-family: var(--f-label); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; }
+.crumb b { color: var(--ink); font-weight: normal; }
+.crumb .sl { color: var(--accent-ink); margin-right: 8px; }
+
+/* ───────────── 纹理（一屏选一到两种） ───────────── */
+.tex-stripe { background-image: repeating-linear-gradient(-45deg, var(--tex) 0px, var(--tex) 2px, transparent 2px, transparent 8px); }
+.tex-stripe-ink { background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 3px, transparent 3px, transparent 10px); }
+.tex-hazard { background-image: repeating-linear-gradient(-45deg, #fcea00 0px, #fcea00 10px, #191919 10px, #191919 20px); }
+.tex-grid { background-image: linear-gradient(90deg, var(--tex) 1px, transparent 1px), linear-gradient(180deg, var(--tex) 1px, transparent 1px); background-size: 48px 48px; }
+.tex-dots { background-image: url("dots-paper.png"); background-size: 20px 20px; opacity: 0.08; }
+.theme-light .tex-dots { background-image: url("dots-ink.png"); }
+/* 注册色条：印刷校准的三原色伴饰 */
+.reg { display: flex; flex-direction: row; gap: 2px; }
+.reg i { display: block; width: 6px; height: 14px; }
+.reg i:nth-child(1) { background-color: #fe1aab; } .reg i:nth-child(2) { background-color: #3bffb7; } .reg i:nth-child(3) { background-color: #fefb3c; }
+/* 刻度尺 */
+.ticks { height: 8px; background-image: repeating-linear-gradient(90deg, var(--line2) 0px, var(--line2) 1px, transparent 1px, transparent 12px); }
+
+/* ───────────── 形状 ───────────── */
+/* 切角只给行动、导航、权限类控件；一个元素只切一个角 */
+.cut-sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
+.cut-md { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.cut-lg { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+.cut-tr { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+/* 角括号：选中、取景 */
+.brk { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; pointer-events: none; }
+.brk i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--notice); }
+.brk i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; transform-origin: 0 0; }
+.brk i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; transform-origin: 100% 0; }
+.brk i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; transform-origin: 0 100%; }
+.brk i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; transform-origin: 100% 100%; }
+.brk.ink i { border-color: var(--ink); } .brk.sig i { border-color: var(--signal); }
+/* 准星 / 注册十字 */
+.cross { position: absolute; width: 13px; height: 13px; pointer-events: none; }
+.cross::before { content: ""; position: absolute; left: 6px; top: 0; width: 1px; height: 13px; background-color: var(--line2); }
+.cross::after { content: ""; position: absolute; left: 0; top: 6px; width: 13px; height: 1px; background-color: var(--line2); }
+.hair { height: 1px; background-color: var(--line); }
+.vhair { width: 1px; background-color: var(--line); }
+
+/* ───────────── 系统外壳 ───────────── */
+.shell-top { position: absolute; left: 0; top: 0; right: 0; height: 88px; padding: 0 40px 0 32px; display: flex; flex-direction: row; align-items: center; gap: 24px; z-index: 20; }
+.shell-top .line { position: absolute; left: 32px; right: 40px; bottom: 0; height: 1px; background-color: var(--line); transform-origin: 0 50%; }
+.back { width: 48px; height: 48px; border-radius: 48px; background-color: var(--raised); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25); transition: background-color 200ms ease; }
+.back:hover { background-color: var(--signal); }
+.back img.vector { width: 20px; height: 20px; }
+.title-cn { font-size: 30px; font-weight: bold; line-height: 1; }
+.shell-foot { position: absolute; left: 32px; right: 40px; bottom: 0; height: 56px; display: flex; flex-direction: row; align-items: center; gap: 28px; z-index: 20; }
+.shell-foot .line { position: absolute; left: 0; right: 0; top: 0; height: 1px; background-color: var(--line); transform-origin: 0 50%; }
+.hint { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); line-height: 1; }
+/* 键位提示：白色小方块键帽，独立成层 */
+.key { min-width: 24px; height: 24px; padding: 0 6px; background-color: #fafafa; color: #191919; border-radius: 2px; font-family: var(--f-tech); font-size: 13px; line-height: 24px; text-align: center; }
+.theme-light .key { background-color: #191919; color: #fafafa; }
+/* 关闭：悬停转 90° */
+.close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease; }
+.close img.vector { width: 18px; height: 18px; transition: transform 300ms ease; }
+.close:hover { background-color: var(--btn-hover); }
+.close:hover img.vector { transform: rotate(90deg); }
+/* 资源胶囊：圆形图标 + 等宽数字 */
+.cap { height: 40px; padding: 0 6px 0 4px; border-radius: 40px; background-color: var(--muted); display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.cap .ico { width: 32px; height: 32px; border-radius: 32px; background-color: var(--inverse); display: flex; align-items: center; justify-content: center; }
+.cap .ico i { display: block; width: 12px; height: 12px; background-color: var(--signal); transform: rotate(45deg); }
+.cap .ico.b i { background-color: var(--r1); border-radius: 12px; transform: none; }
+.cap .val { font-family: var(--f-tech); font-size: 18px; line-height: 1; min-width: 56px; text-align: right; }
+.cap .plus { width: 28px; height: 28px; border-radius: 28px; background-color: var(--btn); color: var(--on-btn); font-family: var(--f-tech); font-size: 18px; line-height: 28px; text-align: center; cursor: pointer; transition: background-color 200ms ease; }
+.cap .plus:hover { background-color: var(--signal); color: #191919; }
+
+/* ───────────── 控件 ───────────── */
+/* 中性按钮：悬停只换色，不上浮、不放大 */
+.btn { height: 48px; padding: 0 22px; border-radius: 4px; background-color: var(--btn); color: var(--on-btn); font-size: 17px; font-weight: bold; line-height: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease; }
+.btn:hover { background-color: var(--btn-hover); color: #ffffff; }
+.btn:active { background-color: var(--btn-press); }
+.btn.is-dis, .btn.is-dis:hover { background-color: var(--muted); color: var(--ink-dis); cursor: default; }
+/* 竖条变箭头：这里可以前往 */
+.mk { position: relative; width: 12px; height: 18px; }
+.mk i { position: absolute; left: 0; top: 0; width: 3px; height: 18px; background-color: var(--signal); transition: opacity 200ms ease, transform 300ms ease; }
+.mk b { position: absolute; left: 0; top: 2px; width: 10px; height: 14px; background-color: var(--signal); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms ease; }
+.btn:hover .mk i, .go:hover .mk i { opacity: 0; transform: translateX(6px); }
+.btn:hover .mk b, .go:hover .mk b { opacity: 1; transform: translateX(4px); }
+/* 主行动（工具面）：白色胶囊 + 圆形图标章 */
+.act { height: 64px; padding: 0 8px 0 32px; border-radius: 64px; background-color: #fafafa; color: #191919; font-size: 20px; font-weight: bold; line-height: 1; display: flex; flex-direction: row; align-items: center; gap: 20px; cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); transition: background-color 200ms ease; }
+.act .stamp { width: 48px; height: 48px; border-radius: 48px; background-color: #191919; display: flex; align-items: center; justify-content: center; transition: background-color 200ms ease, transform 300ms ease; }
+.act .stamp img.vector { width: 20px; height: 20px; }
+.act:hover { background-color: var(--signal); }
+.act:hover .stamp { transform: translateX(4px); }
+.act:active { background-color: var(--signal-press); }
+.act.dark { background-color: var(--btn); color: var(--on-btn); box-shadow: none; }
+.act.dark .stamp { background-color: rgba(255, 255, 255, 0.16); }
+.act.dark:hover { background-color: var(--btn-hover); color: #ffffff; }
+/* 强调行动（机械面）：黄色切角块 + 斜纹 */
+.launch { position: relative; height: 72px; padding: 0 28px 0 32px; background-color: var(--signal); color: #191919; display: flex; flex-direction: row; align-items: center; gap: 18px; cursor: pointer; overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); transition: background-color 200ms ease; }
+.launch .tx { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; }
+.launch .cn { font-size: 24px; font-weight: bold; line-height: 1; }
+.launch .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; margin-top: 6px; color: #3d3600; }
+.launch .arr { position: relative; width: 28px; height: 28px; transition: transform 300ms ease; }
+.launch:hover { background-color: #fff35c; }
+.launch:hover .arr { transform: translateX(8px); }
+.launch:active { background-color: var(--signal-press); }
+/* 筛选胶囊：选中反转 */
+.chip { height: 36px; padding: 0 18px; border-radius: 36px; background-color: var(--muted); color: var(--ink2); font-size: 15px; line-height: 36px; cursor: pointer; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease; }
+.chip:hover { color: var(--ink); }
+.chip.on { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+/* 小标签 */
+.tag { display: inline-block; height: 22px; padding: 0 8px; border-radius: 2px; font-family: var(--f-tech); font-size: 12px; line-height: 22px; letter-spacing: 0.04em; background-color: var(--inverse); color: var(--ink-inv); white-space: nowrap; }
+.tag.new { background-color: var(--signal); color: #191919; }
+.tag.notice { background-color: var(--notice); color: #191919; }
+.tag.gain { background-color: var(--gain); color: #191919; }
+.tag.alert { background-color: #de0909; color: #ffffff; }
+.tag.ok { background-color: var(--confirm); color: #191919; }
+.tag.line { background-color: transparent; color: var(--ink2); border: 1px solid var(--line2); line-height: 20px; }
+/* 通知角标：橙色菱形 */
+.pip { width: 10px; height: 10px; background-color: var(--notice); transform: rotate(45deg); }
+/* 倒计时胶囊：绿 = 充裕，橙 = 注意，红 = 紧迫 */
+.timer { height: 26px; padding: 0 12px 0 10px; border-radius: 26px; display: flex; flex-direction: row; align-items: center; gap: 6px; font-family: var(--f-tech); font-size: 13px; line-height: 1; background-color: rgba(0, 216, 114, 0.16); color: #00d872; white-space: nowrap; }
+.timer i { display: block; width: 6px; height: 6px; border-radius: 6px; background-color: #00d872; }
+.timer.warn { background-color: rgba(252, 108, 0, 0.18); color: #fc6c00; } .timer.warn i { background-color: #fc6c00; }
+.timer.crit { background-color: rgba(246, 42, 42, 0.18); color: #f74040; } .timer.crit i { background-color: #f74040; }
+/* 页签：选中是填充反转 + 文字让位给箭头 */
+.tabs { display: flex; flex-direction: row; align-items: center; }
+.tab { position: relative; height: 48px; padding: 0 22px; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 17px; line-height: 1; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.tab .n { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); transition: color 200ms ease; }
+.tab .go { width: 0; height: 12px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.tab .go i { display: block; width: 10px; height: 12px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tab:hover { background-color: var(--muted); color: var(--ink); }
+.tab.on { background-color: var(--signal); color: #191919; font-weight: bold; padding: 0 16px 0 22px; }
+.tab.on .n { color: #5c5500; }
+.tab.on .go { width: 10px; opacity: 1; }
+.tab + .tab::before { content: ""; position: absolute; left: 0; top: 16px; width: 1px; height: 16px; background-color: var(--line); }
+.tab.on::before, .tab.on + .tab::before { opacity: 0; }
+/* 进度：灰轨 + 黄填充 */
+.prog { position: relative; height: 6px; background-color: var(--muted); overflow: hidden; }
+.prog i { position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--signal); transform-origin: 0 50%; }
+.prog.thick { height: 10px; }
+/* 分组标题：深色横带 + 左端黄色短竖条 */
+.band { position: relative; height: 32px; padding: 0 12px 0 20px; background-color: var(--inverse); color: var(--ink-inv); display: flex; flex-direction: row; align-items: center; gap: 12px; font-size: 14px; font-weight: bold; line-height: 1; }
+.band::before { content: ""; position: absolute; left: 8px; top: 9px; width: 4px; height: 14px; background-color: var(--signal); }
+.band .t-micro { color: var(--ink3); }
+/* 物品格：白卡，稀有度是底部向上消散的渐变 */
+.cell { position: relative; width: 112px; height: 132px; background-color: #fafafa; color: #191919; cursor: pointer; }
+.cell .art { position: absolute; left: 0; top: 0; right: 0; height: 100px; display: flex; align-items: center; justify-content: center; }
+.cell .art img.vector { width: 52px; height: 52px; }
+.cell .rar { position: absolute; left: 0; right: 0; top: 40px; height: 60px; }
+.cell .edge { position: absolute; left: 0; right: 0; top: 98px; height: 3px; }
+.cell .q { position: absolute; left: 0; right: 0; bottom: 0; height: 31px; padding: 0 8px; background-color: #191919; color: #fafafa; font-family: var(--f-tech); font-size: 15px; line-height: 31px; text-align: right; }
+.cell.r1 .rar { background-image: linear-gradient(0deg, rgba(36, 186, 252, 0.5), rgba(36, 186, 252, 0)); } .cell.r1 .edge { background-color: var(--r1); }
+.cell.r2 .rar { background-image: linear-gradient(0deg, rgba(144, 78, 246, 0.5), rgba(144, 78, 246, 0)); } .cell.r2 .edge { background-color: var(--r2); }
+.cell.r3 .rar { background-image: linear-gradient(0deg, rgba(252, 186, 0, 0.6), rgba(252, 186, 0, 0)); } .cell.r3 .edge { background-color: var(--r3); }
+.cell.r4 .rar { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 2px, transparent 7px), linear-gradient(0deg, rgba(252, 108, 0, 0.7), rgba(252, 108, 0, 0)); } .cell.r4 .edge { background-color: var(--r4); }
+.cell .brk { opacity: 0; }
+.cell.on .brk { opacity: 1; }
+.cell.on .brk i { animation: ag-brk 200ms ease-out both; }
+/* 开关、分段、滑块 */
+.switch { position: relative; width: 56px; height: 28px; border-radius: 28px; background-color: var(--line2); cursor: pointer; transition: background-color 200ms ease; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 22px; background-color: #ffffff; transition: transform 200ms ease; }
+.switch.on { background-color: #191919; } .theme-dark .switch.on { background-color: var(--signal); }
+.switch.on i { transform: translateX(28px); } .theme-dark .switch.on i { background-color: #191919; }
+.seg { display: flex; flex-direction: row; background-color: var(--sunken); padding: 3px; border-radius: 4px; }
+.seg span { height: 34px; padding: 0 18px; border-radius: 2px; font-size: 15px; line-height: 34px; color: var(--ink2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.seg span.on { background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+.slider { position: relative; height: 28px; }
+.slider .tr { position: absolute; left: 0; right: 0; top: 12px; height: 4px; background-color: var(--muted); }
+.slider .fl { position: absolute; left: 0; top: 12px; height: 4px; background-color: var(--ink); }
+.slider .th { position: absolute; top: 4px; width: 8px; height: 20px; margin-left: -4px; background-color: var(--ink); }
+/* 浮层：背景模糊让人"窥见"被盖住的上一页 */
+.scrim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.56); backdrop-filter: blur(10px); z-index: 300; }
+.dialog { position: absolute; z-index: 310; background-color: var(--raised); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 0 24px rgba(0, 0, 0, 0.3); }
+.toast { position: absolute; z-index: 400; background-color: #191919; color: #fafafa; box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); }
+
+/* ───────────── 动效 ─────────────
+ * 时长两档为主：200ms（颜色、记号）· 300ms（位移、展开）。入场 300ms，退场 200ms。
+ * 位移 4–8px 只提示方向。没有弹跳、回弹和持续漂浮。闪烁点亮只用于入场，一屏一个。 */
+@keyframes ag-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ag-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ag-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ag-left { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-right { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-far { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ag-far-r { from { opacity: 0; transform: translateX(64px); } to { opacity: 1; transform: translateX(0px); } }
+/* 线：从起点一端画到头 */
+@keyframes ag-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ag-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* 滑块揭示：色块滑入 → 盖住 → 向另一侧退出，露出文字 */
+@keyframes ag-cover { 0% { transform: translateX(-101%); } 45% { transform: translateX(0%); } 55% { transform: translateX(0%); } 100% { transform: translateX(101%); } }
+@keyframes ag-uncover { 0% { opacity: 0; } 49% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
+/* 色块滑入并停住（分节标题的底块） */
+@keyframes ag-slide { from { transform: translateX(-101%); } to { transform: translateX(0%); } }
+/* 箭头从 -45° 转正 */
+@keyframes ag-turn { from { opacity: 0; transform: rotate(-45deg); } to { opacity: 1; transform: rotate(0deg); } }
+/* 闪烁点亮：前两次挨得近，第三次隔得远，模拟通电 */
+@keyframes ag-flash { 0% { opacity: 0; } 10% { opacity: 0.5; } 11% { opacity: 0; } 20% { opacity: 0.5; } 21% { opacity: 0; } 40% { opacity: 0.5; } 41% { opacity: 0; } 100% { opacity: 1; } }
+/* 快速闪动：半周期 25ms，两次 */
+@keyframes ag-flick { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: 1; } }
+/* 整屏铺满：黄色从左往右盖过，再向右退出 */
+@keyframes ag-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ag-fill-out { from { transform: translateX(0%); } to { transform: translateX(101%); } }
+/* 角括号：八段短线从角的顶点伸到满长 */
+@keyframes ag-brk { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* 选中：填充反转从左缘擦入 */
+@keyframes ag-pick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* 退场：比入场短，不挡路 */
+@keyframes ag-out { from { opacity: 1; transform: translateY(0px); } to { opacity: 0; transform: translateY(-4px); } }
+/* 循环：只有加载、呼吸、跑马灯 */
+@keyframes ag-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ag-spin-r { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes ag-breath { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes ag-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+@keyframes ag-marquee { 0% { transform: translateX(0%); } 80% { transform: translateX(-50%); } 100% { transform: translateX(-50%); } }
+
+/* 入场工具类：写在基础选择器上，延迟用 d-* 叠加 */
+.a-fade { animation: ag-fade 300ms ease-out both; }
+.a-rise { animation: ag-rise 300ms ease-out both; }
+.a-drop { animation: ag-drop 300ms ease-out both; }
+.a-left { animation: ag-left 300ms ease-out both; }
+.a-right { animation: ag-right 300ms ease-out both; }
+.a-far { animation: ag-far 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.a-far-r { animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.a-draw { animation: ag-draw 400ms ease-out both; transform-origin: 0 50%; }
+.a-draw-y { animation: ag-draw-y 400ms ease-out both; transform-origin: 50% 0; }
+.a-flash { animation: ag-flash 600ms linear both; }
+.a-flick { animation: ag-flick 100ms steps(1, end) both; }
+.a-turn { animation: ag-turn 300ms ease-out both; }
+.a-slide { animation: ag-slide 300ms ease-out both; }
+/* !important：面板里后写的 animation 简写会把延迟清零，错开量必须压得住 */
+.d-1 { animation-delay: 40ms !important; } .d-2 { animation-delay: 80ms !important; } .d-3 { animation-delay: 120ms !important; } .d-4 { animation-delay: 160ms !important; }
+.d-5 { animation-delay: 200ms !important; } .d-6 { animation-delay: 240ms !important; } .d-7 { animation-delay: 280ms !important; } .d-8 { animation-delay: 320ms !important; }
+.d-9 { animation-delay: 360ms !important; } .d-10 { animation-delay: 400ms !important; } .d-12 { animation-delay: 480ms !important; } .d-15 { animation-delay: 600ms !important; } .d-20 { animation-delay: 800ms !important; }
+/* 滑块揭示组件：<span class="rv"><b></b><span>文字</span></span> */
+.rv { position: relative; display: inline-block; overflow: hidden; }
+.rv > b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); animation: ag-cover 500ms ease-in-out both; }
+.rv > span { display: inline-block; animation: ag-uncover 500ms linear both; }
+.rv.ink > b { background-color: var(--inverse); }
+.rv.d-3 > b, .rv.d-3 > span { animation-delay: 120ms; } .rv.d-5 > b, .rv.d-5 > span { animation-delay: 200ms; } .rv.d-8 > b, .rv.d-8 > span { animation-delay: 320ms; }
+/* 整屏转场层 */
+.wipe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1000; pointer-events: none; overflow: hidden; }
+.wipe i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); transform-origin: 0 50%; transform: scaleX(0); }
+.wipe.in i { animation: ag-fill 600ms cubic-bezier(1, 0, 0.7, 1) both; }
+.wipe.out i { transform: scaleX(1); animation: ag-fill-out 400ms ease-out both; }
+
+/* ───────────── 补充组件 ───────────── */
+/* 列表行：左缘类型色条；选中是整行明暗反转 + 箭头让位 */
+.lrow { position: relative; display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 72px; padding: 0 20px 0 24px; background-color: var(--raised); color: var(--ink); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, padding 300ms ease; }
+.lrow .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--line2); }
+.lrow .ttl { font-size: 19px; font-weight: bold; line-height: 1.2; }
+.lrow .sub { font-size: 14px; line-height: 1.2; color: var(--ink3); margin-top: 6px; transition: color 200ms ease; }
+.lrow .arr { width: 0; height: 14px; overflow: hidden; opacity: 0; transition: width 300ms ease, opacity 200ms ease; }
+.lrow .arr i { display: block; width: 12px; height: 14px; background-color: var(--ink-inv); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.lrow:hover { background-color: var(--muted); }
+.lrow.on { background-color: var(--inverse); color: var(--ink-inv); padding: 0 16px 0 24px; }
+.lrow.on .sub { color: var(--ink3); }
+.lrow.on .arr { width: 12px; opacity: 1; }
+.lrow.on .bar { background-color: var(--signal); }
+.lrow.done { color: var(--ink3); }
+/* 名 / 值标签：贴在一起，不留缝 */
+.kv { display: flex; flex-direction: row; align-items: stretch; height: 28px; font-size: 14px; line-height: 28px; }
+.kv .k { padding: 0 10px; background-color: var(--inverse); color: var(--ink-inv); font-weight: bold; }
+.kv .v { padding: 0 10px; background-color: var(--sunken); color: var(--ink); font-family: var(--f-tech); }
+/* 头像：正圆；选中是外圈实色环 */
+.avatar { position: relative; width: 64px; height: 64px; border-radius: 64px; background-color: var(--muted); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.avatar.on { box-shadow: 0 0 0 3px var(--signal); }
+/* 浮在内容之上的面板：允许整圈边框，零偏移环境阴影 */
+.panel { background-color: var(--raised); border: 1px solid var(--line); box-shadow: 0 0 12px rgba(0, 0, 0, 0.1); }
+/* 立绘 / 图像占位：没有美术资源时如实标注，不伪造 */
+.ph { position: relative; background-color: var(--muted); overflow: hidden; }
+.ph .lbl { position: absolute; left: 12px; bottom: 10px; font-family: var(--f-tech); font-size: 11px; letter-spacing: 0.06em; color: var(--ink3); text-transform: uppercase; line-height: 1; }
+
+
+/* 07 PASS · 协议通行证（家族 F 数据行带 + G 进度）。浅色画布：上方赛季标题与巨型等级数字，中部是横贯全宽、向右越界的双轨奖励轨道，
+ * 下方左侧是深色数据行带的任务，右侧是下一里程碑。进度一律灰轨 + 黄填充，增益是黄绿小签。 */
+.back i { display: block; width: 12px; height: 12px; border: 0 solid #191919; border-left-width: 2px; border-bottom-width: 2px; transform: translateX(2px) rotate(45deg); }
+.shell-top .ttl-blk { gap: 8px; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+
+/* 赛季标题 */
+.sb { left: 64px; top: 112px; width: 660px; }
+.sb .cn { margin-top: 14px; font-size: 64px; font-weight: bold; line-height: 1.1; letter-spacing: 0.02em; }
+.sb .en { margin-top: 12px; font-family: var(--f-label); font-size: 14px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.sb .meta { margin-top: 18px; gap: 12px; }
+.sb .date { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
+/* 等级：巨型数字 */
+.lvb { left: 760px; top: 112px; }
+.lvb .k { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.lvb .n { font-family: var(--f-display); font-size: 168px; line-height: 0.8; letter-spacing: -0.03em; margin-top: 14px; }
+.lvb .mx { font-family: var(--f-tech); font-size: 24px; color: var(--ink3); line-height: 1; padding-bottom: 4px; }
+.xpb { left: 1080px; top: 150px; width: 500px; }
+.xpb .k { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.xpb .v { font-family: var(--f-tech); font-size: 16px; color: var(--ink2); line-height: 1; }
+.xpb .v b { color: var(--ink); font-weight: normal; font-size: 26px; }
+.xpb .prog { margin-top: 14px; }
+.xpb .prog i { width: 62%; animation: ag-draw 600ms ease-out 500ms both; }
+.xpb .ticks { margin-top: 6px; }
+.xpb .s { margin-top: 12px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.xpb .s b { font-family: var(--f-tech); font-weight: normal; color: var(--ink); }
+.actb { left: 1636px; top: 150px; width: 244px; align-items: flex-end; }
+.actb .act { width: 244px; justify-content: space-between; }
+.actb .t-micro { margin-top: 12px; }
+
+/* 奖励轨道 */
+.trh { left: 64px; top: 316px; width: 1816px; height: 24px; gap: 18px; }
+.trh .rng { font-family: var(--f-tech); font-size: 15px; color: var(--ink); line-height: 1; }
+.ov { position: relative; width: 300px; height: 14px; }
+.ov .tr { position: absolute; left: 0; top: 4px; width: 300px; height: 6px; background-color: var(--muted); }
+.ov .fl { position: absolute; left: 0; top: 4px; width: 55px; height: 6px; background-color: #191919; }
+.ov .cu { position: absolute; left: 55px; top: 4px; width: 5px; height: 6px; background-color: var(--signal); }
+.ov .win { position: absolute; left: 35px; top: 0; width: 50px; height: 14px; border: 1px solid #191919; }
+.ov .tk { position: absolute; top: 0; width: 1px; height: 3px; background-color: var(--line2); }
+.lane { left: 64px; width: 1856px; height: 132px; background-color: var(--muted); }
+.lane.l1 { top: 438px; } .lane.l2 { top: 574px; }
+.ll { left: 64px; width: 150px; height: 132px; padding-left: 20px; justify-content: center; }
+.ll.l1 { top: 438px; } .ll.l2 { top: 574px; }
+.ll .c { font-size: 22px; font-weight: bold; line-height: 1; }
+.ll .e { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.ll .tag { margin-top: 12px; align-self: flex-start; }
+.ll .s { font-size: 13px; color: var(--ink2); line-height: 1; margin-top: 12px; }
+.lvh { left: 84px; top: 362px; font-family: var(--f-label); font-size: 11px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.lock-zone { left: 1024px; top: 348px; width: 896px; height: 56px; }
+.rail { left: 224px; top: 422px; width: 1696px; height: 4px; background-color: var(--line); transform-origin: 0 50%; }
+.railf { left: 224px; top: 421px; width: 819px; height: 6px; background-color: var(--signal); transform-origin: 0 50%; animation: ag-draw 600ms ease-out 400ms both; }
+.col { position: absolute; top: 348px; width: 160px; height: 356px; }
+.col .th { position: absolute; left: 0; top: 0; width: 160px; height: 56px; padding-left: 20px; }
+.col .th::before { content: ""; position: absolute; left: 0; top: 8px; width: 1px; height: 40px; background-color: var(--line); }
+.col .gn { font-family: var(--f-display); font-size: 56px; line-height: 56px; letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.22); text-stroke: 1.5px rgba(0, 0, 0, 0.22); }
+.col .nd { position: absolute; left: 69px; top: 65px; width: 22px; height: 22px; border-radius: 22px; display: flex; align-items: center; justify-content: center; }
+.col .nd img.vector { width: 22px; height: 22px; }
+.col .nd.lk { background-color: #ffffff; border: 1.5px solid var(--line2); }
+.col .nd.lk img.vector { width: 12px; height: 12px; }
+.col .cell { position: absolute; left: 28px; width: 104px; height: 120px; }
+.col .c1 { top: 96px; } .col .c2 { top: 232px; }
+.col .cell .art { height: 88px; }
+.col .cell .art img.vector { width: 48px; height: 48px; }
+.col .cell .rar { top: 28px; height: 60px; }
+.col .cell .edge { top: 86px; }
+.col .cell .q { height: 31px; line-height: 31px; transition: background-color 200ms ease; }
+.col .cell:hover .q { background-color: #484848; }
+.col .cell.got .art { opacity: 0.32; }
+.col .cell.got .q { color: #8a8a8a; }
+.col .tag { position: absolute; right: 8px; top: 6px; }
+.col.cur .th { background-color: var(--signal); animation: ag-flash 600ms linear 400ms both; }
+.col.cur .th::before { opacity: 0; }
+.col.cur .gn { color: #191919; -webkit-text-stroke: 0px rgba(0, 0, 0, 0); text-stroke: 0px rgba(0, 0, 0, 0); }
+.col.cur .nd { left: 67px; top: 63px; width: 26px; height: 26px; border-radius: 26px; background-color: var(--signal); border: 2px solid #191919; }
+.col.cur .brk { left: 18px; top: 88px; right: 18px; bottom: -4px; }
+.col.cur .brk i { width: 16px; height: 16px; animation: ag-brk 200ms ease-out 700ms both; }
+.fade-r { left: 1744px; top: 348px; width: 176px; height: 360px; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 70%, #ffffff 100%); }
+
+/* 任务：浅画布上的深色数据行带 */
+.mtabs { left: 64px; top: 724px; }
+.mtabs .tab { height: 44px; }
+.mv { position: absolute; left: 64px; top: 724px; width: 1268px; height: 284px; pointer-events: none; animation: ag-fade 200ms ease-out both; }
+.mv .info { position: absolute; right: 0; top: 9px; gap: 14px; }
+.mv .info .s { font-size: 14px; color: var(--ink2); line-height: 1; }
+.mv .info .s b { font-family: var(--f-tech); font-weight: normal; color: var(--ink); }
+.mhead { position: absolute; left: 0; top: 52px; width: 1268px; height: 28px; border-radius: 28px; background-color: var(--muted); padding: 0 20px 0 24px; }
+.mhead span { position: relative; font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.mhead span + span { padding-left: 16px; }
+.mhead span + span::before { content: ""; position: absolute; left: 0; top: -2px; width: 1px; height: 14px; background-color: var(--line2); }
+.mrows { position: absolute; left: 0; top: 86px; width: 1268px; pointer-events: auto; }
+.mr { position: relative; height: 46px; margin-bottom: 4px; padding: 0 20px 0 24px; background-color: #191919; color: #fafafa; }
+.mr .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: #626262; }
+.mr.can .bar { background-color: var(--signal); }
+.mr.done .bar { background-color: #383838; }
+.c-t { flex-grow: 1; gap: 12px; }
+.c-p { width: 300px; gap: 14px; }
+.c-x { width: 150px; gap: 8px; }
+.c-a { width: 120px; justify-content: flex-end; }
+.mr .tt { font-size: 16px; font-weight: bold; line-height: 1; white-space: nowrap; }
+.mr .wh { font-size: 13px; color: var(--ink3); line-height: 1; white-space: nowrap; }
+.mr .pn { width: 120px; font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; white-space: nowrap; }
+.mr .pn b { font-weight: normal; font-size: 18px; color: var(--ink); }
+.mr .prog { width: 140px; }
+.mr .xp { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.mr.done .tt { color: var(--ink3); }
+.mr.done .pn b { color: var(--ink3); }
+.mb { height: 30px; padding: 0 16px; font-size: 14px; font-weight: bold; line-height: 30px; white-space: nowrap; display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.mb.can { background-color: var(--signal); color: #191919; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); transition: background-color 200ms ease, color 200ms ease; }
+.mb.can:hover { background-color: #fff35c; }
+.mb.can .t2 { display: none; }
+.mb.can.on { background-color: transparent; color: var(--ink3); cursor: default; }
+.mb.can.on .t1 { display: none; }
+.mb.can.on .t2 { display: inline; }
+.mb.go { background-color: var(--btn); color: var(--on-btn); border-radius: 4px; cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.mb.go:hover { background-color: var(--btn-hover); color: #ffffff; }
+.mb.go .mk { width: 10px; height: 14px; }
+.mb.go .mk i { height: 14px; }
+.mb.go .mk b { top: 1px; width: 8px; height: 12px; }
+.mb.go:hover .mk i { opacity: 0; transform: translateX(6px); }
+.mb.go:hover .mk b { opacity: 1; transform: translateX(2px); }
+.mb.done, .mb.wait { color: var(--ink3); font-weight: normal; padding: 0 4px; }
+.mb img.vector { width: 14px; height: 14px; }
+
+/* 下一里程碑 */
+.ms { left: 1372px; top: 724px; width: 508px; height: 284px; background-color: var(--sunken); padding: 14px 20px 18px 20px; }
+.ms .hd { height: 16px; gap: 10px; }
+.ms .lv { font-family: var(--f-display); font-size: 22px; line-height: 1; }
+.ms .ph { margin-top: 14px; height: 132px; background-color: #191919; }
+.ms .ph img.vector { position: absolute; left: 14px; top: 6px; width: 440px; height: 110px; }
+.ms .ph .lbl { color: #8a8a8a; }
+.ms .ph .rar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: var(--r4); }
+.ms .nm { margin-top: 14px; gap: 12px; }
+.ms .nm b { font-size: 22px; line-height: 1; }
+.ms .rq { margin-top: 14px; gap: 12px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.ms .rq b { font-family: var(--f-tech); font-weight: normal; color: var(--ink); font-size: 16px; }
+.ms .prog { width: 140px; }
+
+    .screen .off,.screen .gone{display:none}
+    .shell-foot .sys{position:absolute;right:0;top:20px}
+
+    .screen .close,.screen .back{cursor:pointer}
+    .screen .shell-foot .grow{display:none}
+    .screen .bt{width:304px;clip-path:polygon(0 0,304px 0,304px 118px,294px 128px,0 128px)}
+    .screen .pb.one{clip-path:polygon(0 0,360px 0,360px 112px,344px 128px,0 128px)}
+    .screen .pb.ten{clip-path:polygon(0 0,420px 0,420px 112px,404px 128px,0 128px)}
+    .screen #pay{clip-path:polygon(0 0,400px 0,400px 50px,386px 64px,0 64px)}
+    .screen .shell-foot #pend{position:absolute;right:350px}
+    .screen .shell-foot #revert{position:absolute;right:184px}
+    .screen .shell-foot #apply{position:absolute;right:40px}
+    
+.screen .seasonArt{position:absolute;top:90px;left:0;width:1920px;height:214px;overflow:hidden;background-color:#191919}
+.screen #passArt{position:absolute;right:0;top:0;width:960px;height:214px;object-fit:cover}
+.screen .seasonFade{position:absolute;left:0;top:0;width:1650px;height:214px;background:linear-gradient(90deg,#fff 0%,#fff 85%,rgba(255,255,255,0) 100%)}
+.screen .lvb{left:660px}
+.screen .xpb{left:965px;width:450px}
+
+        @keyframes panelIn{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes panelItem{from{opacity:.45;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes panelAccent{from{transform:scale(.92);opacity:.55}to{transform:scale(1);opacity:1}}
+        @keyframes panelLight{from{opacity:.65}to{opacity:1}}
+        .screen .shell-top,.screen .shell-foot{animation:none}
+        .screen .cell,.screen .mb.done{cursor:default}
+        .screen .card .art,.screen .tab,.screen .bt{transition:background-color 140ms ease-out,opacity 140ms ease-out}
+        .screen .mv,.screen .dlg,.screen .view .tb{animation:panelIn 240ms cubic-bezier(.16,1,.3,1) both}
+        .screen .art .fig{animation:panelIn 360ms cubic-bezier(.16,1,.3,1) both}
+        .screen .bgimg,.screen .seasonArt,.screen .floor{animation:panelLight 300ms ease-out both}
+        .screen .pull,.screen .dt,.screen .pnote,.screen .gt,.screen .ssn,.screen .alb{animation:panelIn 230ms ease-out both}
+        .screen .xpb .prog i,.screen .pity .prog i,.screen .railf{animation:ag-draw 380ms ease-out both}
+        .screen .col.cur .th,.screen .card.on .art img,.screen .itemDetail{animation:panelAccent 220ms ease-out both}
+        .screen .col.cur .brk i,.screen .card.on .brk i{animation:ag-brk 170ms ease-out both}
+        .screen .py.unavailable,.screen .py.unavailable:hover{background-color:#dededb;color:#575757;cursor:default;pointer-events:none}
+        .screen .cell:hover{transform:none;box-shadow:none}
+        
+    .screen .stepKey,.screen .stepKey:hover,.screen .qFill i,.screen .barLine .qFill i,.screen .qSlide:hover .qFill i,.screen .selected .barLine .qFill i{border:0;border-radius:0;background-color:transparent}
+    .screen .stepKey:hover{opacity:.7}
+    .screen .qFill i{width:20px;height:20px;right:-10px;top:-7px}
+    .screen .choice{border-radius:0}
+    </style>
+</head>
+<body>
+<div class="screen theme-light">
+
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html" id="proto0"><i></i></div>
+    <div class="col-y ttl-blk"><div class="crumb"><span class="sl">//</span>TERMINAL / <b>PROTOCOL PASS</b></div><div class="title-cn">协议通行证</div></div>
+    <div class="grow"></div>
+    
+    
+    <div class="tag notice">通行证预览 · 样例进度不结算</div><div class="close" data-go="hub.html" id="proto1"><img src="panel-e4caa561794147be.png" class="vector" style=";width:18px;height:18px;;pointer-events:none;"></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <!-- 赛季标题 -->
+  <div class="seasonArt"><img id="passArt" src="gloam.jpg"><div class="seasonFade"></div></div><div class="decor sb col-y">
+    <div class="row-x" style="gap:12px;"><div class="reg a-flick"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>SEASON 01 · <b>PROTOCOL PASS</b></div></div>
+    <div class="cn"><span class="rv"><b></b><span>霜穹协议</span></span></div>
+    <div class="en">FROSTDOME PROTOCOL · 协议通行证</div>
+    <div class="row-x meta"><div class="timer"><i></i>赛季剩余 27天 06小时</div><span class="date">2026.12.01 — 2027.01.15</span><div class="kv"><span class="k">进阶档</span><span class="v">已激活 · 任务解锁</span></div></div>
+  </div>
+
+  <!-- 等级与经验 -->
+  <div class="decor lvb col-y">
+    <div class="k">PASS LEVEL</div>
+    <div class="row-x" style="align-items:flex-end;gap:12px;"><div class="n">12</div><div class="mx">/ 60</div></div>
+  </div>
+  <div class="decor xpb col-y">
+    <div class="row-x" style="align-items:flex-end;gap:12px;">
+      <div class="k">NEXT · LV 13</div>
+      <div class="grow"></div>
+      <span class="tag gain">+120 今日</span>
+      <div class="v"><b>1,240</b> / 2,000 XP</div>
+    </div>
+    <div class="prog thick"><i></i></div>
+    <div class="ticks"></div>
+    <div class="s">本周已获得 <b>3,600</b> / 10,000 XP · 每周上限周一 04:00 重置</div>
+  </div>
+  
+
+  <!-- 奖励轨道 -->
+  <div class="decor trh row-x">
+    <div class="crumb"><span class="sl">//</span>REWARD TRACK · <b>奖励轨道</b></div>
+    <div class="rng">LV 08 — 17</div>
+    <div class="grow"></div>
+    <div class="t-micro">01</div>
+    <div class="ov"><i class="tr"></i><i class="fl"></i><i class="cu"></i><i class="tk" style="left:20px;"></i><i class="tk" style="left:45px;"></i><i class="tk" style="left:70px;"></i><i class="tk" style="left:95px;"></i><i class="tk" style="left:120px;"></i><i class="tk" style="left:145px;"></i><i class="tk" style="left:170px;"></i><i class="tk" style="left:195px;"></i><i class="tk" style="left:220px;"></i><i class="tk" style="left:245px;"></i><i class="tk" style="left:270px;"></i><i class="win"></i></div>
+    <div class="t-micro">60</div>
+  </div>
+  <div class="decor tex-stripe lock-zone"></div>
+  <div class="decor lvh">LEVEL</div>
+  <div class="decor lane l1"></div>
+  <div class="decor lane l2"></div>
+  <div class="decor ll l1 col-y"><div class="c">基础</div><div class="e">BASIC</div><div class="s">全员可领</div></div>
+  <div class="decor ll l2 col-y"><div class="c">进阶</div><div class="e">ADVANCED</div><span class="tag ok">已激活</span></div>
+  <div class="decor rail a-draw"></div>
+  <div class="decor railf"></div>
+
+  <div class="decor" style="left:0;top:0;width:1920px;height:1080px;pointer-events:auto;">
+    <div class="col" style="left:224px;;animation:panelItem 240ms ease-out 0ms both;">
+      <div class="th"><div class="gn">08</div></div>
+      <div class="nd"><img src="panel-ee848cba62061614.png" class="vector" style=";width:22px;height:22px;;pointer-events:none;"></div>
+      <div class="cell r1 got c1"><div class="rar"></div><div class="art"><img src="panel-5168062232a5a7df.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×32</div></div>
+      <div class="cell r2 got c2"><div class="rar"></div><div class="art"><img src="panel-dc26987f314380ae.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×16</div></div>
+    </div>
+    <div class="col" style="left:384px;;animation:panelItem 240ms ease-out 16ms both;">
+      <div class="th"><div class="gn">09</div></div>
+      <div class="nd"><img src="panel-ee848cba62061614.png" class="vector" style=";width:22px;height:22px;;pointer-events:none;"></div>
+      <div class="cell r1 got c1"><div class="rar"></div><div class="art"><img src="panel-538f4cfd3f191d18.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×200</div></div>
+      <div class="cell r2 got c2"><div class="rar"></div><div class="art"><img src="panel-5d7b65012b39c37c.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×4</div></div>
+    </div>
+    <div class="col" style="left:544px;;animation:panelItem 240ms ease-out 32ms both;">
+      <div class="th"><div class="gn">10</div></div>
+      <div class="nd"><img src="panel-ee848cba62061614.png" class="vector" style=";width:22px;height:22px;;pointer-events:none;"></div>
+      <div class="cell r3 got c1"><div class="rar"></div><div class="art"><img src="panel-e5b65ba17c3381ef.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+      <div class="cell r3 got c2"><div class="rar"></div><div class="art"><img src="panel-8cc78f5b95756205.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+    </div>
+    <div class="col" style="left:704px;;animation:panelItem 240ms ease-out 48ms both;">
+      <div class="th"><div class="gn">11</div></div>
+      <div class="nd"><img src="panel-ee848cba62061614.png" class="vector" style=";width:22px;height:22px;;pointer-events:none;"></div>
+      <div class="cell r1 got c1"><div class="rar"></div><div class="art"><img src="panel-d9a342430992c8d5.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×48</div></div>
+      <div class="cell r2 got c2"><div class="rar"></div><div class="art"><img src="panel-23dc1ba1c2251bf3.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×2</div></div>
+    </div>
+    <div class="col cur" style="left:864px;;animation:panelItem 240ms ease-out 64ms both;">
+      <div class="th"><div class="gn">12</div></div>
+      <div class="nd"></div>
+      <div class="cell r2 c1"><div class="rar"></div><div class="art"><img src="panel-ca450c1e6b58e7d7.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×20</div></div>
+      <div class="cell r3 c2"><div class="rar"></div><div class="art"><img src="panel-f3eb18239daa0dfd.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×6</div></div>
+      <div class="brk ink"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="col" style="left:1024px;;animation:panelItem 240ms ease-out 80ms both;">
+      <div class="th"><div class="gn">13</div></div>
+      <div class="nd lk"><img src="panel-3a2106de226a2d4f.png" class="vector" style=";width:12px;height:12px;;pointer-events:none;"></div>
+      <div class="cell r1 c1"><div class="rar"></div><div class="art"><img src="panel-5168062232a5a7df.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×64</div></div>
+      <div class="cell r2 c2"><div class="rar"></div><div class="art"><img src="panel-5d7b65012b39c37c.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×6</div></div>
+    </div>
+    <div class="col" style="left:1184px;;animation:panelItem 240ms ease-out 96ms both;">
+      <div class="th"><div class="gn">14</div></div>
+      <div class="nd lk"><img src="panel-3a2106de226a2d4f.png" class="vector" style=";width:12px;height:12px;;pointer-events:none;"></div>
+      <div class="cell r1 c1"><div class="rar"></div><div class="art"><img src="panel-538f4cfd3f191d18.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×300</div></div>
+      <div class="cell r2 c2"><div class="rar"></div><div class="art"><img src="panel-04a19e80fb2f8619.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+    </div>
+    <div class="col" style="left:1344px;;animation:panelItem 240ms ease-out 112ms both;">
+      <div class="th"><div class="gn">15</div><span class="tag">里程碑</span></div>
+      <div class="nd lk"><img src="panel-3a2106de226a2d4f.png" class="vector" style=";width:12px;height:12px;;pointer-events:none;"></div>
+      <div class="cell r3 c1"><div class="rar"></div><div class="art"><img src="panel-e5b65ba17c3381ef.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+      <div class="cell r4 c2"><div class="rar"></div><div class="art"><img src="panel-fb1d48507b26f8a2.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+    </div>
+    <div class="col" style="left:1504px;;animation:panelItem 240ms ease-out 128ms both;">
+      <div class="th"><div class="gn">16</div></div>
+      <div class="nd lk"><img src="panel-3a2106de226a2d4f.png" class="vector" style=";width:12px;height:12px;;pointer-events:none;"></div>
+      <div class="cell r1 c1"><div class="rar"></div><div class="art"><img src="panel-dc26987f314380ae.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×24</div></div>
+      <div class="cell r2 c2"><div class="rar"></div><div class="art"><img src="panel-ca450c1e6b58e7d7.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×30</div></div>
+    </div>
+    <div class="col" style="left:1664px;;animation:panelItem 240ms ease-out 144ms both;">
+      <div class="th"><div class="gn">17</div></div>
+      <div class="nd lk"><img src="panel-3a2106de226a2d4f.png" class="vector" style=";width:12px;height:12px;;pointer-events:none;"></div>
+      <div class="cell r1 c1"><div class="rar"></div><div class="art"><img src="panel-d9a342430992c8d5.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×64</div></div>
+      <div class="cell r3 c2"><div class="rar"></div><div class="art"><img src="panel-cf33f3f0eaa4576f.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+    </div>
+    <div class="col" style="left:1824px;;animation:panelItem 240ms ease-out 160ms both;">
+      <div class="th"><div class="gn">18</div></div>
+      <div class="nd lk"><img src="panel-3a2106de226a2d4f.png" class="vector" style=";width:12px;height:12px;;pointer-events:none;"></div>
+      <div class="cell r1 c1"><div class="rar"></div><div class="art"><img src="panel-538f4cfd3f191d18.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×400</div></div>
+      <div class="cell r3 c2"><div class="rar"></div><div class="art"><img src="panel-d50a5220d4ec69dd.png" class="vector" style=";width:48px;height:48px;;pointer-events:none;"></div><div class="edge"></div><div class="q">×1</div></div>
+    </div>
+  </div>
+  <div class="decor fade-r"></div>
+
+  <!-- 任务 -->
+  <div class="decor mtabs tabs" style="pointer-events:auto;">
+    <div class="tab" data-pick="mis" data-show="mv-d" id="proto2">每日<span class="n">3</span><span class="go"><i></i></span></div>
+    <div class="tab on" data-pick="mis" data-show="mv-w" id="proto3">每周<span class="n">4</span><span class="go"><i></i></span></div>
+    <div class="tab" data-pick="mis" data-show="mv-s" id="proto4">赛季<span class="n">12</span><span class="go"><i></i></span></div>
+  </div>
+
+  <div class="mv off" id="mv-d" data-view="mis">
+    <div class="info row-x"><div class="timer crit"><i></i>今日刷新 05:42:10</div><div class="s">今日 <b>140</b> / 220 XP</div></div>
+    <div class="mhead row-x"><span class="c-t">任务 MISSION</span><span class="c-p">进度 PROGRESS</span><span class="c-x">奖励 REWARD</span><span class="c-a">状态 STATUS</span></div>
+    <div class="mrows theme-dark">
+      <div class="mr row-x can" style="animation:panelItem 200ms ease-out 0ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">修复 1 处受损的机械动力结构</span><span class="wh">生电服</span></div><div class="c-p row-x"><span class="pn"><b>1</b> / 1</span><div class="prog"><i style="width:100%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+80</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb done">已达成</div></div></div>
+      <div class="mr row-x" style="animation:panelItem 200ms ease-out 24ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">在任意服务器在线 30 分钟</span><span class="wh">任意服务器</span></div><div class="c-p row-x"><span class="pn"><b>18</b> / 30 分钟</span><div class="prog"><i style="width:60%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+80</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb wait">进行中</div></div></div>
+      <div class="mr row-x done" style="animation:panelItem 200ms ease-out 48ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">登录终端并完成签到</span><span class="wh">终端</span></div><div class="c-p row-x"><span class="pn"><b>1</b> / 1</span><div class="prog"><i style="width:100%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+60</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb done"><img src="panel-c9d40aeed289fea3.png" class="vector" style=";width:14px;height:14px;;pointer-events:none;">已领取</div></div></div>
+    </div>
+  </div>
+
+  <div class="mv" id="mv-w" data-view="mis">
+    <div class="info row-x"><div class="timer warn"><i></i>本周刷新 2天 06小时</div><div class="s">本周 <b>3,600</b> / 10,000 XP</div></div>
+    <div class="mhead row-x"><span class="c-t">任务 MISSION</span><span class="c-p">进度 PROGRESS</span><span class="c-x">奖励 REWARD</span><span class="c-a">状态 STATUS</span></div>
+    <div class="mrows theme-dark">
+      <div class="mr row-x can" style="animation:panelItem 200ms ease-out 0ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">「穹顶校准」校准 3 座气象信标</span><span class="wh">航空学服</span></div><div class="c-p row-x"><span class="pn"><b>3</b> / 3</span><div class="prog"><i style="width:100%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+300</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb done">已达成</div></div></div>
+      <div class="mr row-x" style="animation:panelItem 200ms ease-out 24ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">驾驶飞艇累计航行 40 km</span><span class="wh">航空学服</span></div><div class="c-p row-x"><span class="pn"><b>26.4</b> / 40 km</span><div class="prog"><i style="width:66%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+250</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb go" data-go="mission.html" id="proto7"><div class="mk"><i></i><b></b></div>前往</div></div></div>
+      <div class="mr row-x" style="animation:panelItem 200ms ease-out 48ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">向协议仓库交付黄铜机壳</span><span class="wh">生电服</span></div><div class="c-p row-x"><span class="pn"><b>41</b> / 64</span><div class="prog"><i style="width:64%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+200</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb go" data-go="mission.html" id="proto8"><div class="mk"><i></i><b></b></div>前往</div></div></div>
+      <div class="mr row-x done" style="animation:panelItem 200ms ease-out 72ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">完成 1 次深空再入并安全着陆</span><span class="wh">航空学服</span></div><div class="c-p row-x"><span class="pn"><b>1</b> / 1</span><div class="prog"><i style="width:100%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+400</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb done"><img src="panel-c9d40aeed289fea3.png" class="vector" style=";width:14px;height:14px;;pointer-events:none;">已领取</div></div></div>
+    </div>
+  </div>
+
+  <div class="mv off" id="mv-s" data-view="mis">
+    <div class="info row-x"><div class="timer"><i></i>赛季剩余 27天 06小时</div><div class="s">已完成 <b>5</b> / 12</div></div>
+    <div class="mhead row-x"><span class="c-t">任务 MISSION</span><span class="c-p">进度 PROGRESS</span><span class="c-x">奖励 REWARD</span><span class="c-a">状态 STATUS</span></div>
+    <div class="mrows theme-dark">
+      <div class="mr row-x can" style="animation:panelItem 200ms ease-out 0ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">累计获得 5,000 协议积分</span><span class="wh">任意服务器</span></div><div class="c-p row-x"><span class="pn"><b>5,000</b> / 5,000</span><div class="prog"><i style="width:100%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+800</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb done">已达成</div></div></div>
+      <div class="mr row-x" style="animation:panelItem 200ms ease-out 24ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">赛季主线「冰原航标」第三章</span><span class="wh">航空学服</span></div><div class="c-p row-x"><span class="pn"><b>2</b> / 5 节</span><div class="prog"><i style="width:40%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+1,200</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb go" data-go="mission.html" id="proto10"><div class="mk"><i></i><b></b></div>前往</div></div></div>
+      <div class="mr row-x" style="animation:panelItem 200ms ease-out 48ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">在铜绿星建立 1 座前哨站</span><span class="wh">生电服 · 铜绿星</span></div><div class="c-p row-x"><span class="pn"><b>0</b> / 1</span><div class="prog"><i style="width:0%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+1,000</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb go" data-go="mission.html" id="proto11"><div class="mk"><i></i><b></b></div>前往</div></div></div>
+      <div class="mr row-x done" style="animation:panelItem 200ms ease-out 72ms both;"><i class="bar"></i><div class="c-t row-x"><span class="tt">完成 10 次跨服联合试航</span><span class="wh">航空学服 / 生电服</span></div><div class="c-p row-x"><span class="pn"><b>10</b> / 10</span><div class="prog"><i style="width:100%;"></i></div></div><div class="c-x row-x"><span class="tag gain">+1,500</span><span class="xp">XP</span></div><div class="c-a row-x"><div class="mb done"><img src="panel-c9d40aeed289fea3.png" class="vector" style=";width:14px;height:14px;;pointer-events:none;">已领取</div></div></div>
+    </div>
+  </div>
+
+  <!-- 下一里程碑 -->
+  <div class="decor ms col-y">
+    <div class="row-x hd"><div class="crumb"><span class="sl">//</span>NEXT MILESTONE · <b>下一里程碑</b></div><div class="grow"></div><div class="lv">LV 15</div></div>
+    <div class="ph">
+      <img src="panel-7c47537946bee74a.png" class="vector" style=";width:440px;height:110px;;pointer-events:none;">
+      <div class="lbl">涂装占位 · LIVERY PLACEHOLDER</div>
+      <i class="rar"></i>
+    </div>
+    <div class="row-x nm"><b>「霜穹」机体涂装</b><span class="tag line">进阶 · ★6</span></div>
+    <div class="row-x rq"><span>还需 <b>3</b> 级 · 约 <b>4,760</b> XP</span><div class="grow"></div><div class="prog"><i style="width:21%;"></i></div></div>
+  </div>
+
+  <div class="shell-foot">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    
+    <div class="hint"><span class="key">Tab</span>切换任务分类</div>
+    
+    <div class="grow"></div>
+    <div class="sys">PROTOCOL PASS   /   PREVIEW</div>
+  </div>
+
+  
+</div>
+</body></html>

@@ -1,0 +1,16 @@
+<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false"><meta name="aui-mouse-events" content="intercept">
+<style>
+@font-face{font-family:AGTech;src:url("spacegrotesk-medium.ttf")}
+html,body,#liveRoot{position:absolute;left:0;top:0;margin:0;width:100%;height:100%;overflow:hidden}
+body{background-color:#191919;font-family:"Microsoft YaHei",sans-serif}
+.agText{display:flex;align-items:center;overflow:hidden;pointer-events:none}
+.hot{cursor:pointer;transition:background-color 140ms ease-out}
+.hot:hover{background-color:rgba(250,220,0,.13);border-bottom:4px solid #fcea00}
+.hot:active{background-color:rgba(250,220,0,.3)}
+.stagger{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:liftIn 225ms ease-out both}
+.stagger .hot{pointer-events:auto}
+@keyframes liftIn{from{transform:translateY(10px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@keyframes softFocus{from{transform:scale(.95);opacity:.6}to{transform:scale(1);opacity:1}}
+@keyframes fadeArt{from{opacity:.7}to{opacity:1}}
+@keyframes growRail{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+</style></head><body><div id="liveRoot"></div></body></html>

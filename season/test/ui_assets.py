@@ -70,3 +70,82 @@ if len(sys.argv) > 1:
             if file.is_file():
                 assert jar.read(file.relative_to(root).as_posix()) == file.read_bytes(), file
 print("PASS", len(page.ids), "unique AUI controls and resource bindings")
+
+hub=Controls("orbit.html")
+assert {"launch","close","mail","pause","notice",*(f"tile{i}" for i in range(8))} <= hub.ids.keys()
+field=json.loads((ui/"field.json").read_text(encoding="utf8"))
+assert {"chunk","tech","radar","dungeon"} <= field.keys()
+for key,panel in field.items():
+    ids=re.findall(r'id="([^"]+)"',panel["doc"])
+    assert len(ids)==len(set(ids)) and "agBack" in ids,key
+    assert set(x for x in ids if x.startswith("ref"))=={f"ref{i}" for i in range(len(panel["actions"]))},key
+    assert all((ui/file).is_file() for file in re.findall(r'src="([^"]+)"',panel["doc"]))
+    if key in ("radar","dungeon"):assert "radarTerrain" in ids
+    if key=="chunk":assert len({v for k,v in panel["actions"] if k=="ck"})==49
+print("PASS hub and",len(field),"field panel states")
+
+panels=json.loads((ui/"panels.json").read_text(encoding="utf8"))
+for name, entries in panels.items():
+    doc=Controls(name+".html")
+    assert {e[0] for e in entries} <= doc.ids.keys(),name
+    for e in entries:
+        if e[5] and e[5]!="none":assert e[5] in doc.ids,(name,e)
+    if name=="store":
+        assert len([e for e in entries if e[4]=="card"])==17
+        assert {"wallet","balance","d-ix","realName","realPrice","pay","pay-cn","pay-v","sync"}<=doc.ids.keys()
+    if name=="settings":assert {"apply","revert","pend-n","val-ds-hud","val-ds-esc","resolution","pv-s","pv-a","pv-m"}<=doc.ids.keys()
+    print("PASS",name,len(entries),"bindings")
+
+settings=Controls("settings.html")
+for row in panels["settings"]:
+    if row[4]!="row":continue
+    id=row[5][3:]
+    assert "val-ds-"+id in settings.ids,id
+    if "sw-"+id not in settings.ids:
+        assert {"slide-"+id,"quickFill-"+id,"dec-"+id,"inc-"+id} <= settings.ids.keys(),id
+assert {"nativeLink","resolution","sw-take","ds-take","val-ds-take"} <= settings.ids.keys()
+assert "questBack" in page.ids
+print("PASS settings switches, steppers, native fallback and mission navigation")
+
+catalog=Controls("browser.html")
+assert {"caption","original","navBack","navDone","meter","itemCount"}<=catalog.ids.keys()
+for i in range(10):
+    assert {k+str(i) for k in ("row","seq","text","left","right","track","fill")}<=catalog.ids.keys()
+assert {"catalogLink","nativeLink"}<=settings.ids.keys()
+assert {"openPass","tile4"}<=hub.ids.keys()
+assert "activity" in field
+assert {v for k,v in field["activity"]["actions"] if k=="atab"}=={"a1","a2","a3","a4"}
+assert all(("eventLink" in str(field[k]["actions"]) and "PROTOCOL PASS" not in field[k]["doc"]) for k in ("a1","a2","a3","a4"))
+assert "REWARD TRACK" in (ui/"pass.html").read_text(encoding="utf8")
+print("PASS full settings browser, independent event tabs and protocol pass")
+
+graphics=Controls("graphics.html")
+assert {"apply","undo","native","scrollRowsBar","scrollNavBar"}<=graphics.ids.keys()
+for i in range(9):
+    assert {k+str(i) for k in ("opt","minus","plus","slider","progress","value")}<=graphics.ids.keys()
+assert "passArt" in Controls("pass.html").ids
+assert all('id="eventArt"' in field[k]["doc"] for k in ("activity","a1","a2","a3","a4"))
+print("PASS graphics controls and season art slots")
+
+assert {"scrollRows","keyFilters","filter1","filter2","resetFilter","row10"}<=catalog.ids.keys()
+assert {"scrollRows","scrollNav","nav8","opt9"}<=graphics.ids.keys()
+assert {"missionRows","item5"}<=Controls("terminal.html").ids.keys()
+assert all('eventReveal' in field[k]["doc"] for k in ("activity","a1","a2","a3","a4"))
+print("PASS continuous scrolling, keyboard filters and event backgrounds")
+
+for panel in (catalog,graphics,Controls("terminal.html")):
+    assert not {"prev","next","priorGroup","nextGroup","pageNo","paging"} & panel.ids.keys()
+
+translation=json.loads((ui.parents[2]/"afterglow_ui/lang/zh_cn.json").read_text(encoding="utf8"))
+assert len([k for k in translation if k.startswith("sodium.options.") and k.endswith(".tooltip")])>=33
+assert all(all(f'eventThumb{i}' in field[k]["doc"] for i in range(4)) for k in ("activity","a1","a2","a3","a4"))
+print("PASS Sodium Chinese tooltips and event thumbnails")
+
+for i in range(4):
+    asset=f"event-icon-{i}.png"
+    assert asset in field["activity"]["doc"]
+    png=(ui/asset).read_bytes()
+    assert png[12:16]==b"IHDR" and png[25]==6 and int.from_bytes(png[16:20],"big")==48
+for rule in ("eventReveal","eventExit","eventTitle","eventPick","eventCard"):
+    assert "@keyframes "+rule in (ui/"terminal.html").read_text("utf8")
+print("PASS RGBA task icons and event transition keyframes")
