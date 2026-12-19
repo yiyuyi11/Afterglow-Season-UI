@@ -4,7 +4,6 @@ import java.util.*;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.client.JourneyMapPlugin;
-import journeymap.api.v2.client.display.Context;
 import journeymap.api.v2.client.display.MarkerOverlay;
 import journeymap.api.v2.client.display.PolygonOverlay;
 import journeymap.api.v2.client.event.FullscreenRenderEvent;
@@ -30,7 +29,6 @@ public final class JourneyMapCompat implements IClientPlugin {
     private static final ResourceLocation BEACON_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/map/endfield_beacon.png");
     private static volatile IClientAPI api;
     private static volatile boolean hidOnce = false;
-    private static volatile boolean topoApplied = false;
 
     @Override
     public String getModId() {
@@ -56,14 +54,6 @@ public final class JourneyMapCompat implements IClientPlugin {
     private static void renderEndfieldFrame(FullscreenRenderEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (!topoApplied) {
-            topoApplied = true;
-            try {
-                Object fs = event.getFullscreen();
-                fs.getClass().getMethod("updateMapType", Context.MapType.class, Integer.class, ResourceKey.class)
-                    .invoke(fs, Context.MapType.Topo, null, mc.level.dimension());
-            } catch (Throwable ignored) {}
-        }
         GuiGraphics gg = event.getGraphics();
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
@@ -92,8 +82,9 @@ public final class JourneyMapCompat implements IClientPlugin {
         gg.drawString(mc.font, title, bx + 9, by + 5, 0xFFF0F2F5, false);
         gg.drawString(mc.font, sub, bx + 9, by + 16, 0xFFE9F93B, false);
 
-        // Top-right subtle Endfield hotkey legend (clear of JourneyMap's bottom toolbar)
-        String hint = "[J] 关闭地图   [B] 新建信标   [滚轮] 缩放";
+        // Top-right subtle Endfield hotkey legend (clear of JourneyMap's bottom toolbar), from the player's own bindings
+        String hint = "[" + JourneyMapBridge.keyName(JourneyMapBridge.fullscreenKey(), "J") + "] 关闭地图   ["
+            + JourneyMapBridge.keyName(JourneyMapBridge.waypointKey(), "B") + "] 新建信标   [滚轮] 缩放";
         int hw = mc.font.width(hint) + 14;
         int hx = w - hw - 18, hy = 16;
         gg.fill(hx, hy, hx + hw, hy + 16, panelBg);
@@ -116,6 +107,16 @@ public final class JourneyMapCompat implements IClientPlugin {
         try {
             if (a.minimapEnabled()) a.toggleMinimap(false);
             hidOnce = true;
+        } catch (Throwable ignored) {}
+    }
+
+    /** Shows JourneyMap's minimap again after ensureNativeHidden(), e.g. while the Afterglow HUD is switched off. */
+    static void restoreNative() {
+        var a = api;
+        if (a == null || !hidOnce) return;
+        try {
+            if (!a.minimapEnabled()) a.toggleMinimap(true);
+            hidOnce = false;
         } catch (Throwable ignored) {}
     }
 

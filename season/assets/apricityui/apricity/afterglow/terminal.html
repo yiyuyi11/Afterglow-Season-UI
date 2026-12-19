@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser"></head>
+<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"><meta name="aui-mouse-events" content="intercept"></head>
 <body>
 <div id="quests" class="full">
   <svg style="image-rendering:high-quality;position:absolute;top:72px;left:37.5%;width:25%;height:48px;transform-origin:50% 50%;transform:scale(4);pointer-events:none;opacity:0.2;" viewBox="0 0 1200 100" preserveAspectRatio="none" fill="none"><path d="M0,78 C180,42 360,88 580,50 C780,14 980,72 1200,32" stroke="#ffffff" data-design-width="0.8" stroke-width="1.3" opacity="0.615385"/><path d="M0,90 C210,55 390,96 610,60 C820,26 1010,80 1200,46" stroke="#ffffff" data-design-width="0.6" stroke-width="1.3" opacity="0.461538"/></svg>
@@ -75,7 +75,7 @@
   <div class="shophead">
     <div class="flex"><div class="section"><span class="muted">//  </span>采购中心</div><span class="grow"></span>
     <div class="balance flex">协议积分　<span class="lime" id="pts"></span>　+</div><div class="balance" id="ingot">源石锭  250  +</div>
-    <div class="link" id="tasks">任务  O</div><div class="close" id="quit">×</div></div>
+    <div class="link" id="tasks">任务  I</div><div class="close" id="quit">×</div></div>
     <div class="pills flex"><span class="key">Q</span><div id="tab0" class="pill">赛季兑换所</div><div id="tab1" class="pill">源石交易所</div><div id="tab2" class="pill">讨伐军需库</div><div id="tab3" class="pill">副本词缀所</div><div id="tab4" class="pill">信用交易所</div><span class="key">E</span></div>
   </div>
   <div class="market">
@@ -250,8 +250,8 @@ svg,canvas,img{image-rendering:high-quality;}
   100% { opacity: 1; transform: translateY(0px); }
 }
 @keyframes efRadarPitch { 
-  0% { opacity: 0; transform: perspective(1800px) rotateX(54deg) scale(0.8); }
-  100% { opacity: 1; transform: perspective(1800px) rotateX(0deg) scale(1); }
+  0% { opacity: 0; transform: translateY(36px) scale(0.8, 0.48); }
+  100% { opacity: 1; transform: translateY(0px) scale(1, 1); }
 }
 @keyframes efTileFlash { 
   0% { opacity: 0; transform: scale(0.96); }
@@ -283,9 +283,9 @@ svg,canvas,img{image-rendering:high-quality;}
   100% { opacity: 0; transform: translateY(110vh); }
 }
 @keyframes trYellowSlash { 
-  0% { opacity: 0; transform: translateX(-110%) skewX(-18deg); }
+  0% { opacity: 0; transform: translateX(-110%); }
   35% { opacity: 0.85; }
-  100% { opacity: 0; transform: translateX(120%) skewX(-18deg); }
+  100% { opacity: 0; transform: translateX(120%); }
 }
 @keyframes trRadarPulse { 
   0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.18); }
@@ -338,7 +338,7 @@ svg,canvas,img{image-rendering:high-quality;}
   }
   .fx-close-veil {
     position: absolute; inset: 0;
-    background: radial-gradient(circle at center, transparent 30%, rgba(12, 14, 18, 0.75) 100%);
+    background-image: linear-gradient(90deg, rgba(12, 14, 18, 0.5) 0%, rgba(12, 14, 18, 0) 30%, rgba(12, 14, 18, 0) 70%, rgba(12, 14, 18, 0.5) 100%), linear-gradient(180deg, rgba(12, 14, 18, 0.5) 0%, rgba(12, 14, 18, 0) 30%, rgba(12, 14, 18, 0) 70%, rgba(12, 14, 18, 0.5) 100%);
     animation: trCloseFade 300ms ease-out forwards;
   }
   

@@ -16,6 +16,11 @@ final class Suite {
     private final Document doc;
     private final Element stage,fx;
     private final JsonObject layouts,effects;
+    /** original.json parsed once and shared by every terminal; cleared by the resource reload listener. */
+    private static JsonObject source;
+    private static boolean missing;
+    /** Inline entrance animations (finite iteration count). Infinite decorative loops are kept. */
+    private static final java.util.regex.Pattern ENTRANCE=java.util.regex.Pattern.compile("animation:(?![^;\"]*infinite)[^;\"]*;");
     private final String[] pages={"radar","activity","gacha","tech","chunk","hud","quest","shop"};
     private String screen="",subView="",tech="t1",pool="gp1",quest="q1",tracked="q1";
     private final Map<String,Integer> cells=new HashMap<>();
@@ -23,19 +28,34 @@ final class Suite {
     private final Map<String,Boolean> perms=new HashMap<>();
     private final int[] bought={0,1,0};
     private int tokens=6500,points=2400;
+    private boolean entrance;
+    private final boolean ready;
     Suite(Document doc){
         this.doc=doc;
         stage=doc.getElementById("sourceStage");
         fx=doc.getElementById("sourceFx");
-        try(var in=Minecraft.getInstance().getResourceManager().openAsReader(
-          net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/original.json"))){
-            var root=JsonParser.parseReader(in).getAsJsonObject();
-            layouts=root.getAsJsonObject("layouts");effects=root.getAsJsonObject("fx");
-        }catch(java.io.IOException ex){throw new IllegalStateException(ex);}
+        var root=source();
+        ready=root!=null;
+        layouts=ready?root.getAsJsonObject("layouts"):new JsonObject();effects=ready?root.getAsJsonObject("fx"):new JsonObject();
         cells.put("3,3",2);cells.put("3,4",2);cells.put("4,3",2);cells.put("2,3",1);cells.put("4,4",1);
         perms.put("container",true);perms.put("autoRally",true);
-        doc.getElementById("suite").addEventListener("click",e->open(0));
+        var link=doc.getElementById("suite");
+        if(ready)link.addEventListener("click",e->open(0));else link.setClassName("off");
     }
+    /** Null when a resource pack removed or broke original.json: that only disables the preview pages (logged once per reload). */
+    private static JsonObject source(){
+        if(source!=null||missing)return source;
+        try(var in=Minecraft.getInstance().getResourceManager().openAsReader(
+          net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/original.json"))){
+            if(JsonParser.parseReader(in) instanceof JsonObject root&&root.get("layouts") instanceof JsonObject&&root.get("fx") instanceof JsonObject)return source=root;
+            AfterglowUI.LOG.warn("[Afterglow UI] original.json has no layouts/fx, design preview disabled");
+        }catch(java.io.IOException|RuntimeException ex){
+            AfterglowUI.LOG.warn("[Afterglow UI] original.json unavailable, design preview disabled",ex);
+        }
+        missing=true;
+        return null;
+    }
+    static void clearCache(){source=null;missing=false;}
     static String location(){
         var p=Minecraft.getInstance().player;
         if(p==null)return "";
@@ -51,7 +71,14 @@ final class Suite {
         String name=Component.translatable("biome."+key.getNamespace()+"."+key.getPath()).getString();
         return "区域测绘 · "+name;
     }
+    /** Radar footer hint. The full-map key is JourneyMap's own binding and is shown only when JourneyMap is installed. */
+    private static String radarHint(){
+        var map=JourneyMapBridge.fullscreenKey();
+        return map==null?"Shift+ESC 原版暂停":"Shift+ESC 原版暂停 · "+map.getTranslatedKeyMessage().getString()+" 全屏地图";
+    }
+    boolean ready(){return ready;}
     boolean active(){return !screen.isEmpty();}
+    boolean isRadar(){return screen.equals("radar");}
     boolean isPage(int i){return i>=0 && i<pages.length && screen.equals(pages[i]) && !subView.equals("dungeon");}
     boolean isDungeon(){return screen.equals("radar") && subView.equals("dungeon");}
     void leave(){
@@ -60,19 +87,25 @@ final class Suite {
         stage.setClassName("off");fx.setClassName("off");
         doc.getElementById("terminalFoot").setClassName("foot flex");
     }
-    void openDungeon(){page("radar");subView="dungeon";show("dungeon");}
-    void open(int i){subView="";page(pages[i]);}
-    private void page(String name){
-        screen=name;
+    void openDungeon(){if(ready){subView="dungeon";page("radar","dungeon");}}
+    void open(int i){if(ready){subView="";page(pages[i]);}}
+    private void page(String name){page(name,name);}
+    /** Entrance animations and the transition overlay play only when the page actually changes. */
+    private void page(String name,String layout){
+        boolean fresh=!name.equals(screen);
+        screen=name;entrance=fresh;
         if(name.equals("tech"))tech="t1";
         if(name.equals("gacha"))pool="gp1";
         if(name.equals("quest"))quest="q1";
         for(String id:List.of("quests","store","terminalFoot"))doc.getElementById(id).setClassName("off");
         stage.setClassName("source");fx.setClassName("source");
-        show(name);
-        fx.setInnerHTML(effects.get(name).getAsString());doc.markDirty(7);
+        show(layout);
+        var transition=effects.get(name);
+        if(fresh&&transition!=null)fx.setInnerHTML(transition.getAsString());
+        doc.markDirty(7);
     }
     private void show(String key){
+        boolean animate=entrance;entrance=false;
         var layout=layouts.getAsJsonObject(key);
         if(layout==null)return;
         String html=layout.get("doc").getAsString()
@@ -90,7 +123,7 @@ final class Suite {
             String loc=location();
             if(!loc.isEmpty())html=html.replace("X -4280 Z 1920 · 18人讨伐中",loc);
             html=html.replace("裂谷盆地 · 冰核巨构",biomeTitle())
-                .replace("pauseScreenMode = ENDFIELD_RADAR","Shift+ESC 原版暂停 · J 全屏地图");
+                .replace("pauseScreenMode = ENDFIELD_RADAR",radarHint());
             // Strip leftover static prototype polygon, beam, fake arrow, and fake contours inside radar SVG
             html=html.replaceAll("<path d=\"M(?:12,235|18,256|26,278)[^>]*></path>","")
                 .replaceAll("<polygon points=\"145,58[^>]*></polygon>","")
@@ -121,6 +154,8 @@ final class Suite {
             html=injectParentId(html,"集结传送","esc_cta",2);
             html=injectParentId(html,"启动副本协议","esc_cta",2);
         }
+        // Re-rendering the same page after a click must not slide every element in again.
+        if(!animate)html=ENTRANCE.matcher(html).replaceAll("");
         stage.setInnerHTML(html);
         if(screen.equals("radar")){
             bindExtra("esc_opt",()->{var mc=Minecraft.getInstance();mc.setScreen(new OptionsScreen(mc.screen,mc.options));});

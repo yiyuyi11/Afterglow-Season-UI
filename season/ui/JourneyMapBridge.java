@@ -1,6 +1,8 @@
 package dev.afterglow.ui;
 
 import java.util.*;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -31,9 +33,34 @@ final class JourneyMapBridge {
         if (isAvailable()) JourneyMapCompat.applyMinimapMode(takeOver);
     }
 
+    /** With the takeover on, JourneyMap's own minimap is hidden while the HUD is shown and restored while it is switched off. */
     static void syncMinimap(boolean hudActive) {
-        if (!isAvailable()) return;
-        if (takeOverMinimap && hudActive) JourneyMapCompat.ensureNativeHidden();
+        if (!isAvailable() || !takeOverMinimap) return;
+        if (hudActive) JourneyMapCompat.ensureNativeHidden();
+        else JourneyMapCompat.restoreNative();
+    }
+
+    private static KeyMapping fullscreenKey, waypointKey;
+
+    /** JourneyMap's "show/hide fullscreen map" binding (default J), or null without JourneyMap. */
+    static KeyMapping fullscreenKey() {
+        return fullscreenKey != null ? fullscreenKey : (fullscreenKey = key("key.journeymap.map_toggle_alt"));
+    }
+
+    /** JourneyMap's "create waypoint (at cursor)" binding used on the fullscreen map (default B), or null without JourneyMap. */
+    static KeyMapping waypointKey() {
+        return waypointKey != null ? waypointKey : (waypointKey = key("key.journeymap.fullscreen_create_waypoint"));
+    }
+
+    /** Bound key of a mapping for on-screen hints, or the fallback when the mapping is missing. */
+    static String keyName(KeyMapping key, String fallback) {
+        return key == null ? fallback : key.getTranslatedKeyMessage().getString();
+    }
+
+    private static KeyMapping key(String name) {
+        if (!isAvailable()) return null;
+        for (KeyMapping k : Minecraft.getInstance().options.keyMappings) if (k.getName().equals(name)) return k;
+        return null;
     }
 
     static boolean openFullscreenMap() {

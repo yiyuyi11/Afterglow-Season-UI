@@ -1,6 +1,7 @@
 package dev.afterglow.ui;
 
 import com.google.gson.*;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.*;
 import java.util.StringJoiner;
 import com.sighs.apricityui.init.Document;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 @Mod(value="afterglow_ui",dist=Dist.CLIENT)
 public final class AfterglowUI {
+    static final org.slf4j.Logger LOG=com.mojang.logging.LogUtils.getLogger();
     private final KeyMapping open=new KeyMapping("赛季终端",KeyConflictContext.IN_GAME,
         com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,77,"Afterglow");
     private final KeyMapping purchase=new KeyMapping("采购中心",KeyConflictContext.IN_GAME,
@@ -33,7 +35,7 @@ public final class AfterglowUI {
     private final KeyMapping radar=new KeyMapping("探索 HUD",KeyConflictContext.IN_GAME,
         com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,86,"Afterglow");
     private boolean openShop;private int entry=-1;
-    private long openFallbackAt;
+    private long openFallbackAt, nextRequest;
     private static boolean escOpensTerminal=true;
     private static boolean bypassPauseOnce=false;
     static float minimapScale=1.0f;
@@ -42,8 +44,8 @@ public final class AfterglowUI {
     private final KeyMapping zoomIn=bind("小地图比例放大",93), zoomOut=bind("小地图比例缩小",92);
     private static final Path CONFIG_PATH=Path.of("config","afterglow-ui.json");
     private static String tracked="";
-    private final KeyMapping chat=bind("聊天",72), boss=bind("讨伐雷达",298), dungeon=bind("副本雷达",299);
-    private final FlightHud hud=new FlightHud(this::navigate,tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
+    private final KeyMapping chat=bind("聊天",72), boss=bind("讨伐雷达",298), dungeon=bind("副本雷达",299), pointer=bind("指针",342);
+    private final FlightHud hud=new FlightHud(this::navigate,pointer,tabs[2],tabs[3],quests,chat,purchase,tabs[1],tabs[0],boss,dungeon,open);
     private Document toast;
     private long expires;
     private static void loadConfig(){
@@ -71,13 +73,14 @@ public final class AfterglowUI {
     public AfterglowUI(IEventBus bus){
         loadConfig();
         SeasonPanel.display=this::receive;
-        bus.addListener((RegisterKeyMappingsEvent e)->{e.register(chat);e.register(boss);e.register(dungeon);e.register(open);e.register(radar);e.register(purchase);e.register(quests);e.register(mapGrow);e.register(mapShrink);e.register(zoomIn);e.register(zoomOut);for(var k:tabs)e.register(k);});
+        bus.addListener((RegisterKeyMappingsEvent e)->{e.register(chat);e.register(boss);e.register(dungeon);e.register(pointer);e.register(open);e.register(radar);e.register(purchase);e.register(quests);e.register(mapGrow);e.register(mapShrink);e.register(zoomIn);e.register(zoomOut);for(var k:tabs)e.register(k);});
+        bus.addListener((RegisterClientReloadListenersEvent e)->e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)rm->{Suite.clearCache();Terminal.clearCache();}));
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::screenOpening);
         NeoForge.EVENT_BUS.addListener(this::clientCommands);
         NeoForge.EVENT_BUS.addListener(hud::layer);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,hud::message);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";hud.logout();openShop=false;entry=-1;bypassPauseOnce=false;});
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e)->{hide();tracked="";hud.logout();openShop=false;entry=-1;bypassPauseOnce=false;openFallbackAt=nextRequest=0;});
     }
     private void clientCommands(RegisterClientCommandsEvent e){
         e.getDispatcher().register(Commands.literal("agui")
@@ -113,19 +116,20 @@ public final class AfterglowUI {
                 .then(Commands.argument("zoom",com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.5f,2.5f))
                     .executes(ctx->setMapZoom(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx,"zoom"))))));
     }
-    private static int setMapZoom(float z){
+    static String key(KeyMapping k){return k.getTranslatedKeyMessage().getString();}
+    private int setMapZoom(float z){
         minimapZoom=Math.max(0.5f,Math.min(2.5f,Math.round(z*20f)/20f));
         saveConfig();
         var p=Minecraft.getInstance().player;
         int radius=(int)Math.round(46.0/minimapZoom);
-        if(p!=null)p.displayClientMessage(Component.literal(String.format("[小地图] 地图比例 %.2fx（视野半径 %d 格，] / \\ 实时缩放）",minimapZoom,radius)),true);
+        if(p!=null)p.displayClientMessage(Component.literal(String.format("[小地图] 地图比例 %.2fx（视野半径 %d 格，%s / %s 实时缩放）",minimapZoom,radius,key(zoomIn),key(zoomOut))),true);
         return 1;
     }
-    private static int setMapSize(float s){
+    private int setMapSize(float s){
         minimapScale=Math.max(0.7f,Math.min(1.6f,Math.round(s*20f)/20f));
         saveConfig();
         var p=Minecraft.getInstance().player;
-        if(p!=null)p.displayClientMessage(Component.literal(String.format("[小地图] 尺寸 %.0f%%（PageUp / PageDown 实时调整）",minimapScale*100f)),true);
+        if(p!=null)p.displayClientMessage(Component.literal(String.format("[小地图] 尺寸 %.0f%%（%s / %s 实时调整）",minimapScale*100f,key(mapGrow),key(mapShrink))),true);
         return 1;
     }
     static void openVanillaPause(Minecraft mc){
@@ -137,29 +141,34 @@ public final class AfterglowUI {
         if(bypassPauseOnce){bypassPauseOnce=false;return;}
         var mc=Minecraft.getInstance();
         if(!escOpensTerminal || mc.player==null || mc.level==null)return;
+        // Only a real in-game Esc press: never the focus-loss auto pause, a return from Options/Advancements/Stats,
+        // F3+Esc or Shift+Esc, which all keep the vanilla pause screen.
+        if(e.getCurrentScreen()!=null || !mc.isWindowActive())return;
         long win=mc.getWindow().getWindow();
-        boolean shift=com.mojang.blaze3d.platform.InputConstants.isKeyDown(win,340)
-            || com.mojang.blaze3d.platform.InputConstants.isKeyDown(win,344);
-        if(shift)return;
-        e.setCanceled(true);
-        openShop=false;entry=0;
-        requestOrPreview(mc);
+        if(!InputConstants.isKeyDown(win,256) || InputConstants.isKeyDown(win,292)
+            || InputConstants.isKeyDown(win,340) || InputConstants.isKeyDown(win,344))return;
+        if(requestOrPreview(mc,false,0))e.setCanceled(true);
     }
     private void navigate(int icon){
         var mc=Minecraft.getInstance();
         if(mc.player==null)return;
-        openShop=icon==4;
-        entry=switch(icon){case 0->3;case 1->4;case 5->2;case 6->1;case 7,9->0;case 8->6;default->-1;};
-        requestOrPreview(mc);
+        requestOrPreview(mc,icon==4,switch(icon){case 0->3;case 1->4;case 5->2;case 6->1;case 7,9->0;case 8->6;default->-1;});
     }
-    private void requestOrPreview(Minecraft mc){
+    /** Asks the hub for a snapshot (or opens the offline preview). False when throttled: at most one /season per second. */
+    private boolean requestOrPreview(Minecraft mc,boolean market,int page){
+        if(openFallbackAt!=0)return true;
+        long now=System.nanoTime();
+        if(now<nextRequest)return false;
+        nextRequest=now+1_000_000_000L;
+        openShop=market;entry=page;
         var con=mc.getConnection();
         if(con!=null && con.hasChannel(SeasonPanel.TYPE) && con.getCommands().getRoot().getChild("season")!=null){
-            openFallbackAt=System.nanoTime()+1_200_000_000L;
+            openFallbackAt=now+1_200_000_000L;
             con.sendCommand("season");
         }else{
             openOfflineTerminal(mc);
         }
+        return true;
     }
     private void openOfflineTerminal(Minecraft mc){
         openFallbackAt=0;
@@ -175,7 +184,7 @@ public final class AfterglowUI {
         stub.add("rows",new JsonArray());
         boolean market=openShop;int map=entry;
         openShop=false;entry=-1;
-        mc.setScreen(new Terminal(stub,market,map,hud,true));
+        mc.setScreen(new Terminal(stub,market,map,hud,Terminal.preview(),this));
     }
     private boolean wasAlt;
     private void hide(){if(toast!=null){toast.remove();toast=null;}}
@@ -191,16 +200,14 @@ public final class AfterglowUI {
         while(zoomIn.consumeClick()){setMapZoom(minimapZoom+0.25f);}
         while(zoomOut.consumeClick()){setMapZoom(minimapZoom-0.25f);}
         if(radar.consumeClick())hud.enabled=!hud.enabled;
-        boolean alt=com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(),342);
+        boolean alt=FlightHud.held(pointer);
         hud.input(mc,alt&&!wasAlt&&mc.isWindowActive(),chat.consumeClick());
         wasAlt=alt;
         hud.tick(mc,tracked);
         boolean market=purchase.consumeClick();
         int page=dungeon.consumeClick()?6:(open.consumeClick()||boss.consumeClick())?0:-1;
         for(int i=0;i<tabs.length;i++)if(tabs[i].consumeClick())page=i+1;
-        if((quests.consumeClick()||market||page>=0) && mc.screen==null){
-            openShop=market;entry=page;requestOrPreview(mc);
-        }
+        if((quests.consumeClick()||market||page>=0) && mc.screen==null)requestOrPreview(mc,market,page);
         if(mc.screen instanceof Terminal t)t.timeout();
     }
     private void receive(String json){
@@ -213,7 +220,7 @@ public final class AfterglowUI {
         hide();
         if(mc.screen instanceof Terminal t){t.update(data);return;}
         if(data.get("op").getAsString().equals("status") && mc.screen==null){
-            mc.setScreen(new Terminal(data,openShop,entry,hud,false));openShop=false;entry=-1;return;
+            mc.setScreen(new Terminal(data,openShop,entry,hud,false,this));openShop=false;entry=-1;return;
         }
         if(mc.screen!=null || mc.options.hideGui)return;
         toast=Document.create("afterglow/season.html");
@@ -223,10 +230,13 @@ public final class AfterglowUI {
         toast.markDirty(7);expires=System.nanoTime()+8_000_000_000L;
     }
     public static final class Terminal extends ApricityScreen {
-        private final JsonObject reference;
+        /** sample.json, parsed once per resource load. */
+        private static JsonObject reference;
+        private static boolean referenceMissing;
         private JsonObject data;
         private Document bound;
-        private boolean store,sample,confirm;
+        private long boundGen;
+        private boolean store,sample,confirm,stale;
         private String sampleTrack="q1";
         private int cat,tab,shelf,selected,page;
         private long pending;
@@ -235,49 +245,71 @@ public final class AfterglowUI {
                              String objective,String timer,String[] rewards){}
         private final java.util.List<Quest> list=new java.util.ArrayList<>();
         private final FlightHud playerHud;
+        private final AfterglowUI keys;
         private Suite suite;
         private int firstRadar;
         private boolean enteredViaSuite;
-        Terminal(JsonObject data,boolean market,int map,FlightHud playerHud,boolean offlinePreview){
-            super("afterglow/terminal.html");this.playerHud=playerHud;this.data=data;store=market;firstRadar=map;sample=offlinePreview;enteredViaSuite=map>=0;setPauseGame(false);setShowDefaultBackground(false);
-            try(var input=Minecraft.getInstance().getResourceManager().openAsReader(
-                    net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/sample.json"))){
-                reference=JsonParser.parseReader(input).getAsJsonObject();
-            }catch(java.io.IOException ex){throw new IllegalStateException(ex);}
+        Terminal(JsonObject data,boolean market,int map,FlightHud playerHud,boolean offlinePreview,AfterglowUI keys){
+            super("afterglow/terminal.html");this.playerHud=playerHud;this.keys=keys;this.data=data;store=market;firstRadar=map;sample=offlinePreview;enteredViaSuite=map>=0;setPauseGame(false);setShowDefaultBackground(false);
         }
+        static void clearCache(){reference=null;referenceMissing=false;}
+        /** A resource pack that removes or breaks sample.json only disables the design preview (logged once per reload). */
+        private static JsonObject reference(){
+            if(reference==null){
+                try(var input=Minecraft.getInstance().getResourceManager().openAsReader(
+                        net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/sample.json"))){
+                    reference=JsonParser.parseReader(input).getAsJsonObject();
+                }catch(java.io.IOException|RuntimeException ex){
+                    LOG.warn("[Afterglow UI] sample.json unavailable, design preview disabled",ex);
+                    referenceMissing=true;
+                    reference=JsonParser.parseString("{\"quests\":[],\"offers\":[{\"limit\":0},{\"limit\":0},{\"limit\":0}]}").getAsJsonObject();
+                }
+            }
+            return reference;
+        }
+        static boolean preview(){reference();return !referenceMissing;}
         private void txt(String id,String s){bound.getElementById(id).setTextContent(s);}
         private void cls(String id,String s){bound.getElementById(id).setClassName(s);}
         private void click(String id,Runnable fn){bound.getElementById(id).addEventListener("click",e->fn.run());}
         @Override protected void init(){
             super.init();
-            if(bound!=getLinkedDocument()){
-                bound=getLinkedDocument();
-                suite=new Suite(bound);
-                if(firstRadar==6){suite.openDungeon();firstRadar=-1;}else if(firstRadar>=0){suite.open(firstRadar);firstRadar=-1;}
-                click("exit",this::onClose);click("quit",this::onClose);
-                click("refresh",()->{sample=false;reset();request("season");});
-                click("sample",()->suite.open(store?7:6));
-                click("shop",()->show(true));click("tasks",()->show(false));
-                for(int j=0;j<5;j++){
-                    int i=j;
-                    click("cat"+i,()->category(i));click("item"+i,()->choose(page*5+i));
-                    click("tab"+i,()->category(i));click("shelf"+i,()->{shelf=i;confirm=false;paint();});
-                }
-                click("prev",()->choose(page*5-1));click("next",()->choose(page*5+5));
-                click("track",()->{
-                    if(list.isEmpty())return;
-                    Quest q=list.get(selected);
-                    if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
-                    else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
-                    paint();
-                });
-                click("buy1",()->{
-                    if(sample || !store || shelf!=0 || tab!=0 || pending!=0 || !eligible())return;
-                    if(!confirm){confirm=true;paint();return;}
-                    request("season buy");
-                });
-            }
+            var doc=getLinkedDocument();
+            if(doc==null)return;
+            if(bound!=doc||boundGen!=doc.getRefreshGeneration())bind(doc);
             paint();
+        }
+        /** A resource reload rebuilds the page and drops every listener, so the terminal binds again. */
+        @Override public void tick(){
+            super.tick();
+            if(bound!=null&&bound.getRefreshGeneration()!=boundGen){bind(bound);paint();}
+        }
+        private void bind(Document doc){
+            bound=doc;boundGen=doc.getRefreshGeneration();
+            suite=new Suite(bound);
+            if(firstRadar==6){suite.openDungeon();firstRadar=-1;}else if(firstRadar>=0){suite.open(firstRadar);firstRadar=-1;}
+            click("exit",this::onClose);click("quit",this::onClose);
+            click("refresh",()->{sample=false;reset();request("season");});
+            click("sample",()->{if(sample){sample=false;reset();request("season");}else suite.open(store?7:6);});
+            click("shop",()->show(true));click("tasks",()->show(false));
+            txt("shop","采购中心  "+key(keys.purchase));txt("tasks","任务  "+key(keys.quests));
+            for(int j=0;j<5;j++){
+                int i=j;
+                click("cat"+i,()->category(i));click("item"+i,()->choose(page*5+i));
+                click("tab"+i,()->category(i));click("shelf"+i,()->{shelf=i;confirm=false;paint();});
+            }
+            click("prev",()->choose(page*5-1));click("next",()->choose(page*5+5));
+            click("track",()->{
+                if(list.isEmpty())return;
+                Quest q=list.get(selected);
+                if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
+                else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
+                paint();
+            });
+            click("buy1",()->{
+                if(sample || !store || shelf!=0 || tab!=0 || pending!=0 || stale || !eligible())return;
+                if(!confirm){confirm=true;paint();return;}
+                request("season buy");
+            });
         }
         private void choose(int i){if(list.isEmpty())return;selected=Math.floorMod(i,list.size());page=selected/5;paint();}
         private void show(boolean s){store=s;confirm=false;paint();}
@@ -289,22 +321,28 @@ public final class AfterglowUI {
                 minecraft.setScreen(new PauseScreen(true));
                 return true;
             }
-            if(key==74){onClose();playerHud.enabled=true;return true;}
-            if(key==299){
+            if(suite==null)return super.keyPressed(key,scan,mods);
+            // Hotkeys follow the Controls bindings; Esc, Q/E, arrows, F/Space and Enter stay fixed navigation keys.
+            if(keys.radar.matches(key,scan)){onClose();playerHud.enabled=true;return true;}
+            var fullMap=JourneyMapBridge.fullscreenKey();
+            if(suite.isRadar()&&fullMap!=null&&fullMap.matches(key,scan)&&JourneyMapBridge.openFullscreenMap())return true;
+            if(keys.dungeon.matches(key,scan)){
                 if(suite.active()&&suite.isDungeon()){onClose();return true;}
                 suite.openDungeon();return true;
             }
-            int dest=switch(key){case 75,298->0;case 297->1;case 296->2;case 85->3;case 78->4;default->-1;};
+            int dest=keys.open.matches(key,scan)||keys.boss.matches(key,scan)?0:-1;
+            for(int i=0;i<keys.tabs.length&&dest<0;i++)if(keys.tabs[i].matches(key,scan))dest=i+1;
             if(dest>=0){
                 if(suite.active()&&suite.isPage(dest)){onClose();return true;}
                 suite.open(dest);return true;
             }
+            boolean quest=keys.quests.matches(key,scan), shop=keys.purchase.matches(key,scan);
             if(suite.active()){
                 if(key==256){
                     if(enteredViaSuite){onClose();return true;}
                     suite.leave();paint();return true;
                 }
-                if(key==79||key==295){enteredViaSuite=false;suite.leave();show(key==295);return true;}
+                if(quest||shop){enteredViaSuite=false;suite.leave();show(shop);return true;}
                 return super.keyPressed(key,scan,mods);
             }
             if((key==70||key==32)&&!store&&!list.isEmpty()){
@@ -319,7 +357,7 @@ public final class AfterglowUI {
                 if(store){shelf=Math.floorMod(shelf+d,5);confirm=false;paint();}else choose(selected+d);
                 return true;
             }
-            if(key==295||key==79){if(store==(key==295))onClose();else show(!store);return true;}
+            if(quest||shop){if(store==shop)onClose();else show(!store);return true;}
             return super.keyPressed(key,scan,mods);
         }
         private void request(String cmd){
@@ -327,19 +365,18 @@ public final class AfterglowUI {
             pending=System.nanoTime()+6_000_000_000L;confirm=false;
             minecraft.getConnection().sendCommand(cmd);paint();
         }
+        /** No answer within 6 s: the shown balance may be outdated. This is not a closed season. */
         void timeout(){
-            if(pending!=0 && System.nanoTime()>pending){
-                pending=0;data.addProperty("active",false);
-                data.addProperty("notice","同步超时，请重新同步余额");paint();
-            }
+            if(pending!=0 && System.nanoTime()>pending){pending=0;stale=true;confirm=false;paint();}
         }
-        void update(JsonObject val){data=val;pending=0;confirm=false;paint();}
+        /** A live snapshot also ends the offline preview that the 1.2 s fallback opened for a slow hub. */
+        void update(JsonObject val){if(sample){sample=false;reset();}data=val;pending=0;stale=false;confirm=false;paint();}
         private static String get(JsonObject v,String k){return v.has(k)?v.get(k).getAsString():"";}
         private boolean eligible(){return data.get("active").getAsBoolean() && !data.get("owned").getAsBoolean()
             && data.get("points").getAsInt()>=data.get("price").getAsInt();}
         private void load(){
             list.clear();
-            if(sample)for(var el:reference.getAsJsonArray("quests")){
+            if(sample)for(var el:reference().getAsJsonArray("quests")){
                 var q=el.getAsJsonObject();String[] rewards=new String[4];int at=0;
                 for(var r:q.getAsJsonArray("rewards"))for(var part:r.getAsJsonArray())rewards[at++]=part.getAsString();
                 list.add(new Quest(get(q,"id"),get(q,"group"),get(q,"cat"),get(q,"title"),get(q,"zone"),get(q,"desc"),get(q,"obj"),get(q,"timer"),rewards));
@@ -356,8 +393,8 @@ public final class AfterglowUI {
                         done&=o.get("current").getAsInt()>=o.get("target").getAsInt();
                         text.add(get(o,"label")+"  （"+get(o,"current")+" / "+get(o,"target")+"）");
                     }
-                    long hours=data.has("ends")?Math.max(0,(data.get("ends").getAsLong()-java.time.Instant.now().getEpochSecond())/3600):0;
-                    String clock=done?"":hours/24+"天"+hours%24+"小时";
+                    long left=data.has("ends")?Math.max(0,data.get("ends").getAsLong()-java.time.Instant.now().getEpochSecond()):0;
+                    String clock=done?"":left>=86400?left/86400+"天"+left%86400/3600+"小时":left>=3600?left/3600+"小时":(left+59)/60+"分钟";
                     list.add(new Quest(get(q,"qid"),done?"已完成":"进行中",get(q,"category"),get(q,"quest"),
                         get(q,"zone"),get(q,"description"),text.toString(),clock,new String[]{"协议积分",get(q,"reward"),null,null}));
                 }
@@ -403,7 +440,7 @@ public final class AfterglowUI {
             boolean show=tab==0 && shelf==0;
             cls("offers",show?"offers":"off");cls("sold",show?"off":"sold");
             for(int i=0;i<3;i++){
-                var o=reference.getAsJsonArray("offers").get(i).getAsJsonObject();
+                var o=reference().getAsJsonArray("offers").get(i).getAsJsonObject();
                 boolean real=!sample && i==1;
                 boolean owned=data.get("owned").getAsBoolean();
                 txt("product"+i,real?get(data,"reward"):get(o,"title"));
@@ -411,17 +448,17 @@ public final class AfterglowUI {
                 txt("price"+i,real?get(data,"price"):get(o,"price"));
                 int limit=o.get("limit").getAsInt();
                 txt("stock"+i,real?"赛季限购 "+(owned?0:1)+"/1":sample?get(o,"scope")+" "+(limit-(i==1?1:0))+"/"+limit:"未开放");
-                boolean enabled=real && eligible() && pending==0;
-                txt("buy"+i,sample?"前往兑换":!real?"未开放":pending!=0?"同步中":owned?"本期已售罄":
+                boolean enabled=real && eligible() && pending==0 && !stale;
+                txt("buy"+i,sample?"前往兑换":!real?"未开放":pending!=0?"同步中":stale?"请重新同步":owned?"本期已售罄":
                     !data.get("active").getAsBoolean()?"赛季关闭":!eligible()?"积分不足":confirm?"确认扣除 "+get(data,"price")+" 积分":"前往兑换");
                 cls("buy"+i,enabled||sample?"buy":"buy disabled");
             }
         }
         private void paint(){
-            if(suite!=null && suite.active())return;
+            if(bound==null || suite!=null && suite.active())return;
             cls("quests",store?"off":"full");cls("store",store?"full":"off");
-            txt("sample",sample?"返回联机":"样稿预览");
-            txt("notice",sample?"设计预览 · 数据不结算":pending!=0?"同步中":get(data,"notice"));
+            txt("sample",sample?"返回联机":"样稿预览");cls("sample",sample||suite.ready()?"link":"off");
+            txt("notice",sample?"设计预览 · 数据不结算":pending!=0?"同步中":stale?"同步超时，请重新同步余额":get(data,"notice"));
             if(store)shop();else quests();
             bound.markDirty(7);
         }
