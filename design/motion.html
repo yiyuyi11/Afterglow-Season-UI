@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AFTERGLOW PROTOCOL UI · 动效设计稿</title>
+<link rel="stylesheet" href="system/afterglow.css">
+<style>
+/* 动效设计稿：浏览器里看的文档页。上面的演示全部直接用 system/afterglow.css 里的类与关键帧，
+   下面的时间轴由脚本从各面板的实际动画读出（document.getAnimations），不是手抄的表。 */
+html, body { overflow: auto; height: auto; }
+body { background-color: #ffffff; }
+.doc { position: relative; width: 1440px; margin: 0 auto; padding: 72px 0 160px 0; color: var(--ink); }
+.doc .ghost { right: -40px; top: 24px; font-size: 220px; }
+.head .t-display { font-size: 84px; }
+.head .cn { font-size: 34px; font-weight: bold; line-height: 1.2; margin-top: 18px; }
+.head .meta { gap: 12px; margin-top: 22px; }
+.chapter { margin-top: 112px; }
+.chapter > .hair { margin: 28px 0 36px 0; background-color: #191919; height: 2px; }
+.chapter .no { font-family: var(--f-display); font-size: 64px; line-height: 0.9; color: #191919; }
+.lead { font-size: 19px; color: var(--ink2); max-width: 900px; margin-top: 16px; }
+.rules { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 8px; }
+.rule { padding: 20px 20px 24px 20px; border-left: 1px solid var(--line); }
+.rule:first-child { border-left: 4px solid var(--signal); }
+.rule .n { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); }
+.rule .t { font-size: 24px; font-weight: bold; margin-top: 8px; line-height: 1.2; }
+.rule .d { font-size: 15px; color: var(--ink2); margin-top: 10px; line-height: 1.6; }
+table.tk { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.tk th { text-align: left; font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: normal; padding: 0 16px 10px 0; border-bottom: 1px solid #191919; }
+table.tk td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.5; }
+table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
+.track { position: relative; width: 300px; height: 14px; background-color: var(--sunken); cursor: pointer; }
+.track i { position: absolute; left: 0; top: 0; width: 14px; height: 14px; background-color: #191919; }
+.track.run i { animation-name: mv; animation-fill-mode: both; }
+@keyframes mv { from { transform: translateX(0px); } to { transform: translateX(286px); } }
+.curves { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: 28px; }
+.curve { cursor: pointer; }
+.curve svg { width: 100%; height: 200px; background-color: var(--sunken); }
+.curve .nm { font-family: var(--f-tech); font-size: 14px; margin-top: 10px; }
+.curve .us { font-size: 14px; color: var(--ink2); margin-top: 4px; line-height: 1.5; }
+.prims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.prim { border-top: 2px solid #191919; cursor: pointer; }
+.prim .stage { position: relative; height: 220px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.prim .stage.theme-dark { background-color: #141414; }
+.prim .stage.theme-light { background-color: #f2f2f2; }
+.prim .info { padding: 14px 0 0 0; }
+.prim .nm { font-size: 20px; font-weight: bold; line-height: 1.2; }
+.prim .cl { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); margin-top: 6px; }
+.prim .us { font-size: 14px; color: var(--ink2); margin-top: 8px; line-height: 1.6; min-height: 68px; }
+.prim .replay { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; color: var(--ink3); text-transform: uppercase; }
+.demo-line { width: 360px; height: 1px; background-color: #fafafa; }
+.demo-big { font-family: var(--f-display); font-size: 48px; line-height: 1; color: #fafafa; }
+.demo-cn { font-size: 44px; font-weight: bold; line-height: 1.1; }
+.secdemo { position: relative; height: 56px; width: 360px; overflow: hidden; }
+.secdemo .blk { position: absolute; left: 0; top: 0; width: 56px; height: 56px; background-color: #383838; display: flex; align-items: center; justify-content: center; }
+.secdemo .blk svg { width: 22px; height: 22px; }
+.secdemo .tx { position: absolute; left: 72px; top: 4px; }
+.swapdemo { position: relative; width: 380px; height: 56px; overflow: hidden; background-color: #1f1f1f; }
+.swapdemo .a, .swapdemo .b { position: absolute; left: 20px; top: 0; height: 56px; line-height: 56px; font-size: 20px; font-weight: bold; color: #fafafa; white-space: nowrap; }
+.swapdemo .a { animation: sw-a 700ms linear both; } .swapdemo .b { animation: sw-b 700ms linear both; color: #fcea00; }
+.swapdemo .blk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #fcea00; animation: ag-cover 700ms ease-in-out both; }
+@keyframes sw-a { 0% { opacity: 1; } 49% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sw-b { 0% { opacity: 0; } 49% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
+.filldemo { position: relative; width: 380px; height: 200px; background-color: #1f1f1f; overflow: hidden; }
+.filldemo .pg { position: absolute; left: 24px; top: 24px; font-family: var(--f-display); font-size: 28px; color: #fafafa; }
+.filldemo .y { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #fcea00; transform-origin: 0 50%; animation: fd-y 1500ms linear both; }
+.filldemo .p1 { animation: sw-a 1500ms linear both; } .filldemo .p2 { animation: sw-b 1500ms linear both; }
+@keyframes fd-y { 0% { transform: scaleX(0); animation-timing-function: cubic-bezier(1, 0, 0.7, 1); } 40% { transform: scaleX(1) translateX(0%); } 60% { transform: scaleX(1) translateX(0%); animation-timing-function: ease-out; } 100% { transform: scaleX(1) translateX(101%); } }
+.mq { width: 380px; overflow: hidden; }
+.mq .in { display: flex; flex-direction: row; width: 1200px; animation: ag-marquee 8s linear infinite; }
+.mq .in span { width: 600px; font-family: var(--f-display); font-size: 30px; color: #191919; white-space: nowrap; }
+.grammar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.gcell { border-top: 2px solid #191919; padding-top: 14px; }
+.gcell .st { height: 150px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.gcell .st.theme-dark { background-color: #141414; } .gcell .st.theme-light { background-color: #f2f2f2; }
+.gcell .t { font-size: 18px; font-weight: bold; margin-top: 12px; }
+.gcell .d { font-size: 14px; color: var(--ink2); margin-top: 6px; line-height: 1.6; }
+/* 面板分镜 */
+.picker { gap: 8px; flex-wrap: wrap; }
+.viewer { display: grid; grid-template-columns: 960px 1fr; gap: 32px; margin-top: 24px; align-items: start; }
+.frame-wrap { position: relative; width: 960px; height: 540px; overflow: hidden; background-color: #141414; }
+.frame-wrap iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(0.5); transform-origin: 0 0; }
+.ctl { gap: 12px; margin-top: 16px; }
+.ctl input[type=range] { flex-grow: 1; }
+.ctl .tm { font-family: var(--f-tech); font-size: 18px; width: 92px; text-align: right; }
+.tl { font-size: 12px; }
+.tl .axis { position: relative; height: 22px; margin-left: 200px; border-bottom: 1px solid #191919; }
+.tl .axis span { position: absolute; top: 2px; font-family: var(--f-tech); font-size: 11px; color: var(--ink3); transform: translateX(-50%); }
+.tl .rowt { position: relative; height: 18px; display: flex; flex-direction: row; align-items: center; }
+.tl .rowt:hover { background-color: var(--sunken); }
+.tl .lb { width: 200px; padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink2); font-family: var(--f-tech); font-size: 11px; }
+.tl .ln { position: relative; flex-grow: 1; height: 18px; }
+.tl .bar { position: absolute; top: 5px; height: 8px; background-color: #191919; min-width: 2px; }
+.tl .bar.k-block { background-color: #fcea00; outline: 1px solid #d6c600; } .tl .bar.k-line { background-color: #8a8a8a; } .tl .bar.k-flash { background-color: #fc6c00; } .tl .bar.k-big { background-color: #2a84b4; }
+.tl .cur { position: absolute; top: 0; bottom: 0; width: 1px; background-color: #f62a2a; pointer-events: none; }
+.tl .body { position: relative; max-height: 520px; overflow: auto; }
+.legend { gap: 18px; margin-top: 12px; font-size: 13px; color: var(--ink2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 22px; height: 8px; margin-right: 6px; vertical-align: middle; }
+.sum { font-family: var(--f-tech); font-size: 14px; color: var(--ink2); margin-top: 12px; line-height: 1.7; }
+.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 24px; }
+.strip .fr { position: relative; height: 130px; overflow: hidden; background-color: #141414; }
+.strip .fr iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(0.1208); transform-origin: 0 0; pointer-events: none; }
+.strip .fr span { position: absolute; left: 0; bottom: 0; padding: 3px 8px; background-color: #191919; color: #fafafa; font-family: var(--f-tech); font-size: 11px; }
+</style>
+</head>
+<body class="theme-light">
+<div class="doc">
+  <div class="ghost">MOTION</div>
+
+  <div class="head">
+    <div class="row-x" style="gap:12px;"><div class="reg"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>AFTERGLOW PROTOCOL UI / <b>MOTION SPEC</b></div></div>
+    <div class="t-display" style="margin-top:28px;">MOTION SPEC</div>
+    <div class="cn">动效设计稿</div>
+    <div class="row-x meta"><div class="kv"><span class="k">版本</span><span class="v">0.2.0</span></div><div class="kv"><span class="k">画布</span><span class="v">1920 × 1080</span></div><div class="kv"><span class="k">引擎</span><span class="v">ApricityUI 1.3.2</span></div><div class="kv"><span class="k">日期</span><span class="v">2026.12.19</span></div></div>
+    <div class="lead">这一页里的每个演示都直接引用 <b>system/afterglow.css</b> 的类与关键帧；第 05 章的时间轴由脚本从面板的实际动画读出。点任意演示可以重播。</div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">01</div><div class="sec"><div class="bar"></div><div class="en">PRINCIPLES</div><div class="cn">五条原则</div></div></div>
+    <div class="hair"></div>
+    <div class="rules">
+      <div class="rule"><div class="n">01</div><div class="t">短</div><div class="d">交互反馈在 200 – 300ms 内完成。整屏入场 1 秒内全部到位。</div></div>
+      <div class="rule"><div class="n">02</div><div class="t">硬</div><div class="d">位移、擦入、明暗反转。没有弹跳、回弹和持续漂浮；位移只有 4 – 8px。</div></div>
+      <div class="rule"><div class="n">03</div><div class="t">有因果</div><div class="d">线先画出来，色块沿线滑入，文字最后出现。新元素出现时旧元素让位。</div></div>
+      <div class="rule"><div class="n">04</div><div class="t">戏剧性留给入场</div><div class="d">闪烁点亮、整屏黄色铺满只在进入时出现一次，日常交互保持安静。</div></div>
+      <div class="rule"><div class="n">05</div><div class="t">进出不对称</div><div class="d">进入 300ms，看得清从哪来；退出 200ms，不挡路。</div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">02</div><div class="sec"><div class="bar"></div><div class="en">DURATION &amp; EASING</div><div class="cn">时长与缓动</div></div></div>
+    <div class="hair"></div>
+    <table class="tk">
+      <tr><th>令牌</th><th>值</th><th>用在哪</th><th>演示（点击重播）</th></tr>
+      <tr><td class="c">--d-instant</td><td class="c">50ms</td><td>按下的即时反馈</td><td><div class="track" data-ms="50" data-ease="linear"><i></i></div></td></tr>
+      <tr><td class="c">--d-fast</td><td class="c">200ms</td><td>颜色、透明度、状态记号；所有退场</td><td><div class="track" data-ms="200" data-ease="ease"><i></i></div></td></tr>
+      <tr><td class="c">--d-base</td><td class="c">300ms</td><td>位移、展开、形变。<b>默认档</b></td><td><div class="track" data-ms="300" data-ease="ease-out"><i></i></div></td></tr>
+      <tr><td class="c">--d-slow</td><td class="c">400ms</td><td>画线、较大面积的移动、整屏黄块退出</td><td><div class="track" data-ms="400" data-ease="ease-out"><i></i></div></td></tr>
+      <tr><td class="c">--d-enter</td><td class="c">600ms</td><td>大面积入场（主图、巨字、楔形行动区）、闪烁点亮、整屏铺满</td><td><div class="track" data-ms="600" data-ease="cubic-bezier(0.16,1,0.3,1)"><i></i></div></td></tr>
+      <tr><td class="c">错开</td><td class="c">40ms / 项</td><td>列表、磁贴、物品格依次入场；一组不超过 12 项，超过的同批到</td><td class="c c3">.d-1 … .d-20</td></tr>
+    </table>
+    <div class="curves" id="curves"></div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">03</div><div class="sec"><div class="bar"></div><div class="en">PRIMITIVES</div><div class="cn">动效原语</div></div></div>
+    <div class="hair"></div>
+    <div class="prims" id="prims">
+      <div class="prim"><div class="stage theme-dark"><div class="demo-line a-draw"></div></div><div class="info"><div class="nm">画线</div><div class="cl">.a-draw · ag-draw · 400ms ease-out</div><div class="us">顶栏、页脚的发丝线从起点一端画到头。每一屏的第一个动作。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="demo-cn"><span class="rv"><b></b><span>霜穹协议</span></span></div></div><div class="info"><div class="nm">滑块揭示</div><div class="cl">.rv · ag-cover + ag-uncover · 500ms</div><div class="us">黄色块从左滑入盖满，文字在盖住的瞬间换上，色块向右退出。一屏只给主标题用。</div></div></div>
+      <div class="prim"><div class="stage theme-light"><div class="secdemo"><div class="blk a-slide"><svg class="a-turn d-3" viewBox="0 0 22 22" fill="none"><path d="M4 11 H17 M11 5 L17 11 L11 17" stroke="#fafafa" stroke-width="2"/></svg></div><div class="tx a-fade d-5"><div class="t-label">GAMEPLAY</div><div class="t-h3" style="margin-top:6px;">分节标题入场</div></div></div></div><div class="info"><div class="nm">块 → 箭头 → 字</div><div class="cl">.a-slide · .a-turn · .a-fade，各错开 100ms</div><div class="us">灰色块滑入，箭头从 −45° 转正，标题淡入。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="row-x" style="gap:10px;"><i class="a-flash" style="display:block;width:10px;height:10px;background-color:#fcea00;"></i><span class="t-label a-flash" style="color:#fcea00;font-size:16px;">CURRENT ORBIT</span></div></div><div class="info"><div class="nm">闪烁点亮</div><div class="cl">.a-flash · ag-flash · 600ms linear</div><div class="us">不透明度 0 → .5 → 0 → .5 → 0 → .5 → 0 → 1，三次落在 10% / 20% / 40%。只用于入场，一屏一个，不用在正文和控件上。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><span class="tag new a-flick" style="font-size:16px;height:30px;line-height:30px;padding:0 12px;">NEW</span></div><div class="info"><div class="nm">快速闪动</div><div class="cl">.a-flick · ag-flick · 100ms steps</div><div class="us">半周期 25ms，闪两次。替代"淡入"的最短出现方式，给角标、读数这类小件。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="col-y" style="gap:8px;"><div class="demo-big a-far">GLOAM</div><div class="t-label a-left d-5" style="font-size:14px;">LOW ORBIT · 84 KM</div></div></div><div class="info"><div class="nm">大面积入场</div><div class="cl">.a-far / .a-far-r · 600ms cubic-bezier(.16,1,.3,1)</div><div class="us">巨字、主图、楔形行动区从 64px 外拉入：先快后稳，不过冲。小件用 .a-left / .a-rise（8px，300ms）。</div></div></div>
+      <div class="prim"><div class="stage theme-light"><div class="row-x" style="gap:28px;"><div class="cell r3 on" style="position:relative;"><div class="rar"></div><div class="edge"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><circle cx="26" cy="26" r="14" stroke="#191919" stroke-width="2"/><path d="M26 6 V16 M26 36 V46 M6 26 H16 M36 26 H46" stroke="#191919" stroke-width="2"/></svg></div><div class="q">×12</div><div class="brk"><i></i><i></i><i></i><i></i></div></div></div></div><div class="info"><div class="nm">角括号选中</div><div class="cl">.cell.on .brk i · ag-brk · 200ms</div><div class="us">四角的短线各自从角的顶点伸出。消失是直接消失。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="swapdemo"><div class="a">追踪：联合试航</div><div class="b">目标完成 · 600 积分</div><div class="blk"></div></div></div><div class="info"><div class="nm">强调色块掠过</div><div class="cl">ag-cover · 700ms ease-in-out</div><div class="us">文字要变时，黄色块滑入盖住旧文字，换字，再滑出。任务完成、追踪目标更新用它。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="filldemo"><div class="pg p1">HUB</div><div class="pg p2">MISSION</div><div class="y"></div></div></div><div class="info"><div class="nm">整屏铺满</div><div class="cl">.wipe.in 600ms cubic-bezier(1,0,.7,1) → .wipe.out 400ms</div><div class="us">模块之间的转场：黄色从左铺满（先慢后快），换页，向右退出。子页签切换不用它。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div style="width:320px;"><div class="row-x" style="margin-bottom:10px;"><span class="t-label">PROTOCOL LV 12</span><span class="grow"></span><span class="t-tech" style="font-size:14px;color:#b3b3b3;">1,240 / 2,000</span></div><div class="prog thick"><i style="width:62%;animation:ag-draw 600ms ease-out both;"></i></div></div></div><div class="info"><div class="nm">进度充填</div><div class="cl">.prog i · ag-draw · 600ms ease-out</div><div class="us">灰轨 + 黄填充，从 0 充到当前值。进度归黄，量值图表归蓝。</div></div></div>
+      <div class="prim"><div class="stage theme-light"><div class="mq"><div class="in"><span>OVER THE HORIZON //</span><span>OVER THE HORIZON //</span></div></div></div><div class="info"><div class="nm">跑马灯</div><div class="cl">ag-marquee · 匀速，80% 到位后停顿</div><div class="us">内容复制一份首尾相接；到位后停一下再循环，像机械装置。少数允许循环的动效之一。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="row-x" style="gap:16px;"><i style="display:block;width:10px;height:10px;background-color:#fcea00;animation:ag-pulse 1600ms linear infinite;"></i><svg viewBox="0 0 40 40" fill="none" style="width:40px;height:40px;animation:ag-spin 1200ms linear infinite;"><path d="M20 4 A16 16 0 0 1 36 20" stroke="#fafafa" stroke-width="3"/></svg></div></div><div class="info"><div class="nm">呼吸与加载</div><div class="cl">ag-pulse 1600ms · ag-spin 1200ms linear infinite</div><div class="us">只给"当前位置"的状态点和加载指示。除此之外没有循环动画。</div></div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">04</div><div class="sec"><div class="bar"></div><div class="en">STATE GRAMMAR</div><div class="cn">状态语法：悬停、按下、选中</div></div></div>
+    <div class="hair"></div>
+    <div class="lead" style="margin:0 0 28px 0;">过渡写在基础选择器上，状态规则只写目标值。悬停只换底色与字色，不放大、不上浮、不加重阴影。把指针移上去试。</div>
+    <div class="grammar">
+      <div class="gcell"><div class="st theme-dark"><div class="btn"><span class="mk"><i></i><b></b></span>更多情报</div></div><div class="t">竖条变箭头</div><div class="d">中性按钮悬停：底 20% → 30% 白，竖条让位给箭头，各 200 / 300ms。</div></div>
+      <div class="gcell"><div class="st theme-dark"><div class="act">开始追踪<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 H15 M10 5 L15 10 L10 15" stroke="#fafafa" stroke-width="2"/></svg></div></div></div><div class="t">主行动胶囊</div><div class="d">白色胶囊 + 圆形图标章。悬停变黄，图标章右移 4px；按下再深一档。</div></div>
+      <div class="gcell"><div class="st theme-dark"><div class="launch" style="width:260px;"><div class="tx tex-stripe-ink"></div><div class="grow"><div class="cn">确认编队</div><div class="en">CONFIRM</div></div><svg class="arr" viewBox="0 0 28 28" fill="none"><path d="M4 14 H22 M15 6 L23 14 L15 22" stroke="#191919" stroke-width="2.5"/></svg></div></div><div class="t">楔形行动块</div><div class="d">一屏最多一个。悬停提亮，箭头右移 8px。</div></div>
+      <div class="gcell"><div class="st theme-dark"><div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div></div><div class="t">关闭转 90°</div><div class="d">少有的旋转动效，300ms。</div></div>
+      <div class="gcell"><div class="st theme-light"><div class="tabs"><div class="tab on" data-pick="g1">全部<span class="n">12</span><span class="go"><i></i></span></div><div class="tab" data-pick="g1">主线<span class="n">3</span><span class="go"><i></i></span></div><div class="tab" data-pick="g1">赛季<span class="n">5</span><span class="go"><i></i></span></div></div></div><div class="t">页签：填充反转 + 让位</div><div class="d">选中项变黄底，文字左移，右侧箭头展开。点击切换。</div></div>
+      <div class="gcell"><div class="st theme-light"><div class="row-x" style="gap:8px;"><div class="chip on" data-pick="g2">全部</div><div class="chip" data-pick="g2">材料</div><div class="chip" data-pick="g2">蓝图</div></div></div><div class="t">筛选胶囊：反转为黑</div><div class="d">200ms 换底色与字色。</div></div>
+      <div class="gcell"><div class="st theme-dark" style="flex-direction:column;gap:4px;align-items:stretch;padding:0 24px;"><div class="lrow on" data-pick="g3" style="min-height:56px;"><div class="bar"></div><div class="grow"><div class="ttl" style="font-size:16px;">联合试航</div></div><div class="arr"><i></i></div></div><div class="lrow" data-pick="g3" style="min-height:56px;"><div class="bar"></div><div class="grow"><div class="ttl" style="font-size:16px;">工业基线</div></div><div class="arr"><i></i></div></div></div><div class="t">列表行：整行明暗反转</div><div class="d">选中行由深变浅，左缘色条变黄，箭头让位展开。</div></div>
+      <div class="gcell"><div class="st theme-light"><div class="row-x" style="gap:20px;"><div class="switch on" data-toggle="1"><i></i></div><div class="switch" data-toggle="1"><i></i></div></div></div><div class="t">开关</div><div class="d">旋钮滑过去，200ms；轨道同时换色。</div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">05</div><div class="sec"><div class="bar"></div><div class="en">CHOREOGRAPHY</div><div class="cn">面板分镜与时间轴</div></div></div>
+    <div class="hair"></div>
+    <div class="lead" style="margin:0 0 24px 0;">选一个面板。左边是实际页面（缩到 50%），右边的时间轴是从这个页面正在运行的动画里读出来的：每一条是一个元素，起点是延迟，长度是时长。拖动滑块逐帧查看。</div>
+    <div class="row-x picker" id="picker"></div>
+    <div class="viewer">
+      <div>
+        <div class="frame-wrap"><iframe id="live"></iframe></div>
+        <div class="row-x ctl"><div class="btn" id="replay" style="height:40px;">重播</div><div class="seg" id="rate"><span class="on" data-r="1">1×</span><span data-r="0.5">0.5×</span><span data-r="0.2">0.2×</span></div><input type="range" id="scrub" min="0" max="1400" value="1400" step="10"><div class="tm" id="tm">1400 ms</div></div>
+        <div class="sum" id="sum"></div>
+      </div>
+      <div class="tl">
+        <div class="axis" id="axis"></div>
+        <div class="body" id="rows"></div>
+        <div class="row-x legend"><span><i style="background-color:#8a8a8a;"></i>线</span><span><i style="background-color:#fcea00;outline:1px solid #d6c600;"></i>色块 / 揭示 / 整屏</span><span><i style="background-color:#2a84b4;"></i>大面积入场</span><span><i style="background-color:#191919;"></i>文字与小件</span><span><i style="background-color:#fc6c00;"></i>闪烁</span></div>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">06</div><div class="sec"><div class="bar"></div><div class="en">TRANSITIONS</div><div class="cn">转场规则</div></div></div>
+    <div class="hair"></div>
+    <table class="tk">
+      <tr><th>关系</th><th>做法</th><th>时间</th><th>类</th></tr>
+      <tr><td>模块之间（枢纽 → 任务 → 商店）</td><td>黄色从左铺满整屏，换页，向右退出；新页面的入场在黄块退出的同时开始</td><td class="c">600ms + 400ms</td><td class="c">.wipe.in → .wipe.out</td></tr>
+      <tr><td>同一模块的子页签</td><td>旧内容上移 4px 淡出，新内容按"线 → 块 → 字"错开进入；外壳不动</td><td class="c">200ms 出 · 300ms 入</td><td class="c">ag-out → .a-rise .d-*</td></tr>
+      <tr><td>列表换选中项</td><td>选中行反转；详情区的标题用滑块揭示，其余文字直接换</td><td class="c">200 – 500ms</td><td class="c">.lrow.on · .rv</td></tr>
+      <tr><td>浮层（确认框、获得物品）</td><td>遮罩淡入并模糊背景，面板上移 8px 进入；关闭时面板先走，遮罩后走</td><td class="c">300ms 入 · 200ms 出</td><td class="c">.scrim .a-fade · .dialog .a-rise</td></tr>
+      <tr><td>轻提示</td><td>贴着视口右缘出来，位移 8px；停留 4 秒；退出 200ms</td><td class="c">300 / 4000 / 200ms</td><td class="c">.toast .a-right</td></tr>
+      <tr><td>从游戏进入终端 / 回到驾驶席</td><td>进入用整屏铺满；返回直接撤掉界面，不为了播完动画而等</td><td class="c">1000ms / 0</td><td class="c">.wipe</td></tr>
+    </table>
+    <div class="lead">减少动态效果：时长压到接近 0、延迟归零，内容停在终态；状态变化不能只靠动效表达（选中除了位移还有底色变化）。</div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">07</div><div class="sec"><div class="bar"></div><div class="en">ENGINE NOTES</div><div class="cn">落到 ApricityUI 的写法</div></div></div>
+    <div class="hair"></div>
+    <table class="tk">
+      <tr><th>要点</th><th>写法</th></tr>
+      <tr><td>关键帧只动 transform / opacity / 颜色 / 宽高</td><td>擦入用 <span class="t-tech">scaleX</span> 或 <span class="t-tech">translateX</span> 配 <span class="t-tech">overflow:hidden</span>，不动 clip-path（引擎里它是离散属性）</td></tr>
+      <tr><td>过渡属性是白名单</td><td>opacity、宽高、transform、color、background-color、四边位置、margin / padding、border-width、border-radius、box-shadow、gap；名单外直接跳变</td></tr>
+      <tr><td>Java 改类名会重启该元素上的动画</td><td>把"选中时播一次"的动画挂在状态类上（<span class="t-tech">.cell.on .brk i</span>），把入场动画挂在不变的基础类上；类名没变就不要重设</td></tr>
+      <tr><td>没有 skew、径向渐变、currentColor、虚线边框</td><td>楔形与切角用 <span class="t-tech">clip-path: polygon()</span>（静态）；点阵用 <span class="t-tech">tex/dots-*.png</span> 平铺；颜色写明值</td></tr>
+      <tr><td>错开</td><td><span class="t-tech">animation-delay</span> 写在 .d-* 上；动画一律 <span class="t-tech">both</span>，延迟期间停在起始帧，结束后停在终态</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  /* 02 轨道演示 */
+  var tracks = document.querySelectorAll(".track");
+  function runTrack(t) {
+    t.className = "track"; void t.offsetWidth;
+    var i = t.firstChild; i.style.animationDuration = t.getAttribute("data-ms") + "ms"; i.style.animationTimingFunction = t.getAttribute("data-ease");
+    t.className = "track run";
+  }
+  for (var i = 0; i < tracks.length; i++) { (function (t) { t.addEventListener("click", function () { runTrack(t); }); runTrack(t); })(tracks[i]); }
+  /* 02 缓动曲线 */
+  var curves = [
+    ["ease", [0.25, 0.1, 0.25, 1], "默认。颜色、记号、多数过渡"],
+    ["ease-out", [0, 0, 0.58, 1], "入场、从屏幕外进入、画线"],
+    ["ease-in-out", [0.42, 0, 0.58, 1], "往返的位移、色块掠过"],
+    ["cubic-bezier(.16,1,.3,1)", [0.16, 1, 0.3, 1], "大面积入场：先快后稳，无过冲"],
+    ["cubic-bezier(1,0,.7,1)", [1, 0, 0.7, 1], "整屏黄色铺满：先慢后快，全套只此一处"]
+  ];
+  var ch = "";
+  for (var c = 0; c < curves.length; c++) {
+    var p = curves[c][1], S = 160, O = 20;
+    var d = "M" + O + " " + (O + S) + " C" + (O + p[0] * S) + " " + (O + S - p[1] * S) + " " + (O + p[2] * S) + " " + (O + S - p[3] * S) + " " + (O + S) + " " + O;
+    ch += '<div class="curve"><svg viewBox="0 0 200 200" fill="none"><path d="M' + O + " " + O + " V" + (O + S) + " H" + (O + S) + '" stroke="#b3b3b3" stroke-width="1"/><path d="M' + O + " " + (O + S) + " L" + (O + S) + " " + O + '" stroke="#d9d9d9" stroke-width="1"/><path d="' + d + '" stroke="#191919" stroke-width="3"/><circle cx="' + O + '" cy="' + (O + S) + '" r="4" fill="#fcea00" stroke="#191919" stroke-width="1.5"/><circle cx="' + (O + S) + '" cy="' + O + '" r="4" fill="#fcea00" stroke="#191919" stroke-width="1.5"/></svg><div class="nm">' + curves[c][0] + '</div><div class="us">' + curves[c][2] + "</div></div>";
+  }
+  $("curves").innerHTML = ch;
+  /* 03 原语：点击重播（整块重建） */
+  var prims = document.querySelectorAll(".prim");
+  for (var k = 0; k < prims.length; k++) { (function (el) { el.addEventListener("click", function () { var st = el.querySelector(".stage"); var h = st.innerHTML; st.innerHTML = ""; void st.offsetWidth; st.innerHTML = h; }); })(prims[k]); }
+  /* 04 互斥选中 */
+  document.addEventListener("click", function (e) {
+    var el = e.target; while (el && el !== document.body && !(el.getAttribute && (el.getAttribute("data-pick") || el.getAttribute("data-toggle")))) el = el.parentNode;
+    if (!el || el === document.body || !el.getAttribute) return;
+    if (el.getAttribute("data-toggle")) { el.classList.toggle("on"); return; }
+    var g = el.getAttribute("data-pick"), all = document.querySelectorAll('[data-pick="' + g + '"]');
+    for (var j = 0; j < all.length; j++) all[j].classList.remove("on");
+    el.classList.add("on");
+  });
+  /* 05 面板分镜 */
+  var panels = [["hub", "01 枢纽"], ["mission", "02 任务"], ["store", "03 采购中心"], ["headhunt", "04 寻访"], ["operator", "05 舰员档案"], ["depot", "06 仓库"], ["pass", "07 通行证"], ["squad", "08 区块小队"], ["comms", "09 通讯"], ["settings", "10 设置"], ["overlays", "11 浮层"], ["hud", "12 驾驶席 HUD"]];
+  var live = $("live"), rate = 1, anims = [], MAX = 1400, cur = panels[0][0];
+  var pk = "";
+  for (var q = 0; q < panels.length; q++) pk += '<div class="chip' + (q === 0 ? " on" : "") + '" data-panel="' + panels[q][0] + '">' + panels[q][1] + "</div>";
+  $("picker").innerHTML = pk;
+  $("picker").addEventListener("click", function (e) {
+    var p = e.target.getAttribute && e.target.getAttribute("data-panel"); if (!p) return;
+    var all = $("picker").children; for (var j = 0; j < all.length; j++) all[j].classList.remove("on");
+    e.target.classList.add("on"); load(p);
+  });
+  function kind(name) {
+    if (/draw/.test(name)) return "k-line";
+    if (/cover|slide|fill|pick|brk/.test(name)) return "k-block";
+    if (/flash|flick/.test(name)) return "k-flash";
+    if (/far/.test(name)) return "k-big";
+    return "";
+  }
+  function label(el) {
+    var s = el.tagName.toLowerCase();
+    if (el.id) s += "#" + el.id;
+    var cn = (typeof el.className === "string" ? el.className : "").replace(/\b(a|d)-[a-z0-9-]+\b/g, "").replace(/\s+/g, " ").replace(/^\s|\s$/g, "");
+    if (cn) s += "." + cn.split(" ").slice(0, 2).join(".");
+    var t = (el.textContent || "").replace(/\s+/g, " ").replace(/^\s|\s$/g, "");
+    if (t) s += "  " + t.slice(0, 14);
+    return s;
+  }
+  function collect() {
+    var doc = live.contentDocument; if (!doc || !doc.getAnimations) return;
+    var list = doc.getAnimations(), rows = [], loops = 0; anims = list; MAX = 600;
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i]; if (!a.effect || !a.effect.target || !a.animationName) continue;
+      var t = a.effect.getComputedTiming();
+      if (t.iterations === Infinity) { loops++; continue; }
+      var end = t.delay + t.duration; if (end > MAX) MAX = end;
+      rows.push({ el: a.effect.target, name: a.animationName, delay: t.delay, dur: t.duration, ease: a.effect.getTiming().easing });
+    }
+    rows.sort(function (x, y) { return x.delay - y.delay || x.dur - y.dur; });
+    MAX = Math.ceil(MAX / 100) * 100;
+    var ax = ""; for (var m = 0; m <= MAX; m += (MAX > 1600 ? 400 : 200)) ax += '<span style="left:' + (m / MAX * 100) + '%">' + m + "</span>";
+    $("axis").innerHTML = ax;
+    var h = "";
+    for (var r = 0; r < rows.length; r++) {
+      var o = rows[r];
+      h += '<div class="rowt" title="' + o.name + " · " + o.delay + "ms + " + o.dur + "ms · " + o.ease + '"><div class="lb">' + label(o.el).replace(/</g, "&lt;") + '</div><div class="ln"><div class="bar ' + kind(o.name) + '" style="left:' + (o.delay / MAX * 100) + "%;width:" + (o.dur / MAX * 100) + '%"></div></div></div>';
+    }
+    $("rows").innerHTML = h + '<div class="cur" id="cur" style="left:calc(200px + 100%)"></div>';
+    $("scrub").max = MAX; $("scrub").value = MAX; $("tm").textContent = MAX + " ms";
+    var names = {}; for (var n = 0; n < rows.length; n++) names[rows[n].name] = (names[rows[n].name] || 0) + 1;
+    var parts = []; for (var key in names) parts.push(key + " ×" + names[key]);
+    $("sum").innerHTML = "入场动画 <b>" + rows.length + "</b> 条 · 全部到位 <b>" + MAX + " ms</b> · 循环动画 " + loops + " 条<br>" + parts.join("　");
+    setRate();
+  }
+  function setRate() { for (var i = 0; i < anims.length; i++) anims[i].playbackRate = rate; }
+  function seek(ms) {
+    for (var i = 0; i < anims.length; i++) { var t = anims[i].effect.getComputedTiming(); if (t.iterations === Infinity) continue; anims[i].pause(); anims[i].currentTime = ms; }
+    $("tm").textContent = ms + " ms";
+    var cu = $("cur"); if (cu) cu.style.left = "calc(200px + " + (ms / MAX) + " * (100% - 200px))";
+  }
+  function load(p) {
+    cur = p; live.onload = function () { setTimeout(collect, 30); };
+    live.src = "panels/" + p + ".html";
+    var fr = [0, 150, 300, 450, 600, 900], s = "";
+    for (var i = 0; i < fr.length; i++) s += '<div class="fr"><iframe src="panels/' + p + ".html?t=" + fr[i] + '"></iframe><span>' + fr[i] + " ms</span></div>";
+    $("strip").innerHTML = s;
+  }
+  $("replay").addEventListener("click", function () { load(cur); });
+  $("rate").addEventListener("click", function (e) {
+    var r = e.target.getAttribute && e.target.getAttribute("data-r"); if (!r) return;
+    var all = $("rate").children; for (var j = 0; j < all.length; j++) all[j].classList.remove("on");
+    e.target.classList.add("on"); rate = parseFloat(r); setRate();
+  });
+  $("scrub").addEventListener("input", function () { seek(parseInt($("scrub").value, 10)); });
+  load(cur);
+})();
+</script>
+</body>
+</html>

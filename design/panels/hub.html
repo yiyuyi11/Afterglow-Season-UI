@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 01 HUB · 终端枢纽（家族 A：径向枢纽）。主角是轨道上的星球，偏右；信息靠左缘，功能磁贴沿弧线排在右侧。 */
+.hero { left: 0; top: 0; width: 100%; height: 100%; background-image: url("../assets/gloam.jpg"); background-size: cover; background-position: 50% 50%; animation: ag-fade 900ms ease-out both; }
+.veil { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.82) 24%, rgba(20, 20, 20, 0.2) 56%, rgba(20, 20, 20, 0.55) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.7) 0%, rgba(20, 20, 20, 0) 22%, rgba(20, 20, 20, 0) 70%, rgba(20, 20, 20, 0.9) 100%); }
+.theme-dark .g1 { left: -24px; bottom: 34px; font-size: 264px; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.07); text-stroke: 1.5px rgba(255, 255, 255, 0.07); animation: ag-far 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+
+.brand { gap: 14px; }
+.brand .mark { width: 34px; height: 34px; background-color: var(--signal); clip-path: polygon(0 100%, 50% 0, 100% 100%, 72% 100%, 50% 54%, 28% 100%); }
+.brand .name { font-family: var(--f-display); font-size: 22px; letter-spacing: 0.02em; line-height: 1; }
+.iconbtn { position: relative; width: 48px; height: 48px; border-radius: 4px; background-color: var(--btn); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 200ms ease; }
+.iconbtn:hover { background-color: var(--btn-hover); }
+.iconbtn svg { width: 22px; height: 22px; }
+.iconbtn .pip { position: absolute; right: -4px; top: -4px; }
+
+/* 左缘：赛季信息 */
+.season { left: 64px; top: 168px; width: 560px; }
+.season .en { font-family: var(--f-label); font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); line-height: 1; margin-top: 22px; }
+.season .cn { font-size: 76px; font-weight: bold; line-height: 1.08; margin-top: 12px; letter-spacing: 0.02em; }
+.season .meta { gap: 12px; margin-top: 22px; }
+.season .date { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
+.level { margin-top: 44px; width: 440px; }
+.level .lv { font-family: var(--f-display); font-size: 64px; line-height: 0.9; }
+.level .lvl { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
+.level .xp { font-family: var(--f-tech); font-size: 16px; color: var(--ink2); line-height: 1; }
+.level .xp b { color: var(--ink); font-weight: normal; font-size: 22px; }
+.level .prog { margin-top: 14px; }
+.level .prog i { width: 62%; animation: ag-draw 600ms ease-out 500ms both; }
+.level .ticks { margin-top: 6px; opacity: 0.6; }
+
+/* 公告：微标行 + 两条 */
+.news { left: 64px; top: 640px; width: 520px; }
+.news .item { position: relative; height: 56px; padding: 0 16px 0 20px; gap: 16px; cursor: pointer; border-top: 1px solid var(--line); transition: background-color 200ms ease; }
+.news .item:hover { background-color: rgba(255, 255, 255, 0.06); }
+.news .item .d { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); width: 86px; line-height: 1; }
+.news .item .t { font-size: 16px; line-height: 1; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 200ms ease; }
+.news .item:hover .t { color: var(--ink); }
+.news .item::before { content: ""; position: absolute; left: 0; top: 18px; width: 3px; height: 20px; background-color: var(--signal); opacity: 0; transition: opacity 200ms ease; }
+.news .item:hover::before { opacity: 1; }
+
+/* 中央：刻度圆环与当前轨道读数（观瞄投影） */
+.scope { left: 740px; top: 220px; width: 640px; height: 640px; }
+.scope svg { position: absolute; left: 0; top: 0; width: 640px; height: 640px; }
+.scope .r1 { animation: ag-turn 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both; }
+.scope .r2 { animation: ag-fade 600ms ease-out 400ms both; }
+.read { left: 356px; top: 250px; width: 300px; }
+.read .k { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; }
+.read .v { font-family: var(--f-display); font-size: 44px; line-height: 1; margin-top: 10px; }
+.read .c { font-size: 20px; font-weight: bold; line-height: 1; margin-top: 10px; }
+.read .xy { font-family: var(--f-tech); font-size: 14px; color: var(--ink2); line-height: 1.5; margin-top: 12px; }
+.read .now { gap: 8px; margin-bottom: 12px; }
+.read .now i { display: block; width: 8px; height: 8px; background-color: var(--signal); animation: ag-pulse 1600ms linear infinite; }
+.lead { left: 320px; top: 320px; width: 36px; height: 1px; background-color: rgba(255, 255, 255, 0.5); transform-origin: 0 50%; animation: ag-draw 300ms ease-out 700ms both; }
+
+/* 右侧：功能磁贴沿弧线排布 */
+.menu { left: 0; top: 0; width: 100%; height: 100%; }
+.tile { position: absolute; width: 292px; height: 64px; padding: 0 16px 0 0; gap: 14px; cursor: pointer; background-color: rgba(31, 31, 31, 0.86); color: var(--ink);
+  transition: background-color 200ms ease, color 200ms ease, transform 300ms ease; animation: ag-right 300ms ease-out both; }
+.tile .no { width: 52px; height: 64px; font-family: var(--f-tech); font-size: 15px; line-height: 64px; text-align: center; color: var(--ink3); border-right: 1px solid var(--line); transition: color 200ms ease, border-color 200ms ease; }
+.tile .cn { font-size: 21px; font-weight: bold; line-height: 1; }
+.tile .en { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 7px; transition: color 200ms ease; }
+.tile .arr { width: 10px; height: 12px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms ease; }
+.tile:hover { background-color: var(--signal); color: #191919; transform: translateX(-6px); }
+.tile:hover .no { color: #191919; border-color: rgba(0, 0, 0, 0.3); }
+.tile:hover .en { color: #5c5500; }
+.tile:hover .arr { opacity: 1; transform: translateX(0px); }
+.tile:active { background-color: var(--signal-press); }
+.tile .tag { margin-left: 4px; }
+.tile.lock { color: var(--ink-dis); cursor: default; }
+.tile.lock:hover { background-color: rgba(31, 31, 31, 0.86); color: var(--ink-dis); transform: none; }
+.tile.lock:hover .no { color: var(--ink3); border-color: var(--line); } .tile.lock:hover .en { color: var(--ink3); } .tile.lock:hover .arr { opacity: 0; }
+
+/* 底部：黄色楔形行动区 */
+.go-launch { right: 40px; bottom: 84px; width: 420px; animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) 520ms both; }
+.go-launch .launch { height: 84px; }
+.go-launch .launch .cn { font-size: 28px; }
+.dock { right: 40px; bottom: 176px; gap: 8px; animation: ag-fade 300ms ease-out 800ms both; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+</style>
+</head>
+<body>
+<div class="screen theme-dark">
+  <div class="decor hero"></div>
+  <div class="decor veil"></div>
+  <div class="ghost g1">AFTERGLOW</div>
+
+  <div class="shell-top a-drop">
+    <div class="row-x brand"><div class="mark"></div><div class="name">AFTERGLOW</div></div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>HUB</b></div>
+    <div class="grow"></div>
+    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="plus">+</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus">+</div></div>
+    <div class="iconbtn" data-go="comms.html"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6 H21 V18 H3 Z" stroke="#fafafa" stroke-width="1.6"/><path d="M3 7 L12 13 L21 7" stroke="#fafafa" stroke-width="1.6"/></svg><div class="pip"></div></div>
+    <div class="iconbtn" data-go="settings.html"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fafafa" stroke-width="1.6"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M4.9 19.1 L7 17 M17 7 L19.1 4.9" stroke="#fafafa" stroke-width="1.6"/></svg></div>
+    <div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <div class="decor season" style="pointer-events:auto;">
+    <div class="row-x" style="gap:12px;"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb a-fade d-3"><span class="sl">//</span>SEASON 01</div></div>
+    <div class="en a-left d-4">FROSTDOME PROTOCOL · JOINT TRIAL</div>
+    <div class="cn"><span class="rv d-5"><b></b><span>霜穹协议</span></span></div>
+    <div class="row-x meta a-rise d-10">
+      <div class="timer"><i></i>12天 04小时</div>
+      <span class="tag line">S01</span>
+      <span class="date">2026.12.01 — 2027.01.15</span>
+    </div>
+    <div class="level a-rise d-12">
+      <div class="row-x" style="align-items:flex-end;gap:14px;">
+        <div><div class="lvl">PROTOCOL LV</div><div class="lv" style="margin-top:8px;">12</div></div>
+        <div class="grow"></div>
+        <span class="tag gain">+120</span>
+        <div class="xp"><b>1,240</b> / 2,000</div>
+      </div>
+      <div class="prog thick"><i></i></div>
+      <div class="ticks"></div>
+    </div>
+  </div>
+
+  <div class="decor news col-y a-rise d-15" style="pointer-events:auto;">
+    <div class="row-x" style="gap:12px;height:40px;"><div class="crumb"><span class="sl">//</span>NOTICE</div><div class="grow"></div><div class="t-micro">02 / 14</div></div>
+    <div class="row-x item"><span class="d">2026.12.19</span><span class="tag new">NEW</span><span class="t">联合试航第二阶段开放：深空再入结算规则调整</span></div>
+    <div class="row-x item" style="border-bottom:1px solid #383838;"><span class="d">2026.12.17</span><span class="t">赛季兑换所补货 · 纪念称号「跨界领航员」</span></div>
+  </div>
+
+  <div class="decor scope">
+    <svg class="r1" viewBox="0 0 640 640" fill="none"><path d="M320.0 36.0 L320.0 20.0 M335.3 27.4 L335.7 20.4 M350.6 28.6 L351.4 21.6 M365.8 30.6 L366.9 23.7 M380.9 33.4 L382.4 26.6 M395.8 37.0 L397.6 30.2 M410.5 41.3 L412.7 34.7 M425.0 46.5 L427.5 39.9 M439.2 52.3 L442.0 45.9 M453.0 58.9 L456.2 52.7 M462.0 74.0 L470.0 60.2 M479.6 74.3 L483.4 68.4 M492.2 83.0 L496.3 77.3 M504.4 92.3 L508.8 86.9 M516.1 102.3 L520.7 97.1 M527.2 112.8 L532.1 107.9 M537.7 123.9 L542.9 119.3 M547.7 135.6 L553.1 131.2 M557.0 147.8 L562.7 143.7 M565.7 160.4 L571.6 156.6 M566.0 178.0 L579.8 170.0 M581.1 187.0 L587.3 183.8 M587.7 200.8 L594.1 198.0 M593.5 215.0 L600.1 212.5 M598.7 229.5 L605.3 227.3 M603.0 244.2 L609.8 242.4 M606.6 259.1 L613.4 257.6 M609.4 274.2 L616.3 273.1 M611.4 289.4 L618.4 288.6 M612.6 304.7 L619.6 304.3 M604.0 320.0 L620.0 320.0 M612.6 335.3 L619.6 335.7 M611.4 350.6 L618.4 351.4 M609.4 365.8 L616.3 366.9 M606.6 380.9 L613.4 382.4 M603.0 395.8 L609.8 397.6 M598.7 410.5 L605.3 412.7 M593.5 425.0 L600.1 427.5 M587.7 439.2 L594.1 442.0 M581.1 453.0 L587.3 456.2 M566.0 462.0 L579.8 470.0 M565.7 479.6 L571.6 483.4 M557.0 492.2 L562.7 496.3 M547.7 504.4 L553.1 508.8 M537.7 516.1 L542.9 520.7 M527.2 527.2 L532.1 532.1 M516.1 537.7 L520.7 542.9 M504.4 547.7 L508.8 553.1 M492.2 557.0 L496.3 562.7 M479.6 565.7 L483.4 571.6 M462.0 566.0 L470.0 579.8 M453.0 581.1 L456.2 587.3 M439.2 587.7 L442.0 594.1 M425.0 593.5 L427.5 600.1 M410.5 598.7 L412.7 605.3 M395.8 603.0 L397.6 609.8 M380.9 606.6 L382.4 613.4 M365.8 609.4 L366.9 616.3 M350.6 611.4 L351.4 618.4 M335.3 612.6 L335.7 619.6 M320.0 604.0 L320.0 620.0 M304.7 612.6 L304.3 619.6 M289.4 611.4 L288.6 618.4 M274.2 609.4 L273.1 616.3 M259.1 606.6 L257.6 613.4 M244.2 603.0 L242.4 609.8 M229.5 598.7 L227.3 605.3 M215.0 593.5 L212.5 600.1 M200.8 587.7 L198.0 594.1 M187.0 581.1 L183.8 587.3 M178.0 566.0 L170.0 579.8 M160.4 565.7 L156.6 571.6 M147.8 557.0 L143.7 562.7 M135.6 547.7 L131.2 553.1 M123.9 537.7 L119.3 542.9 M112.8 527.2 L107.9 532.1 M102.3 516.1 L97.1 520.7 M92.3 504.4 L86.9 508.8 M83.0 492.2 L77.3 496.3 M74.3 479.6 L68.4 483.4 M74.0 462.0 L60.2 470.0 M58.9 453.0 L52.7 456.2 M52.3 439.2 L45.9 442.0 M46.5 425.0 L39.9 427.5 M41.3 410.5 L34.7 412.7 M37.0 395.8 L30.2 397.6 M33.4 380.9 L26.6 382.4 M30.6 365.8 L23.7 366.9 M28.6 350.6 L21.6 351.4 M27.4 335.3 L20.4 335.7 M36.0 320.0 L20.0 320.0 M27.4 304.7 L20.4 304.3 M28.6 289.4 L21.6 288.6 M30.6 274.2 L23.7 273.1 M33.4 259.1 L26.6 257.6 M37.0 244.2 L30.2 242.4 M41.3 229.5 L34.7 227.3 M46.5 215.0 L39.9 212.5 M52.3 200.8 L45.9 198.0 M58.9 187.0 L52.7 183.8 M74.0 178.0 L60.2 170.0 M74.3 160.4 L68.4 156.6 M83.0 147.8 L77.3 143.7 M92.3 135.6 L86.9 131.2 M102.3 123.9 L97.1 119.3 M112.8 112.8 L107.9 107.9 M123.9 102.3 L119.3 97.1 M135.6 92.3 L131.2 86.9 M147.8 83.0 L143.7 77.3 M160.4 74.3 L156.6 68.4 M178.0 74.0 L170.0 60.2 M187.0 58.9 L183.8 52.7 M200.8 52.3 L198.0 45.9 M215.0 46.5 L212.5 39.9 M229.5 41.3 L227.3 34.7 M244.2 37.0 L242.4 30.2 M259.1 33.4 L257.6 26.6 M274.2 30.6 L273.1 23.7 M289.4 28.6 L288.6 21.6 M304.7 27.4 L304.3 20.4" stroke="#fafafa" stroke-width="1.5" opacity="0.55"/><circle cx="320" cy="320" r="300" stroke="#fafafa" stroke-width="1" opacity="0.25"/></svg>
+    <svg class="r2" viewBox="0 0 640 640" fill="none"><circle cx="320" cy="320" r="212" stroke="#fafafa" stroke-width="1" opacity="0.2"/><circle cx="320" cy="320" r="118" stroke="#fafafa" stroke-width="1" opacity="0.3"/><path d="M320 180 V250 M320 390 V460 M180 320 H250 M390 320 H460" stroke="#fafafa" stroke-width="1" opacity="0.5"/><path d="M320 316 V324 M316 320 H324" stroke="#fcea00" stroke-width="1.5"/><path d="M546 94 A300 300 0 0 1 612 252" stroke="#fcea00" stroke-width="5"/></svg>
+    <div class="decor lead"></div>
+    <div class="decor read">
+      <div class="row-x now a-flash d-20"><i></i><span class="k" style="color:#fcea00;">CURRENT ORBIT</span></div>
+      <div class="k a-fade d-15">LOW ORBIT · 84 KM</div>
+      <div class="v a-left d-15">GLOAM</div>
+      <div class="c a-left d-15">暮林星</div>
+      <div class="xy a-fade d-20">X  -140,000<br>Z  +300,000</div>
+    </div>
+  </div>
+
+  <div class="decor menu" style="pointer-events:none;">
+    <div class="tile row-x d-8" style="left:1480px;top:204px;pointer-events:auto;" data-go="mission.html"><div class="no">01</div><div class="grow"><div class="cn">任务</div><div class="en">MISSION</div></div><span class="tag notice">3</span><div class="arr"></div></div>
+    <div class="tile row-x d-9" style="left:1538px;top:276px;pointer-events:auto;" data-go="store.html"><div class="no">02</div><div class="grow"><div class="cn">采购中心</div><div class="en">STORE</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-10" style="left:1572px;top:348px;pointer-events:auto;" data-go="headhunt.html"><div class="no">03</div><div class="grow"><div class="cn">寻访</div><div class="en">HEADHUNT</div></div><span class="tag new">NEW</span><div class="arr"></div></div>
+    <div class="tile row-x d-10" style="left:1588px;top:420px;pointer-events:auto;" data-go="operator.html"><div class="no">04</div><div class="grow"><div class="cn">舰员档案</div><div class="en">OPERATOR</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-12" style="left:1588px;top:492px;pointer-events:auto;" data-go="depot.html"><div class="no">05</div><div class="grow"><div class="cn">仓库</div><div class="en">DEPOT</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-12" style="left:1572px;top:564px;pointer-events:auto;" data-go="pass.html"><div class="no">06</div><div class="grow"><div class="cn">协议通行证</div><div class="en">PROTOCOL PASS</div></div><span class="tag gain">+2</span><div class="arr"></div></div>
+    <div class="tile row-x d-15" style="left:1538px;top:636px;pointer-events:auto;" data-go="squad.html"><div class="no">07</div><div class="grow"><div class="cn">区块小队</div><div class="en">SQUAD</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-15 lock" style="left:1480px;top:708px;pointer-events:auto;"><div class="no">08</div><div class="grow"><div class="cn">讨伐</div><div class="en">RAID · LOCKED</div></div><svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px;"><path d="M3 7 H13 V14 H3 Z M5 7 V4.5 A3 3 0 0 1 11 4.5 V7" stroke="#626262" stroke-width="1.5"/></svg></div>
+  </div>
+
+  <div class="decor dock row-x" style="pointer-events:auto;">
+    <div class="chip on">航空学服</div><div class="chip">生电服</div>
+  </div>
+  <div class="decor go-launch" style="pointer-events:auto;">
+    <div class="launch" data-go="hud.html">
+      <div class="tx tex-stripe-ink"></div>
+      <div class="grow"><div class="cn">返回驾驶席</div><div class="en">RESUME FLIGHT</div></div>
+      <svg class="arr" viewBox="0 0 28 28" fill="none"><path d="M4 14 H22 M15 6 L23 14 L15 22" stroke="#191919" stroke-width="2.5"/></svg>
+    </div>
+  </div>
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回游戏</div>
+    <div class="hint"><span class="key">Tab</span>切换模块</div>
+    <div class="hint"><span class="key">F</span>追踪当前任务</div>
+    <div class="grow"></div>
+    <div class="sys">NODE <b>SRV-AERO</b>　·　PING <b>24 MS</b>　·　UI <b>0.2.0</b>　·　AUI <b>1.3.2</b></div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+</body>
+</html>

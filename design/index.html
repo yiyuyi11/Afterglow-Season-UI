@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AFTERGLOW PROTOCOL UI · 设计稿总览</title>
+<link rel="stylesheet" href="system/afterglow.css">
+<style>
+html, body { overflow: auto; height: auto; }
+body { background-color: #ffffff; }
+.doc { position: relative; width: 1440px; margin: 0 auto; padding: 72px 0 160px 0; color: var(--ink); }
+.doc .ghost { right: -60px; top: 24px; font-size: 220px; }
+.head .t-display { font-size: 84px; }
+.head .cn { font-size: 34px; font-weight: bold; line-height: 1.2; margin-top: 18px; }
+.lead { font-size: 19px; color: var(--ink2); max-width: 940px; margin-top: 16px; }
+.chapter { margin-top: 104px; }
+.chapter > .hair { margin: 28px 0 36px 0; background-color: #191919; height: 2px; }
+.chapter .no { font-family: var(--f-display); font-size: 64px; line-height: 0.9; }
+.go { display: inline-flex; }
+.gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 24px; }
+.card { display: block; text-decoration: none; color: #191919; cursor: pointer; }
+.card .fr { position: relative; height: 258px; overflow: hidden; background-color: #141414; }
+.card .fr iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(0.2389); transform-origin: 0 0; pointer-events: none; }
+.card .fr .hov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(252, 234, 0, 0); transition: background-color 200ms ease; }
+.card:hover .fr .hov { background-color: rgba(252, 234, 0, 0.12); }
+.card .cap2 { gap: 14px; padding-top: 12px; border-top: 2px solid #191919; margin-top: 0; }
+.card .n { font-family: var(--f-display); font-size: 28px; line-height: 1; }
+.card .t { font-size: 20px; font-weight: bold; line-height: 1.2; }
+.card .e { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; color: var(--ink3); margin-top: 5px; }
+.card .f { font-size: 13px; color: var(--ink2); line-height: 1.5; margin-top: 8px; }
+.sw { display: grid; grid-template-columns: repeat(13, 1fr); }
+.sw div { height: 72px; padding: 8px; font-family: var(--f-tech); font-size: 11px; line-height: 1.3; display: flex; flex-direction: column; justify-content: flex-end; }
+.roles { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 20px; }
+.roles div { height: 96px; padding: 10px; font-size: 13px; line-height: 1.4; display: flex; flex-direction: column; justify-content: space-between; color: #191919; }
+.roles b { font-family: var(--f-tech); font-weight: normal; font-size: 12px; }
+.type { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.spec { border-top: 1px solid var(--line); padding: 16px 0; display: flex; flex-direction: row; align-items: baseline; gap: 24px; }
+.spec .k { width: 150px; font-family: var(--f-tech); font-size: 12px; color: var(--ink3); flex-shrink: 0; }
+.shapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.shape { border-top: 2px solid #191919; padding-top: 14px; }
+.shape .st { height: 150px; background-color: #f2f2f2; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.shape .t { font-size: 18px; font-weight: bold; margin-top: 12px; }
+.shape .d { font-size: 14px; color: var(--ink2); margin-top: 6px; line-height: 1.6; }
+.texs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.tx { height: 120px; position: relative; background-color: #f2f2f2; }
+.tx span { position: absolute; left: 10px; bottom: 8px; font-family: var(--f-tech); font-size: 12px; background-color: #f2f2f2; padding: 0 4px; }
+</style>
+</head>
+<body class="theme-light">
+<div class="doc">
+  <div class="ghost">AFTERGLOW</div>
+  <div class="head">
+    <div class="row-x" style="gap:12px;"><div class="reg"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>AFTERGLOW PROTOCOL UI / <b>DESIGN DRAFT</b></div></div>
+    <div class="t-display" style="margin-top:28px;">PROTOCOL UI</div>
+    <div class="cn">余晖 · 协议终端界面设计稿</div>
+    <div class="row-x" style="gap:12px;margin-top:22px;"><div class="kv"><span class="k">版本</span><span class="v">0.2.0</span></div><div class="kv"><span class="k">面板</span><span class="v">12</span></div><div class="kv"><span class="k">画布</span><span class="v">1920 × 1080</span></div><div class="kv"><span class="k">日期</span><span class="v">2026.12.19</span></div></div>
+    <div class="lead">工业编辑风：把界面当成一份印出来的技术文档——纸白或烟黑的底、墨黑的字、一处高饱和的信号黄，再叠一层克制的测绘与印刷痕迹。参考鹰角网络公开界面的设计语言，全部内容为原创，不含官方素材。调研出处见 RESEARCH.md，规范见 README.md。</div>
+    <div class="row-x" style="gap:12px;margin-top:28px;"><a class="act go" href="motion.html" style="text-decoration:none;">动效设计稿<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 H15 M10 5 L15 10 L10 15" stroke="#fafafa" stroke-width="2"/></svg></div></a><a class="btn go" href="panels/hub.html" style="text-decoration:none;height:64px;"><span class="mk"><i></i><b></b></span>从枢纽开始浏览</a></div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">01</div><div class="sec"><div class="bar"></div><div class="en">PANELS</div><div class="cn">面板</div></div></div>
+    <div class="hair"></div>
+    <div class="gal" id="gal"></div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">02</div><div class="sec"><div class="bar"></div><div class="en">COLOUR</div><div class="cn">纸与墨是主体，颜色是信号</div></div></div>
+    <div class="hair"></div>
+    <div class="sw">
+      <div style="background-color:#ffffff;border:1px solid #d9d9d9;">n0<br>#FFFFFF</div><div style="background-color:#fafafa;">n50<br>#FAFAFA</div><div style="background-color:#f2f2f2;">n100<br>#F2F2F2</div><div style="background-color:#e6e6e6;">n200<br>#E6E6E6</div><div style="background-color:#d9d9d9;">n300<br>#D9D9D9</div><div style="background-color:#b3b3b3;">n400<br>#B3B3B3</div><div style="background-color:#8a8a8a;color:#fff;">n500<br>#8A8A8A</div><div style="background-color:#626262;color:#fff;">n600<br>#626262</div><div style="background-color:#484848;color:#fff;">n700<br>#484848</div><div style="background-color:#383838;color:#fff;">n800<br>#383838</div><div style="background-color:#282828;color:#fff;">n850<br>#282828</div><div style="background-color:#191919;color:#fff;">n900<br>#191919</div><div style="background-color:#141414;color:#fff;">n950<br>#141414</div>
+    </div>
+    <div class="roles">
+      <div style="background-color:#fcea00;"><span>信号黄<br>可以点、已选中、进度、新内容</span><b>#FCEA00</b></div>
+      <div style="background-color:#fc6c00;"><span>注意<br>通知、倒计时、折扣</span><b>#FC6C00</b></div>
+      <div style="background-color:#bce41d;"><span>增益<br>+6%、经验增量</span><b>#BCE41D</b></div>
+      <div style="background-color:#2a84b4;color:#fff;"><span>量值<br>图表、流程连线</span><b>#2A84B4</b></div>
+      <div style="background-color:#06a2a2;"><span>地区<br>星球、机构主题</span><b>#06A2A2</b></div>
+      <div style="background-color:#f62a2a;color:#fff;"><span>危险<br>紧急、超支</span><b>#F62A2A</b></div>
+      <div style="background-color:#00d872;"><span>确认<br>充裕、完成</span><b>#00D872</b></div>
+      <div style="background-color:#904ef0;color:#fff;"><span>特殊<br>战术物品</span><b>#904EF0</b></div>
+    </div>
+    <div class="lead">一屏里黄色面积超过一成，多半是用错了。稀有度：<span class="tag" style="background-color:#24bafc;color:#191919;">R1</span> <span class="tag" style="background-color:#904ef6;color:#fff;">R2</span> <span class="tag" style="background-color:#fcba00;color:#191919;">R3</span> <span class="tag" style="background-color:#fc6c00;color:#191919;">R4</span></div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">03</div><div class="sec"><div class="bar"></div><div class="en">TYPOGRAPHY</div><div class="cn">两种文字，两个层次</div></div></div>
+    <div class="hair"></div>
+    <div class="type">
+      <div>
+        <div class="spec"><span class="k">.ghost 200+</span><span class="t-display" style="font-size:72px;color:transparent;-webkit-text-stroke:1.5px rgba(0,0,0,0.3);">GLOAM</span></div>
+        <div class="spec"><span class="k">.t-display</span><span class="t-display" style="font-size:44px;">FROSTDOME 12</span></div>
+        <div class="spec"><span class="k">.t-label 12 +0.08em</span><span class="t-label" style="font-size:14px;color:#191919;">CURRENT ORBIT · PROTOCOL LV</span></div>
+        <div class="spec"><span class="k">.t-tech</span><span class="t-tech" style="font-size:28px;">1,240 / 2,000　X -140,000</span></div>
+        <div class="spec"><span class="k">.crumb</span><span class="crumb"><span class="sl" style="color:#6b5d00;">//</span>TERMINAL / <b>MISSION</b></span></div>
+      </div>
+      <div>
+        <div class="spec"><span class="k">.t-h1 52 Bold</span><span class="t-h1">霜穹协议</span></div>
+        <div class="spec"><span class="k">.t-h2 32 Bold</span><span class="t-h2">联合试航 · 第二阶段</span></div>
+        <div class="spec"><span class="k">.t-h3 22 Bold</span><span class="t-h3">在航空学服完成一次深空再入</span></div>
+        <div class="spec"><span class="k">.t-body 18 / 1.6</span><span class="t-body">中文黑体承担阅读，靠字号和字重拉层级，颜色保持墨色。</span></div>
+        <div class="spec"><span class="k">.t-sm 14</span><span class="t-sm c2">说明、标签、导航。字阶跨度大、中间档少。</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">04</div><div class="sec"><div class="bar"></div><div class="en">SHAPE</div><div class="cn">形状有含义</div></div></div>
+    <div class="hair"></div>
+    <div class="shapes">
+      <div class="shape"><div class="st"><div class="kv"><span class="k">节点</span><span class="v">SRV-AERO</span></div><span class="tag new">NEW</span></div><div class="t">直角 · 信息</div><div class="d">面板、标签、表格行、页签。默认形状；不围整圈边框。</div></div>
+      <div class="shape"><div class="st"><div class="launch" style="width:230px;height:60px;"><div class="tx tex-stripe-ink"></div><div class="grow"><div class="cn" style="font-size:20px;">出航</div><div class="en">LAUNCH</div></div></div></div><div class="t">切角、斜楔 · 行动</div><div class="d">主要行动、导航、权限。一个元素只切一个角。</div></div>
+      <div class="shape"><div class="st"><div class="avatar on"></div><div class="avatar"></div><div style="width:64px;height:64px;border-radius:64px;border:3px solid #d9d9d9;border-top-color:#191919;border-right-color:#191919;"></div></div><div class="t">圆、弧 · 人与仪表</div><div class="d">头像、技能、进度环、刻度圆环。选中是外圈实色环。</div></div>
+      <div class="shape"><div class="st" style="flex-direction:column;"><div class="row-x" style="gap:8px;"><div class="chip on">全部</div><div class="chip">材料</div></div><div class="timer"><i></i>12天 04小时</div></div><div class="t">胶囊 · 筛选与短状态</div><div class="d">筛选项、资源条、倒计时、主行动（白色胶囊 + 图标章）。</div></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="row-x" style="gap:24px;align-items:flex-end;"><div class="no">05</div><div class="sec"><div class="bar"></div><div class="en">TEXTURE</div><div class="cn">纹理有预算：一屏一到两种</div></div></div>
+    <div class="hair"></div>
+    <div class="texs">
+      <div class="tx tex-stripe"><span>.tex-stripe 45° 斜纹</span></div>
+      <div class="tx tex-grid"><span>.tex-grid 工程网格</span></div>
+      <div class="tx"><div class="tex-dots" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0.3;"></div><span>.tex-dots 点阵</span></div>
+      <div class="tx"><div class="ticks" style="position:absolute;left:10px;right:10px;top:40px;"></div><div class="reg" style="position:absolute;left:10px;top:14px;"><i></i><i></i><i></i></div><span>.ticks 刻度 · .reg 注册色条</span></div>
+      <div class="tx tex-hazard" style="height:120px;"><span>.tex-hazard 警示条纹（窄条）</span></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var panels = [
+    ["hub", "01", "终端枢纽", "HUB", "家族 A · 径向枢纽。主角是轨道上的星球，功能磁贴沿弧线排在右侧。"],
+    ["mission", "02", "任务", "MISSION", "家族 G · 阅读列。优先级图标、整行反转选中、完成态明暗反转。"],
+    ["store", "03", "采购中心", "STORE", "家族 D · 矩阵。白卡、稀有度渐变、徽章各司其职、白黄行动对。"],
+    ["headhunt", "04", "寻访", "HEADHUNT", "活动主视觉。主题色整页接管，×1 / ×10 一白一黄。"],
+    ["operator", "05", "舰员档案", "OPERATOR", "家族 C · 摄影棚。巨型黄色斜楔组织等级与装备。"],
+    ["depot", "06", "仓库", "DEPOT", "家族 D · 密集网格。角括号选中，未获得用准星占位。"],
+    ["pass", "07", "协议通行证", "PROTOCOL PASS", "家族 F · 数据行带。奖励轨道、灰轨黄填充。"],
+    ["squad", "08", "区块小队", "SQUAD", "家族 C · 编队。斜向站位，楔形确认。"],
+    ["comms", "09", "通讯", "COMMS", "家族 G · 对话与邮件。未读黄色角形横幅。"],
+    ["settings", "10", "设置", "SETTINGS", "表单。开关、分段、滑块、键位。"],
+    ["overlays", "11", "浮层", "OVERLAYS", "确认框、轻提示、获得物品、任务完成、加载页。"],
+    ["hud", "12", "驾驶席 HUD", "FLIGHT HUD", "家族 A · 运行界面。中心留空，四角成组。"]
+  ];
+  var h = "";
+  for (var i = 0; i < panels.length; i++) {
+    var p = panels[i];
+    h += '<a class="card" href="panels/' + p[0] + '.html"><div class="fr"><iframe src="panels/' + p[0] + '.html?t=5000"></iframe><div class="hov"></div></div><div class="row-x cap2"><div class="n">' + p[1] + '</div><div><div class="t">' + p[2] + '</div><div class="e">' + p[3] + '</div></div></div><div class="f">' + p[4] + "</div></a>";
+  }
+  document.getElementById("gal").innerHTML = h;
+})();
+</script>
+</body>
+</html>
