@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 04 OPERATOR · 舰员档案（家族 C：角色与装备）。浅灰摄影棚：墙面工程网格 + 地面站位刻度圈 + 幽灵编号。
+ * 人物偏左；一块巨型黄色斜楔组织中右区：等级、晋升 / 信赖、装备槽沿斜轴排布；右侧常驻属性轨。 */
+.studio { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(180deg, #efefef 0%, #e6e6e6 79.8%, #dadada 79.8%, #cfcfcf 100%); }
+.grid { left: 0; top: 88px; width: 1456px; height: 774px; }
+.horizon { left: 0; top: 862px; width: 1456px; height: 1px; background-color: #bdbdbd; transform-origin: 0 50%; }
+.g07 { left: 236px; top: 40px; font-size: 660px; letter-spacing: -0.06em; }
+.ring { left: 280px; top: 860px; width: 720px; height: 160px; transform-origin: 50% 50%; animation: ag-draw 400ms ease-out both; }
+.ring svg { position: absolute; left: 0; top: 0; width: 720px; height: 160px; }
+.ruler { left: 470px; top: 138px; width: 9px; height: 804px; transform-origin: 50% 0; }
+.ruler i { position: absolute; left: 0; top: 0; width: 1px; height: 804px; background-color: #a6a6a6; }
+.ruler b { position: absolute; left: 1px; top: 0; width: 8px; height: 804px; background-image: repeating-linear-gradient(180deg, #a6a6a6 0px, #a6a6a6 1px, transparent 1px, transparent 47.86px); }
+.ruler .h { position: absolute; left: 14px; top: -6px; font-family: var(--f-tech); font-size: 15px; line-height: 1; color: #626262; white-space: nowrap; }
+.ruler .h span { font-size: 10px; letter-spacing: 0.08em; color: #8a8a8a; margin-left: 4px; }
+.ruler .z { position: absolute; left: 14px; bottom: -4px; font-family: var(--f-tech); font-size: 11px; line-height: 1; color: #8a8a8a; }
+
+/* 立绘占位：透明底，只留几何剪影、构图辅助线和标注 */
+.figure { left: 400px; top: 92px; width: 480px; height: 880px; background-color: transparent; overflow: visible; }
+.figure svg { position: absolute; left: 0; top: 0; width: 480px; height: 880px; }
+.figure .lbl { left: auto; right: 0; bottom: auto; top: 12px; text-align: right; line-height: 1.5; }
+
+/* 斜楔：先从页眉线下"倾倒"下来，再排信息 */
+@keyframes op-pour { from { transform: translateY(-101%); } to { transform: translateY(0%); } }
+.wedge-wrap { left: 960px; top: 88px; width: 400px; height: 936px; overflow: hidden; }
+.wedge { position: absolute; left: 0; top: 0; width: 400px; height: 936px; background-color: var(--signal); clip-path: polygon(0px 0px, 290px 0px, 400px 936px, 240px 936px); animation: op-pour 400ms ease-out both; }
+.on-y { color: #191919; }
+.on-y .k { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; color: #4a4300; }
+.lvl-k { left: 992px; top: 118px; }
+.lvl-n { left: 1012px; top: 128px; font-family: var(--f-display); font-size: 184px; line-height: 1; letter-spacing: -0.04em; color: #191919; }
+.lvl-m { left: 1036px; top: 322px; gap: 10px; }
+.lvl-m .t-tech { font-size: 15px; color: #4a4300; }
+.yrow { position: absolute; width: 210px; }
+.yrow .hd { display: flex; flex-direction: row; align-items: baseline; gap: 8px; }
+.yrow .num { font-family: var(--f-tech); font-size: 20px; line-height: 1; margin-left: auto; color: #191919; }
+.yrow .num span { font-size: 13px; color: #4a4300; }
+.ybar { position: relative; height: 6px; margin-top: 8px; background-color: rgba(25, 25, 25, 0.16); overflow: hidden; }
+.ybar i { position: absolute; left: 0; top: 0; bottom: 0; background-color: #191919; transform-origin: 0 50%; animation: ag-draw 400ms ease-out both; }
+.pips { display: flex; flex-direction: row; align-items: center; gap: 10px; margin-left: auto; }
+.pips i { display: block; width: 11px; height: 11px; background-color: #191919; transform: rotate(45deg); }
+.pips i.e { background-color: transparent; border: 2px solid #191919; }
+
+/* 装备槽：白格骑在斜楔左缘上，标注写在黄底上 */
+.slot { position: absolute; width: 92px; height: 108px; box-shadow: 0 0 8px rgba(0, 0, 0, 0.14); transition: background-color 200ms ease; }
+.slot:hover { background-color: #ececec; }
+.slot .art { position: absolute; left: 0; top: 0; right: 0; height: 80px; }
+.slot .art svg { width: 40px; height: 40px; }
+.slot .rar { top: 28px; height: 52px; }
+.slot .edge { top: 78px; }
+.slot .q { height: 28px; line-height: 28px; font-size: 12px; letter-spacing: 0.06em; text-align: left; }
+.slot .ix { position: absolute; left: 7px; top: 7px; font-family: var(--f-tech); font-size: 11px; line-height: 1; color: #8a8a8a; }
+.slab { position: absolute; width: 190px; }
+.slab .n { font-size: 17px; font-weight: bold; line-height: 1.2; margin-top: 7px; white-space: nowrap; }
+.slab .e { margin-top: 8px; gap: 6px; }
+.tag.up { color: #bce41d; }
+
+/* 左缘：舰员名册 */
+.roster { left: 40px; top: 100px; width: 80px; }
+.roster .t-micro { height: 16px; }
+.roster .spine { position: absolute; left: 32px; top: 30px; width: 1px; height: 690px; background-color: #c4c4c4; }
+.av { margin-top: 20px; cursor: pointer; transition: background-color 200ms ease, transform 300ms ease, box-shadow 200ms ease; }
+.av svg { width: 64px; height: 64px; }
+.av:hover { background-color: #d4d4d4; }
+.av.on { transform: translateX(8px); background-color: #d9d9d9; }
+.roster .more { margin-top: 22px; gap: 6px; }
+
+/* 名称块 */
+.nameblk { left: 136px; top: 122px; width: 330px; }
+.nameblk .nm { font-size: 72px; line-height: 1.1; font-weight: bold; margin-top: 18px; white-space: nowrap; }
+.nameblk .nm .br { font-weight: normal; color: #8a8a8a; }
+.nameblk .code { font-size: 40px; margin-top: 10px; }
+.nameblk .role { gap: 12px; margin-top: 26px; }
+.roleic { width: 36px; height: 36px; border-radius: 36px; background-color: #191919; display: flex; align-items: center; justify-content: center; }
+.roleic svg { width: 18px; height: 18px; }
+.nameblk .rcn { font-size: 18px; font-weight: bold; line-height: 1; }
+.nameblk .ren { margin-top: 6px; }
+.rare { display: flex; flex-direction: row; gap: 3px; margin-left: 6px; }
+.rare i { display: block; width: 8px; height: 14px; background-color: #fcba00; clip-path: polygon(3px 0px, 8px 0px, 5px 14px, 0px 14px); }
+.rare i.e { background-color: #c4c4c4; }
+.quote { margin-top: 26px; font-size: 16px; line-height: 1.6; color: #626262; }
+.nameblk .meta { gap: 10px; margin-top: 20px; }
+
+.sqlink { left: 136px; top: 772px; width: 300px; }
+.go { position: relative; height: 56px; padding: 0 16px 0 18px; gap: 14px; cursor: pointer; background-color: rgba(250, 250, 250, 0.72); transition: background-color 200ms ease; }
+.go:hover { background-color: #fafafa; }
+.go .cn { font-size: 16px; font-weight: bold; line-height: 1; }
+.go .en { margin-top: 6px; }
+
+/* 右轨：属性 / 技能 / 装备 / 档案 */
+.rail { left: 1456px; top: 88px; width: 464px; height: 936px; background-color: #fafafa; box-shadow: 0 0 12px rgba(0, 0, 0, 0.1); padding: 16px 40px 0 32px; display: flex; flex-direction: column; }
+.rail .tabs { height: 48px; }
+.rail .tab { flex-grow: 1; justify-content: center; padding: 0 10px; }
+.rail .tab.on { padding: 0 6px 0 10px; }
+.rail .tabs-line { height: 1px; background-color: #d9d9d9; }
+.view { margin-top: 18px; animation: ag-fade 200ms ease-out both; }
+.vhd { height: 20px; gap: 10px; }
+.vhd .t-tech { font-size: 15px; }
+.grp { margin-top: 12px; }
+.grp .band { animation: ag-draw 300ms ease-out both; transform-origin: 0 50%; }
+.grp .band .v { margin-left: auto; font-family: var(--f-tech); font-size: 16px; font-weight: normal; }
+.st { height: 30px; gap: 12px; padding: 0 2px 0 20px; border-bottom: 1px solid #ececec; }
+.st .nm { width: 76px; font-size: 14px; line-height: 1; color: #626262; white-space: nowrap; }
+.st .bar { position: relative; flex-grow: 1; height: 6px; background-color: #e6e6e6; }
+.st .bar i { position: absolute; left: 0; top: 0; bottom: 0; background-color: #191919; transform-origin: 0 50%; animation: ag-draw 400ms ease-out both; }
+.st .bar b { position: absolute; top: 0; bottom: 0; background-color: #bce41d; }
+.st .vl { width: 58px; text-align: right; font-family: var(--f-tech); font-size: 17px; line-height: 1; }
+.st .gn { width: 40px; font-family: var(--f-tech); font-size: 12px; line-height: 1; color: #4f6b00; }
+.skills { margin-top: 22px; }
+.sk-row { margin-top: 12px; gap: 10px; }
+.sk { width: 124px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.sk .rg { position: relative; width: 88px; height: 88px; }
+.sk .rg svg { position: absolute; left: 0; top: 0; width: 88px; height: 88px; }
+.sk .ic { position: absolute; left: 12px; top: 12px; width: 64px; height: 64px; border-radius: 64px; background-color: #191919; display: flex; align-items: center; justify-content: center; transition: background-color 200ms ease; }
+.sk .ic svg { position: static; width: 26px; height: 26px; }
+.sk:hover .ic { background-color: #484848; }
+.sk .lv { position: absolute; left: 30px; bottom: -2px; width: 28px; height: 18px; background-color: #fafafa; font-family: var(--f-tech); font-size: 12px; line-height: 18px; text-align: center; color: #191919; }
+.sk .n { font-size: 15px; font-weight: bold; line-height: 1; margin-top: 10px; }
+.sk .t-micro { margin-top: 6px; }
+.kvs { margin-top: 22px; flex-wrap: wrap; gap: 6px 8px; display: flex; flex-direction: row; }
+
+.dl { margin-top: 12px; }
+.dl .r { height: 36px; gap: 16px; border-bottom: 1px solid #ececec; padding: 0 4px; }
+.dl .r .t-label { width: 72px; }
+.dl .r .d { font-size: 15px; line-height: 1; }
+.dl .r .d .t-tech { font-size: 15px; }
+.bio { margin-top: 14px; font-size: 15px; line-height: 1.75; color: #626262; }
+.logs { margin-top: 14px; gap: 1px; background-color: #e6e6e6; }
+.logs .c { flex-grow: 1; padding: 12px 14px; background-color: #f2f2f2; }
+.logs .c .v { font-family: var(--f-tech); font-size: 26px; line-height: 1; margin-top: 8px; }
+.logs .c .v span { font-size: 13px; color: #8a8a8a; margin-left: 4px; }
+.file { height: 44px; gap: 12px; padding: 0 12px 0 16px; margin-top: 4px; background-color: #f2f2f2; cursor: pointer; position: relative; transition: background-color 200ms ease; }
+.file:hover { background-color: #e6e6e6; }
+.file .no { font-family: var(--f-tech); font-size: 13px; color: #8a8a8a; width: 22px; }
+.file .t { font-size: 15px; line-height: 1; }
+.file.lock .t { color: #8a8a8a; }
+
+.cost { margin-top: auto; height: 36px; gap: 10px; border-top: 1px solid #d9d9d9; padding-top: 2px; }
+.cost .c { gap: 6px; font-family: var(--f-tech); font-size: 15px; line-height: 1; }
+.cost .c i { display: block; width: 9px; height: 9px; background-color: #191919; transform: rotate(45deg); }
+.cost .c i.b { background-color: #24bafc; border-radius: 9px; transform: none; }
+.acts { height: 104px; gap: 12px; justify-content: flex-end; padding-bottom: 8px; }
+.acts .act.dark { padding-left: 26px; }
+</style>
+</head>
+<body>
+<div class="screen theme-light">
+  <div class="decor studio"></div>
+  <div class="decor grid tex-grid a-fade"></div>
+  <div class="decor horizon a-draw d-2"></div>
+  <div class="ghost g07 a-far d-1">07</div>
+
+  <!-- 地面：站位刻度圈 -->
+  <div class="decor ring d-3">
+    <svg viewBox="0 0 720 160" fill="none">
+      <ellipse cx="371" cy="82" rx="112" ry="15" fill="#000000" opacity="0.08"/>
+      <ellipse cx="360" cy="80" rx="330" ry="62" stroke="#9e9e9e" stroke-width="1"/>
+      <ellipse cx="360" cy="80" rx="222" ry="42" stroke="#b8b8b8" stroke-width="1"/>
+      <path d="M690.0 80.0 L672.0 80.0 M688.7 85.4 L680.8 85.3 M685.0 90.8 L677.1 90.5 M678.8 96.0 L671.0 95.7 M670.1 101.2 L662.6 100.7 M659.1 106.2 L651.8 105.6 M645.8 111.0 L630.2 109.3 M630.3 115.6 L623.8 114.7 M612.8 119.9 L606.7 118.9 M593.3 123.8 L587.7 122.8 M572.1 127.5 L567.0 126.3 M549.3 130.8 L544.7 129.4 M525.0 133.7 L516.0 129.2 M499.5 136.2 L496.0 134.6 M473.0 138.3 L470.2 136.7 M445.6 139.9 L443.5 138.3 M417.5 141.1 L416.1 139.4 M388.8 141.8 L388.1 140.1 M360.0 142.0 L360.0 124.0 M331.2 141.8 L331.9 140.1 M302.5 141.1 L303.9 139.4 M274.4 139.9 L276.5 138.3 M247.0 138.3 L249.8 136.7 M220.5 136.2 L224.0 134.6 M195.0 133.7 L204.0 129.2 M170.7 130.8 L175.3 129.4 M147.9 127.5 L153.0 126.3 M126.7 123.8 L132.3 122.8 M107.2 119.9 L113.3 118.9 M89.7 115.6 L96.2 114.7 M74.2 111.0 L89.8 109.3 M60.9 106.2 L68.2 105.6 M49.9 101.2 L57.4 100.7 M41.2 96.0 L49.0 95.7 M35.0 90.8 L42.9 90.5 M31.3 85.4 L39.2 85.3 M30.0 80.0 L48.0 80.0 M31.3 74.6 L39.2 74.7 M35.0 69.2 L42.9 69.5 M41.2 64.0 L49.0 64.3 M49.9 58.8 L57.4 59.3 M60.9 53.8 L68.2 54.4 M74.2 49.0 L89.8 50.7 M89.7 44.4 L96.2 45.3 M107.2 40.1 L113.3 41.1 M126.7 36.2 L132.3 37.2 M147.9 32.5 L153.0 33.7 M170.7 29.2 L175.3 30.6 M195.0 26.3 L204.0 30.8 M220.5 23.8 L224.0 25.4 M247.0 21.7 L249.8 23.3 M274.4 20.1 L276.5 21.7 M302.5 18.9 L303.9 20.6 M331.2 18.2 L331.9 19.9 M360.0 18.0 L360.0 36.0 M388.8 18.2 L388.1 19.9 M417.5 18.9 L416.1 20.6 M445.6 20.1 L443.5 21.7 M473.0 21.7 L470.2 23.3 M499.5 23.8 L496.0 25.4 M525.0 26.3 L516.0 30.8 M549.3 29.2 L544.7 30.6 M572.1 32.5 L567.0 33.7 M593.3 36.2 L587.7 37.2 M612.8 40.1 L606.7 41.1 M630.3 44.4 L623.8 45.3 M645.8 49.0 L630.2 50.7 M659.1 53.8 L651.8 54.4 M670.1 58.8 L662.6 59.3 M678.8 64.0 L671.0 64.3 M685.0 69.2 L677.1 69.5 M688.7 74.6 L680.8 74.7" stroke="#9e9e9e" stroke-width="1"/>
+      <path d="M352 154 L368 154 L360 146 Z" fill="#191919"/>
+    </svg>
+  </div>
+
+  <!-- 身高标尺 -->
+  <div class="decor ruler a-draw-y d-4"><i></i><b></b><div class="h">168<span>CM</span></div><div class="z">0</div></div>
+
+  <!-- 黄色斜楔 -->
+  <div class="decor wedge-wrap d-2"><div class="wedge d-2"></div></div>
+
+  <!-- 立绘占位 -->
+  <div class="decor ph figure a-flash d-3">
+    <svg viewBox="0 0 480 880" fill="none">
+      <path d="M240 20 V872 M118 176 H362 M140 500 H340 M160 632 H340" stroke="#a8a8a8" stroke-width="1" opacity="0.7"/>
+      <circle cx="240" cy="92" r="54" stroke="#a8a8a8" stroke-width="1" opacity="0.7"/>
+      <path d="M4 4 H28 M4 4 V28 M476 4 H452 M476 4 V28 M4 876 H28 M4 876 V852 M476 876 H452 M476 876 V852" stroke="#8a8a8a" stroke-width="1.5"/>
+      <path d="M262 164 L318 158 L386 194 L448 262 L460 302 L412 252 L354 214 L288 196 Z" fill="#a9a9a9"/>
+      <path d="M272 182 L338 214 L414 296 L382 276 L322 232 L276 206 Z" fill="#949494"/>
+      <path d="M168 420 L138 622 L178 622 L196 432 Z" fill="#a9a9a9"/>
+      <path d="M300 432 L314 420 L342 612 L304 622 Z" fill="#a0a0a0"/>
+      <path d="M176 500 L236 500 L228 800 L188 800 Z" fill="#c8c8c8"/>
+      <path d="M246 500 L310 500 L318 796 L278 800 Z" fill="#b4b4b4"/>
+      <path d="M186 616 L230 616 L228 650 L188 650 Z" fill="#a9a9a9"/>
+      <path d="M282 612 L316 612 L317 646 L282 648 Z" fill="#a0a0a0"/>
+      <path d="M186 800 L230 800 L236 850 L170 850 Z" fill="#767676"/>
+      <path d="M276 800 L320 796 L332 846 L270 850 Z" fill="#6e6e6e"/>
+      <path d="M168 428 L314 428 L320 500 L162 500 Z" fill="#b9b9b9"/>
+      <path d="M164 162 L240 170 L240 412 L170 412 L146 190 Z" fill="#c8c8c8"/>
+      <path d="M240 170 L316 162 L336 190 L312 412 L240 412 Z" fill="#b6b6b6"/>
+      <path d="M238 194 H242 V412 H238 Z" fill="#a6a6a6"/>
+      <path d="M172 236 L310 214 L312 230 L174 252 Z" fill="#8e8e8e"/>
+      <path d="M228 128 L252 128 L256 156 L224 156 Z" fill="#a9a9a9"/>
+      <path d="M206 150 L274 150 L280 176 L240 194 L200 176 Z" fill="#d6d6d6"/>
+      <circle cx="240" cy="92" r="42" fill="#c8c8c8"/>
+      <path d="M196 96 L200 66 L222 48 L258 46 L280 62 L286 92 L282 132 L270 104 L250 82 L224 84 L206 108 Z" fill="#8c8c8c"/>
+      <path d="M146 190 L170 200 L162 306 L136 300 Z" fill="#b6b6b6"/>
+      <path d="M136 300 L162 306 L154 404 L128 398 Z" fill="#c8c8c8"/>
+      <path d="M128 398 L154 404 L150 430 L130 428 Z" fill="#8c8c8c"/>
+      <path d="M312 190 L338 192 L350 296 L322 300 Z" fill="#a9a9a9"/>
+      <circle cx="318" cy="374" r="48" fill="#b0b0b0"/>
+      <path d="M282 354 L350 340 L364 366 L292 382 Z" fill="#6e6e6e"/>
+      <path d="M302 330 L336 328 L333 336 L305 338 Z" fill="#d2d2d2"/>
+      <path d="M322 300 L350 296 L304 356 L288 338 Z" fill="#bababa"/>
+      <path d="M170 412 L312 412 L314 428 L168 428 Z" fill="#8c8c8c"/>
+      <path d="M232 412 H248 V428 H232 Z" fill="#d6d6d6"/>
+    </svg>
+    <div class="lbl">立绘占位 · ART PLACEHOLDER<br>航迹 CONTRAIL · 全身 2048 × 4096</div>
+  </div>
+
+  <!-- 斜楔上的等级、晋升、信赖 -->
+  <div class="decor on-y lvl-k a-fade d-6"><span class="k">LEVEL · 等级</span></div>
+  <div class="decor lvl-n a-left d-6">60</div>
+  <div class="decor on-y lvl-m row-x a-fade d-8"><span class="k">MAX 80</span><span class="t-tech">晋升 II 上限</span></div>
+  <div class="decor on-y yrow a-fade d-8" style="left:1053px;top:356px;width:212px;">
+    <div class="hd"><span class="k">EXP</span><span class="num">48,210<span> / 61,400</span></span></div>
+    <div class="ybar"><i class="d-12" style="width:78%;"></i></div>
+  </div>
+  <div class="decor on-y yrow a-fade d-9" style="left:1066px;top:416px;width:214px;">
+    <div class="hd" style="align-items:center;"><span class="k">晋升 · PROMOTION</span><div class="pips"><i></i><i></i><i class="e"></i></div></div>
+  </div>
+  <div class="decor on-y yrow a-fade d-10" style="left:1077px;top:452px;width:212px;">
+    <div class="hd"><span class="k">信赖 · TRUST</span><span class="num">142<span>%</span></span></div>
+    <div class="ybar"><i class="d-15" style="width:71%;"></i></div>
+  </div>
+
+  <!-- 装备槽：沿斜楔左缘逐级下移 -->
+  <div class="decor" style="left:0;top:0;width:100%;height:100%;">
+    <div class="cell slot r2 on a-right d-8" data-pick="gear" style="left:1043px;top:530px;pointer-events:auto;">
+      <div class="rar"></div><div class="ix">01</div>
+      <div class="art row-x" style="justify-content:center;"><svg viewBox="0 0 24 24" fill="none"><path d="M3 10 C3 5 21 5 21 10" stroke="#191919" stroke-width="1.5"/><circle cx="7.5" cy="13" r="3.8" stroke="#191919" stroke-width="1.6"/><circle cx="16.5" cy="13" r="3.8" stroke="#191919" stroke-width="1.6"/><path d="M11.3 13 H12.7" stroke="#191919" stroke-width="1.6"/></svg></div>
+      <div class="edge"></div><div class="q">HEAD</div><div class="brk ink"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="decor slab on-y a-fade d-9" style="left:1149px;top:536px;"><div class="k">01 · 头部</div><div class="n">工程师护目镜</div><div class="row-x e"><span class="tag up">工程 +12</span></div></div>
+
+    <div class="cell slot r1 a-right d-9" data-pick="gear" style="left:1069px;top:650px;pointer-events:auto;">
+      <div class="rar"></div><div class="ix">02</div>
+      <div class="art row-x" style="justify-content:center;"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7 H17 V21 H7 Z" stroke="#191919" stroke-width="1.6"/><path d="M10 7 V3.5 H14 V7 M7 11 H17 M10 15 H14" stroke="#191919" stroke-width="1.5"/></svg></div>
+      <div class="edge"></div><div class="q">BACK</div><div class="brk ink"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="decor slab on-y a-fade d-10" style="left:1175px;top:656px;"><div class="k">02 · 背负</div><div class="n">铜背罐</div><div class="row-x e"><span class="tag up">生存 +120</span></div></div>
+
+    <div class="cell slot r1 a-right d-10" data-pick="gear" style="left:1094px;top:770px;pointer-events:auto;">
+      <div class="rar"></div><div class="ix">03</div>
+      <div class="art row-x" style="justify-content:center;"><svg viewBox="0 0 24 24" fill="none"><path d="M15 3.5 A4.6 4.6 0 0 0 10.4 9.8 L3.6 16.6 L6.4 19.4 L13.2 12.6 A4.6 4.6 0 0 0 19.5 8 L16.4 8.8 L14.7 7.1 L15.5 4 Z" stroke="#191919" stroke-width="1.5"/></svg></div>
+      <div class="edge"></div><div class="q">HAND</div><div class="brk ink"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="decor slab on-y a-fade d-12" style="left:1200px;top:776px;"><div class="k">03 · 手持</div><div class="n">扳手</div><div class="row-x e"><span class="tag up">工程 +8</span></div></div>
+
+    <div class="cell slot r3 a-right d-12" data-pick="gear" style="left:1120px;top:890px;pointer-events:auto;">
+      <div class="rar"></div><div class="ix">04</div>
+      <div class="art row-x" style="justify-content:center;"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9 Q12 23 21 9 Z" stroke="#191919" stroke-width="1.6"/><path d="M6.5 12.5 H17.5 M9 16 H15" stroke="#191919" stroke-width="1.5"/></svg></div>
+      <div class="edge"></div><div class="q">MODULE</div><div class="brk ink"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="decor slab on-y a-fade d-12" style="left:1226px;top:896px;"><div class="k">04 · 模块</div><div class="n">再入隔热层 II</div><div class="row-x e"><span class="tag up">驾驶 +24</span></div></div>
+  </div>
+
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4 L6.5 10 L12.5 16" stroke="#191919" stroke-width="2"/></svg></div>
+    <div class="title-cn">舰员档案</div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>OPERATOR</b></div>
+    <div class="grow"></div>
+    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="plus">+</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus">+</div></div>
+    <div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <!-- 左缘：名册 -->
+  <div class="decor roster col-y" style="pointer-events:auto;">
+    <div class="t-micro a-fade d-4">CREW 08 / 24</div>
+    <div class="spine a-draw-y d-3"></div>
+    <div class="avatar av on a-left d-4" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M12 64 C12 48 21 42 32 42 C43 42 52 48 52 64 Z" fill="#8e8e8e"/><circle cx="32" cy="27" r="11" fill="#8e8e8e"/><path d="M21 26 L23 17 L31 13 L40 15 L44 24 L43 34 L39 26 L31 21 L24 24 Z" fill="#626262"/></svg></div>
+    <div class="avatar av a-left d-5" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M10 64 C10 47 20 41 32 41 C44 41 54 47 54 64 Z" fill="#b3b3b3"/><circle cx="32" cy="27" r="11" fill="#b3b3b3"/><path d="M20 24 H44 V27 H20 Z" fill="#8a8a8a"/></svg></div>
+    <div class="avatar av a-left d-6" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M13 64 C13 49 21 43 32 43 C43 43 51 49 51 64 Z" fill="#b3b3b3"/><circle cx="32" cy="28" r="10" fill="#b3b3b3"/><path d="M22 30 L22 18 L32 13 L42 18 L42 30 L38 22 L26 22 Z" fill="#8a8a8a"/></svg></div>
+    <div class="avatar av a-left d-7" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M11 64 C11 48 20 42 32 42 C44 42 53 48 53 64 Z" fill="#b3b3b3"/><circle cx="32" cy="27" r="11" fill="#b3b3b3"/><path d="M21 27 L24 16 L34 13 L43 20 L44 40 L39 27 L27 22 Z" fill="#8a8a8a"/></svg></div>
+    <div class="avatar av a-left d-8" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M9 64 C9 46 19 40 32 40 C45 40 55 46 55 64 Z" fill="#b3b3b3"/><circle cx="32" cy="26" r="11.5" fill="#b3b3b3"/><path d="M19 22 L45 22 L42 16 L22 16 Z" fill="#8a8a8a"/></svg></div>
+    <div class="avatar av a-left d-9" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M12 64 C12 48 21 42 32 42 C43 42 52 48 52 64 Z" fill="#b3b3b3"/><circle cx="32" cy="27" r="11" fill="#b3b3b3"/><path d="M20 30 L21 18 L30 13 L42 16 L45 26 L40 22 L28 20 Z" fill="#8a8a8a"/></svg></div>
+    <div class="avatar av a-left d-10" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M10 64 C10 47 20 41 32 41 C44 41 54 47 54 64 Z" fill="#b3b3b3"/><circle cx="32" cy="27" r="11" fill="#b3b3b3"/><path d="M26 20 H38 V24 H26 Z M22 30 H42 V33 H22 Z" fill="#8a8a8a"/></svg></div>
+    <div class="avatar av a-left d-10" data-pick="crew"><svg viewBox="0 0 64 64" fill="none"><path d="M12 64 C12 48 21 42 32 42 C43 42 52 48 52 64 Z" fill="#b3b3b3"/><circle cx="32" cy="27" r="11" fill="#b3b3b3"/><path d="M21 25 L32 13 L43 25 L40 25 L32 18 L24 25 Z" fill="#8a8a8a"/></svg></div>
+    <div class="row-x more a-fade d-12"><span class="key" style="background-color:#191919;color:#fafafa;">W</span><span class="key" style="background-color:#191919;color:#fafafa;">S</span></div>
+  </div>
+
+  <!-- 名称块 -->
+  <div class="decor nameblk" style="pointer-events:auto;">
+    <div class="row-x" style="gap:12px;"><div class="reg a-flick d-4"><i></i><i></i><i></i></div><div class="crumb a-fade d-4"><span class="sl">//</span>CREW FILE · <b>No.07</b></div></div>
+    <div class="nm"><span class="rv d-5"><b></b><span><span class="br">[ </span>航迹<span class="br"> ]</span></span></span></div>
+    <div class="t-display code a-left d-8">CONTRAIL</div>
+    <div class="row-x role a-rise d-10">
+      <div class="roleic"><svg viewBox="0 0 20 20" fill="none"><path d="M2 11 L18 4 L12 18 L9.5 12 Z" stroke="#fafafa" stroke-width="1.6"/></svg></div>
+      <div><div class="rcn">领航员</div><div class="t-micro ren">PILOT · 再入航段</div></div>
+      <div class="rare"><i></i><i></i><i></i><i></i><i></i><i class="e"></i></div>
+    </div>
+    <div class="quote a-fade d-12">「把航迹交给我，<br>你只管看窗外的极光。」</div>
+    <div class="row-x meta a-fade d-12"><div class="timer"><i></i>在线 · 航空学服</div><span class="tag line">AFG-07</span><span class="tag line">第三航群</span></div>
+  </div>
+
+  <div class="decor sqlink a-fade d-15" style="pointer-events:auto;">
+    <div class="crumb" style="margin-bottom:10px;"><span class="sl">//</span>SQUAD</div>
+    <div class="row-x go" data-go="squad.html"><div class="mk"><i></i><b></b></div><div class="grow"><div class="cn">编队 A · 霜穹先遣 · 1 号位</div><div class="t-micro en">队长 · 3 / 4 已编入</div></div></div>
+  </div>
+
+  <!-- 右轨 -->
+  <div class="decor rail a-far-r d-2" style="pointer-events:auto;">
+    <div class="tabs a-fade d-6">
+      <div class="tab on" data-pick="optab" data-show="v-attr">属性<div class="go"><i></i></div></div>
+      <div class="tab" data-pick="optab" data-show="v-attr">技能<div class="go"><i></i></div></div>
+      <div class="tab" data-pick="optab" data-show="v-attr">装备<div class="go"><i></i></div></div>
+      <div class="tab" data-pick="optab" data-show="v-file">档案<div class="go"><i></i></div></div>
+    </div>
+    <div class="tabs-line"></div>
+
+    <div class="view" id="v-attr" data-view="optab">
+      <div class="row-x vhd"><span class="t-label">ATTRIBUTES · 属性</span><div class="grow"></div><span class="t-label">综合</span><span class="t-tech">1,270</span><span class="tag gain">+164</span></div>
+      <div class="grp">
+        <div class="band d-6">生存<span class="t-micro">SURVIVAL</span><span class="v">412</span></div>
+        <div class="row-x st a-fade d-8"><span class="nm">生命上限</span><span class="bar"><i class="d-12" style="width:58%;"></i><b style="left:58%;width:5%;"></b></span><span class="vl">2,480</span><span class="gn">+120</span></div>
+        <div class="row-x st a-fade d-8"><span class="nm">抗寒</span><span class="bar"><i class="d-12" style="width:64%;"></i></span><span class="vl">64</span><span class="gn"></span></div>
+      </div>
+      <div class="grp">
+        <div class="band d-7">驾驶<span class="t-micro">PILOTING</span><span class="v">386</span></div>
+        <div class="row-x st a-fade d-9"><span class="nm">操舵</span><span class="bar"><i class="d-12" style="width:72%;"></i><b style="left:72%;width:10%;"></b></span><span class="vl">188</span><span class="gn">+24</span></div>
+        <div class="row-x st a-fade d-9"><span class="nm">再入稳定</span><span class="bar"><i class="d-12" style="width:92%;"></i></span><span class="vl">92%</span><span class="gn"></span></div>
+      </div>
+      <div class="grp">
+        <div class="band d-8">工程<span class="t-micro">ENGINEERING</span><span class="v">274</span></div>
+        <div class="row-x st a-fade d-10"><span class="nm">维修效率</span><span class="bar"><i class="d-12" style="width:53%;"></i><b style="left:53%;width:6%;"></b></span><span class="vl">118%</span><span class="gn">+20%</span></div>
+        <div class="row-x st a-fade d-10"><span class="nm">应力调校</span><span class="bar"><i class="d-12" style="width:48%;"></i></span><span class="vl">96</span><span class="gn"></span></div>
+      </div>
+      <div class="grp">
+        <div class="band d-9">战斗<span class="t-micro">COMBAT</span><span class="v">198</span></div>
+        <div class="row-x st a-fade d-10"><span class="nm">攻击</span><span class="bar"><i class="d-12" style="width:41%;"></i></span><span class="vl">612</span><span class="gn"></span></div>
+        <div class="row-x st a-fade d-10"><span class="nm">防御</span><span class="bar"><i class="d-12" style="width:34%;"></i></span><span class="vl">340</span><span class="gn"></span></div>
+      </div>
+
+      <div class="skills a-rise d-10">
+        <div class="row-x vhd"><span class="t-label">SKILLS · 技能</span><div class="grow"></div><span class="t-micro">上限 LV 10</span></div>
+        <div class="row-x sk-row">
+          <div class="sk"><div class="rg"><svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="40" stroke="#e0e0e0" stroke-width="4"/><path d="M44 4 A40 40 0 1 1 5.96 56.36" stroke="#191919" stroke-width="4"/><path d="M44.0 7.5 L44.0 0.5 M65.5 14.5 L69.6 8.8 M78.7 32.7 L85.4 30.6 M78.7 55.3 L85.4 57.4 M65.5 73.5 L69.6 79.2 M44.0 80.5 L44.0 87.5 M22.5 73.5 L18.4 79.2 M9.3 55.3 L2.6 57.4 M9.3 32.7 L2.6 30.6 M22.5 14.5 L18.4 8.8" stroke="#fafafa" stroke-width="2"/></svg><div class="ic"><svg viewBox="0 0 20 20" fill="none"><path d="M3 7 C8 4 12 10 17 7 M3 11 C8 8 12 14 17 11 M3 15 C8 12 12 18 17 15" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="lv">7</div></div><div class="n">尾流切入</div><div class="t-micro">ACTIVE · 主动</div></div>
+          <div class="sk"><div class="rg"><svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="40" stroke="#e0e0e0" stroke-width="4"/><path d="M44 4 A40 40 0 0 1 44.00 84.00" stroke="#191919" stroke-width="4"/><path d="M44.0 7.5 L44.0 0.5 M65.5 14.5 L69.6 8.8 M78.7 32.7 L85.4 30.6 M78.7 55.3 L85.4 57.4 M65.5 73.5 L69.6 79.2 M44.0 80.5 L44.0 87.5 M22.5 73.5 L18.4 79.2 M9.3 55.3 L2.6 57.4 M9.3 32.7 L2.6 30.6 M22.5 14.5 L18.4 8.8" stroke="#fafafa" stroke-width="2"/></svg><div class="ic"><svg viewBox="0 0 20 20" fill="none"><path d="M3 14 A7 7 0 0 1 17 14" stroke="#fafafa" stroke-width="1.6"/><path d="M10 3 V11 M7 8 L10 11 L13 8" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="lv">5</div></div><div class="n">再入校准</div><div class="t-micro">PASSIVE · 被动</div></div>
+          <div class="sk"><div class="rg"><svg viewBox="0 0 88 88" fill="none"><circle cx="44" cy="44" r="40" stroke="#e0e0e0" stroke-width="4"/><path d="M44 4 A40 40 0 0 1 82.04 56.36" stroke="#191919" stroke-width="4"/><path d="M44.0 7.5 L44.0 0.5 M65.5 14.5 L69.6 8.8 M78.7 32.7 L85.4 30.6 M78.7 55.3 L85.4 57.4 M65.5 73.5 L69.6 79.2 M44.0 80.5 L44.0 87.5 M22.5 73.5 L18.4 79.2 M9.3 55.3 L2.6 57.4 M9.3 32.7 L2.6 30.6 M22.5 14.5 L18.4 8.8" stroke="#fafafa" stroke-width="2"/></svg><div class="ic"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2 V18 M3 6 L17 14 M3 14 L17 6" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="lv">3</div></div><div class="n">霜穹航标</div><div class="t-micro">ULTIMATE · 终结</div></div>
+        </div>
+      </div>
+
+      <div class="kvs a-fade d-12">
+        <div class="kv"><span class="k">籍贯</span><span class="v">暮林星 GLOAM</span></div>
+        <div class="kv"><span class="k">专精</span><span class="v">再入航段</span></div>
+        <div class="kv"><span class="k">节点</span><span class="v">SRV-AERO</span></div>
+        <div class="kv"><span class="k">入列</span><span class="v">2026.03.21</span></div>
+      </div>
+    </div>
+
+    <div class="view off" id="v-file" data-view="optab">
+      <div class="row-x vhd"><span class="t-label">DOSSIER · 档案</span><div class="grow"></div><span class="t-micro">AFG-07 · 已解锁 2 / 3</span></div>
+      <div class="dl">
+        <div class="row-x r"><span class="t-label">代号</span><span class="d">航迹 <span class="t-tech">CONTRAIL</span></span></div>
+        <div class="row-x r"><span class="t-label">出身</span><span class="d">暮林星 · 北缘气象站</span></div>
+        <div class="row-x r"><span class="t-label">生日</span><span class="d t-tech">11.02</span></div>
+        <div class="row-x r"><span class="t-label">身高</span><span class="d"><span class="t-tech">168</span> cm</span></div>
+        <div class="row-x r"><span class="t-label">所属</span><span class="d">余晖舰队 · 第三航群</span></div>
+      </div>
+      <div class="band" style="margin-top:22px;">履历<span class="t-micro">RECORD</span></div>
+      <div class="bio">暮林星北缘气象站出身，十四岁起随测风飞艇值守极光航线。加入余晖舰队后编入第三航群，负责深空返航的再入航段。霜穹协议期间担任联合试航首席领航员。</div>
+      <div class="row-x logs">
+        <div class="c"><div class="t-label">累计航时</div><div class="v">1,284<span>H</span></div></div>
+        <div class="c"><div class="t-label">跨界再入</div><div class="v">46<span>次</span></div></div>
+        <div class="c"><div class="t-label">零事故航段</div><div class="v">212</div></div>
+      </div>
+      <div class="band" style="margin-top:22px;">档案资料<span class="t-micro">FILES</span></div>
+      <div class="row-x file" style="margin-top:8px;"><span class="no">01</span><span class="t grow">入列评估 · 第三航群</span><span class="t-micro">已读</span></div>
+      <div class="row-x file"><span class="no">02</span><span class="t grow">北缘气象站的十四个冬天</span><span class="tag new">NEW</span></div>
+      <div class="row-x file lock"><span class="no">03</span><span class="t grow">极光之下</span><span class="t-micro">信赖 160% 解锁</span><svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px;"><path d="M3 7 H13 V14 H3 Z M5 7 V4.5 A3 3 0 0 1 11 4.5 V7" stroke="#8a8a8a" stroke-width="1.5"/></svg></div>
+    </div>
+
+    <div class="row-x cost a-fade d-15"><span class="t-label">升至 LV 61</span><div class="grow"></div><div class="row-x c"><i></i>1,200</div><div class="row-x c"><i class="b"></i>× 3</div></div>
+    <div class="row-x acts a-fade d-15">
+      <div class="act dark">晋升<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M5 11 L10 6 L15 11 M5 16 L10 11 L15 16" stroke="#fafafa" stroke-width="2"/></svg></div></div>
+      <div class="act">升级<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M10 16 V4 M4.5 9.5 L10 4 L15.5 9.5" stroke="#fafafa" stroke-width="2"/></svg></div></div>
+    </div>
+  </div>
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    <div class="hint"><span class="key">W</span><span class="key">S</span>切换舰员</div>
+    <div class="hint"><span class="key">Q</span><span class="key">E</span>切换分页</div>
+    <div class="hint"><span class="key">Enter</span>升级</div>
+    <div class="hint"><span class="key">[</span>区块小队</div>
+    <div class="grow"></div>
+    <div class="sys" style="font-family:var(--f-tech);font-size:12px;letter-spacing:0.06em;color:#8a8a8a;line-height:1;">CREW <b style="color:#626262;font-weight:normal;">07 / 24</b>　·　NODE <b style="color:#626262;font-weight:normal;">SRV-AERO</b>　·　UI <b style="color:#626262;font-weight:normal;">0.2.0</b>　·　AUI <b style="color:#626262;font-weight:normal;">1.3.2</b></div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+</body>
+</html>
