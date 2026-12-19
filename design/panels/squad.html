@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 07 SQUAD · 区块小队（家族 C：角色与装备 · 编队）。四个站位是主角，沿一条轻斜线下行；
+ * 左缘编队预设 + 领地区块图，右侧常驻成员摘要、编队增益、区块配额与领地权限；黄色楔形行动压在底部。 */
+.bg { left: 0; top: 0; width: 100%; height: 100%; background-image: url("../assets/verdigris.jpg"); background-size: cover; background-position: 50% 40%; animation: ag-fade 600ms ease-out both; }
+.veil { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.97) 0%, rgba(20, 20, 20, 0.9) 22%, rgba(20, 20, 20, 0.62) 52%, rgba(20, 20, 20, 0.92) 78%), linear-gradient(180deg, rgba(20, 20, 20, 0.55) 0%, rgba(20, 20, 20, 0) 30%, rgba(20, 20, 20, 0.2) 66%, rgba(20, 20, 20, 0.96) 100%); }
+.gv { left: 412px; top: 74px; font-size: 210px; }
+
+/* 左缘：编队预设 + 领地 */
+.left { left: 32px; top: 112px; width: 360px; }
+.left .lrow { min-height: 68px; margin-top: 4px; }
+.left .lrow .meta { margin-left: auto; text-align: right; }
+.left .lrow .meta .n { font-family: var(--f-tech); font-size: 20px; line-height: 1; }
+.left .lrow .meta .t-micro { margin-top: 6px; }
+.left .lrow.on .meta .t-micro { color: #626262; }
+.terr { margin-top: 36px; }
+.terr .pl { font-size: 22px; font-weight: bold; line-height: 1; margin-top: 14px; }
+.terr .xy { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.chunks { display: grid; grid-template-columns: repeat(12, 18px); gap: 3px; margin-top: 16px; }
+.chunks i { display: block; width: 18px; height: 18px; background-color: #282828; }
+.chunks i.c { background-color: rgba(6, 162, 162, 0.72); }
+.chunks i.f { position: relative; }
+.chunks i.f::after { content: ""; position: absolute; left: 6px; top: 6px; width: 6px; height: 6px; background-color: #fafafa; }
+.legend { gap: 16px; margin-top: 14px; font-size: 13px; color: var(--ink2); line-height: 1; }
+.legend .row-x { gap: 6px; }
+.legend i { display: block; width: 10px; height: 10px; background-color: #282828; position: relative; }
+.legend i.c { background-color: rgba(6, 162, 162, 0.72); }
+.legend i.f::after { content: ""; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; background-color: #fafafa; }
+.left .kvs { margin-top: 26px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px 8px; }
+
+/* 中区标题 */
+.head { left: 440px; top: 116px; width: 984px; }
+.head .ttl { font-size: 52px; font-weight: bold; line-height: 1.1; margin-top: 12px; }
+.head .en { font-family: var(--f-label); font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); line-height: 1; margin-top: 10px; }
+.rating { position: absolute; right: 0; top: 18px; text-align: right; }
+.rating .v { font-family: var(--f-display); font-size: 60px; line-height: 1; margin-top: 10px; }
+
+/* 站位卡：竖长、沿斜线下行；选中 = 角括号 + 抬升 + 信息板反白展开 */
+.card { position: absolute; width: 228px; height: 560px; cursor: pointer; transition: transform 300ms ease; animation: ag-fade 300ms ease-out both; }
+.card .ph { position: absolute; left: 0; top: 0; width: 228px; height: 420px; }
+.card .ph svg { position: absolute; left: 0; top: 0; width: 228px; height: 420px; }
+.card .ph .lbl { color: #626262; }
+.card .ix { position: absolute; left: 14px; top: 14px; font-family: var(--f-display); font-size: 30px; line-height: 1; color: #fafafa; }
+.card .ix span { display: block; font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: #8a8a8a; margin-top: 6px; }
+.card .ro { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 36px; background-color: #fafafa; display: flex; align-items: center; justify-content: center; }
+.card .ro svg { width: 18px; height: 18px; }
+.card .plate { position: absolute; left: 0; right: 0; bottom: 0; height: 126px; overflow: hidden; padding: 16px 16px 0 16px; background-color: #1f1f1f; color: #fafafa; transition: height 300ms ease, background-color 200ms ease, color 200ms ease; }
+.card .plate .nm { font-size: 26px; font-weight: bold; line-height: 1; }
+.card .plate .code { margin-top: 8px; }
+.card .plate .lvr { margin-top: 16px; align-items: flex-end; gap: 6px; }
+.card .plate .lvr .t-label { padding-bottom: 4px; }
+.card .plate .lvr .n { font-family: var(--f-tech); font-size: 34px; line-height: 0.9; }
+.card .plate .st { margin-top: 14px; }
+.card .plate .ex { margin-top: 16px; gap: 14px; font-family: var(--f-tech); font-size: 14px; line-height: 1; color: #626262; opacity: 0; transition: opacity 200ms ease; }
+.card.on .plate .ex { opacity: 1; }
+.card .plate .ex b { font-weight: normal; color: #191919; font-size: 18px; margin-left: 4px; }
+.card:hover .plate { background-color: #282828; }
+.card .brk { opacity: 0; }
+.card.on { transform: translateY(-8px); }
+.card.on .brk { opacity: 1; }
+.card.on .brk i { animation: ag-brk 200ms ease-out both; }
+.card.on .plate { height: 172px; background-color: #fafafa; color: #191919; }
+.card.on .plate .t-label, .card.on .plate .t-micro { color: #626262; }
+.timer.off { background-color: rgba(255, 255, 255, 0.08); color: #8a8a8a; } .timer.off i { background-color: #626262; }
+.card.on .timer.off { background-color: #e6e6e6; color: #626262; }
+.card.empty { background-color: #000000; transition: transform 300ms ease, background-color 200ms ease; }
+.card.empty .tex-stripe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.card.empty .ret { position: absolute; left: 34px; top: 150px; width: 160px; height: 160px; }
+.card.empty .ret svg { width: 160px; height: 160px; }
+.card.empty .add { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+.card.empty .add .cn { font-size: 26px; font-weight: bold; line-height: 1; color: #fafafa; }
+.card.empty .add .t-label { margin-top: 10px; }
+.card.empty .add .h { font-size: 13px; color: #8a8a8a; line-height: 1.5; margin-top: 18px; }
+.card.empty:hover { background-color: #1f1f1f; }
+
+/* 底部行动 */
+.bar { left: 440px; top: 920px; width: 984px; height: 84px; gap: 12px; }
+.bar .launch { width: 400px; height: 84px; margin-left: auto; }
+.bar .launch .cn { font-size: 28px; }
+
+/* 右轨 */
+.rail { left: 1456px; top: 88px; width: 464px; height: 936px; background-color: #1f1f1f; box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); padding: 24px 40px 0 32px; }
+.sum { animation: ag-fade 200ms ease-out both; }
+.sum .top { gap: 16px; }
+.sum .avatar { width: 72px; height: 72px; border-radius: 72px; box-shadow: 0 0 0 3px #fcea00; }
+.sum .avatar svg { width: 72px; height: 72px; }
+.sum .nm { font-size: 30px; font-weight: bold; line-height: 1; }
+.sum .nm .br { font-weight: normal; color: #8a8a8a; }
+.sum .code { font-size: 18px; margin-top: 8px; }
+.sum .stats { margin-top: 18px; gap: 1px; background-color: #383838; }
+.sum .stats .c { flex-grow: 1; padding: 10px 12px; background-color: #282828; }
+.sum .stats .c .v { font-family: var(--f-tech); font-size: 22px; line-height: 1; margin-top: 7px; }
+.sum .lnk { margin-top: 12px; gap: 10px; height: 40px; padding: 0 14px 0 14px; background-color: rgba(255, 255, 255, 0.06); cursor: pointer; font-size: 15px; line-height: 1; transition: background-color 200ms ease; }
+.sum .lnk:hover { background-color: rgba(255, 255, 255, 0.12); }
+.sum .why { margin-top: 14px; font-size: 15px; line-height: 1.7; color: #b3b3b3; }
+.rsec { margin-top: 34px; }
+.rsec .hd { height: 20px; gap: 10px; }
+.buff { height: 38px; gap: 12px; border-bottom: 1px solid #383838; }
+.buff .t { font-size: 15px; line-height: 1; }
+.buff .s { margin-left: auto; }
+.buff .tag { min-width: 52px; text-align: center; }
+.buff.dim .t { color: #626262; }
+.quota .row-x { align-items: baseline; gap: 8px; margin-top: 12px; }
+.quota .big { font-family: var(--f-tech); font-size: 30px; line-height: 1; }
+.quota .big span { font-size: 15px; color: #8a8a8a; }
+.quota .prog { margin-top: 10px; }
+.quota .prog i { transform-origin: 0 50%; animation: ag-draw 600ms ease-out both; }
+.perm { height: 44px; gap: 12px; border-bottom: 1px solid #383838; }
+.perm .t { font-size: 15px; line-height: 1; }
+.perm .t-micro { margin-top: 5px; }
+.perm .switch { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="screen theme-dark">
+  <div class="decor bg"></div>
+  <div class="decor veil"></div>
+  <div class="ghost gv a-far d-1">VANGUARD</div>
+
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4 L6.5 10 L12.5 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="title-cn">区块小队</div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>SQUAD</b></div>
+    <div class="grow"></div>
+    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="plus">+</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus">+</div></div>
+    <div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <!-- 左缘：编队预设 + 领地 -->
+  <div class="decor left col-y" style="pointer-events:auto;">
+    <div class="sec a-left d-3"><div class="bar"></div><div class="en">PRESETS · 03</div><div class="cn">编队预设</div></div>
+    <div style="height:14px;"></div>
+    <div class="lrow on a-left d-4" data-pick="preset"><div class="bar"></div><div><div class="ttl">编队 A</div><div class="sub">霜穹先遣 · 铜绿星</div></div><div class="meta"><div class="n">3 / 4</div><div class="t-micro">RATING 2,846</div></div></div>
+    <div class="lrow a-left d-5" data-pick="preset"><div class="bar"></div><div><div class="ttl">编队 B</div><div class="sub">生电后勤 · 生电服</div></div><div class="meta"><div class="n">4 / 4</div><div class="t-micro">RATING 2,410</div></div></div>
+    <div class="lrow a-left d-6" data-pick="preset"><div class="bar"></div><div><div class="ttl">编队 C</div><div class="sub">未配置</div></div><div class="meta"><div class="n">0 / 4</div><div class="t-micro">EMPTY</div></div></div>
+
+    <div class="terr a-fade d-9">
+      <div class="crumb"><span class="sl">//</span>TERRITORY · <b>R-12</b></div>
+      <div class="pl">铜绿星 VERDIGRIS</div>
+      <div class="xy">X 2,048 · Z -1,536 · 区块 16 × 16</div>
+      <div class="chunks"><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c f"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c f"></i><i class="c f"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c f"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c f"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c f"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="row-x legend"><div class="row-x"><i class="c"></i>已认领 38</div><div class="row-x"><i class="c f"></i>常加载 6</div><div class="row-x"><i></i>可认领</div></div>
+    </div>
+    <div class="kvs a-fade d-12">
+      <div class="kv"><span class="k">队长</span><span class="v">航迹</span></div>
+      <div class="kv"><span class="k">成立</span><span class="v">2026.12.02</span></div>
+      <div class="kv"><span class="k">频道</span><span class="v">#FV-03</span></div>
+    </div>
+  </div>
+
+  <!-- 中区标题 -->
+  <div class="decor head">
+    <div class="crumb a-fade d-4"><span class="sl">//</span>FORMATION A · <b>3 / 4</b> 已编入</div>
+    <div class="ttl"><span class="rv d-5"><b></b><span>霜穹先遣队</span></span></div>
+    <div class="en a-left d-8">FROSTDOME VANGUARD · SRV-AERO</div>
+    <div class="rating a-fade d-8"><div class="t-label">编队评分 · RATING</div><div class="v">2,846</div></div>
+  </div>
+
+  <!-- 四个站位：沿斜线下行 -->
+  <div class="decor" style="left:0;top:0;width:100%;height:100%;">
+    <div class="card d-4" data-pick="slot" data-show="sum-1" style="left:440px;top:252px;pointer-events:auto;">
+      <div class="ph">
+        <svg viewBox="0 0 228 420" fill="none"><path d="M126 152 L160 150 L200 178 L222 216 L196 198 L160 174 Z" fill="#363636"/><path d="M62 174 L114 180 L114 420 L66 420 L48 202 Z" fill="#454545"/><path d="M114 180 L166 174 L182 202 L164 420 L114 420 Z" fill="#3a3a3a"/><path d="M64 234 L170 216 L171 228 L66 246 Z" fill="#2c2c2c"/><path d="M104 146 H124 L127 168 H101 Z" fill="#3c3c3c"/><path d="M92 162 H136 L140 182 L114 194 L88 182 Z" fill="#505050"/><circle cx="114" cy="118" r="30" fill="#4a4a4a"/><path d="M84 120 L88 98 L104 86 L128 86 L142 98 L146 120 L142 148 L134 126 L116 110 L98 114 L90 132 Z" fill="#2e2e2e"/><circle cx="172" cy="336" r="36" fill="#333333"/><path d="M146 324 L196 314 L205 332 L152 346 Z" fill="#242424"/></svg>
+        <div class="lbl">立绘占位 · ART</div>
+      </div>
+      <div class="ix">01<span>POS · 领队</span></div>
+      <div class="ro"><svg viewBox="0 0 20 20" fill="none"><path d="M2 11 L18 4 L12 18 L9.5 12 Z" stroke="#191919" stroke-width="1.7"/></svg></div>
+      <div class="plate">
+        <div class="nm">航迹</div><div class="t-label code">CONTRAIL · 领航员</div>
+        <div class="row-x lvr"><span class="t-label">LV</span><span class="n">60</span><div class="grow"></div><div class="timer"><i></i>在线 · 航空</div></div>
+        <div class="row-x ex">驾驶<b>386</b>生存<b>412</b></div>
+      </div>
+      <div class="brk sig"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="card on d-6" data-pick="slot" data-show="sum-2" style="left:692px;top:276px;pointer-events:auto;">
+      <div class="ph a-flash d-10">
+        <svg viewBox="0 0 228 420" fill="none"><path d="M56 178 L114 184 L114 420 L60 420 L40 208 Z" fill="#454545"/><path d="M114 184 L172 178 L188 208 L168 420 L114 420 Z" fill="#3a3a3a"/><path d="M78 224 H150 L156 420 H72 Z" fill="#303030"/><path d="M104 148 H124 L127 172 H101 Z" fill="#3c3c3c"/><circle cx="114" cy="120" r="30" fill="#4a4a4a"/><path d="M86 116 L92 94 L114 86 L136 94 L142 116 L138 104 L114 98 L90 106 Z" fill="#2e2e2e"/><path d="M84 103 H144 V112 H84 Z" fill="#262626"/><circle cx="102" cy="107" r="9" fill="#5c5c5c"/><circle cx="126" cy="107" r="9" fill="#5c5c5c"/><path d="M146 166 L194 98 L205 106 L158 174 Z" fill="#2a2a2a"/><circle cx="201" cy="96" r="13" fill="#2a2a2a"/><circle cx="201" cy="96" r="5" fill="#454545"/></svg>
+        <div class="lbl">立绘占位 · ART</div>
+      </div>
+      <div class="ix">02<span>POS · 支援</span></div>
+      <div class="ro"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="#191919" stroke-width="1.7"/><path d="M10 2 V5 M10 15 V18 M2 10 H5 M15 10 H18 M4.3 4.3 L6.4 6.4 M13.6 13.6 L15.7 15.7 M4.3 15.7 L6.4 13.6 M13.6 6.4 L15.7 4.3" stroke="#191919" stroke-width="1.7"/></svg></div>
+      <div class="plate">
+        <div class="nm">铜雀</div><div class="t-label code">BRASSFINCH · 机械师</div>
+        <div class="row-x lvr"><span class="t-label">LV</span><span class="n">52</span><div class="grow"></div><div class="timer"><i></i>在线 · 生电</div></div>
+        <div class="row-x ex">工程<b>402</b>驾驶<b>168</b></div>
+      </div>
+      <div class="brk sig"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="card d-8" data-pick="slot" data-show="sum-3" style="left:944px;top:300px;pointer-events:auto;">
+      <div class="ph">
+        <svg viewBox="0 0 228 420" fill="none"><path d="M60 174 L114 178 L114 420 L54 420 L44 212 Z" fill="#444444"/><path d="M114 178 L168 174 L184 212 L174 420 L114 420 Z" fill="#393939"/><path d="M78 130 L86 92 L114 78 L142 92 L150 130 L146 172 L82 172 Z" fill="#353535"/><circle cx="114" cy="126" r="24" fill="#4a4a4a"/><path d="M52 250 V288" stroke="#2c2c2c" stroke-width="3"/><path d="M38 286 H66 V292 H38 Z" fill="#2c2c2c"/><path d="M41 292 H63 V326 H41 Z" fill="#555555"/><path d="M38 326 H66 V332 H38 Z" fill="#2c2c2c"/></svg>
+        <div class="lbl">立绘占位 · ART</div>
+      </div>
+      <div class="ix">03<span>POS · 后勤</span></div>
+      <div class="ro"><svg viewBox="0 0 20 20" fill="none"><path d="M4 16 C4 8 9 4 16 4 C16 11 12 16 4 16 Z M4 16 L11 9" stroke="#191919" stroke-width="1.7"/></svg></div>
+      <div class="plate">
+        <div class="nm">苔灯</div><div class="t-label code">MOSSLAMP · 生态员</div>
+        <div class="row-x lvr"><span class="t-label">LV</span><span class="n">47</span><div class="grow"></div><div class="timer off"><i></i>离线 2 小时</div></div>
+        <div class="row-x ex">生存<b>436</b>工程<b>190</b></div>
+      </div>
+      <div class="brk sig"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="card empty d-10" data-pick="slot" data-show="sum-4" style="left:1196px;top:324px;pointer-events:auto;">
+      <div class="tex-stripe"></div>
+      <div class="ix">04<span>POS · 空位</span></div>
+      <div class="ret"><svg viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="56" stroke="#626262" stroke-width="1.5"/><circle cx="80" cy="80" r="30" stroke="#484848" stroke-width="1"/><path d="M80 6 V40 M80 120 V154 M6 80 H40 M120 80 H154" stroke="#626262" stroke-width="1.5"/><path d="M70 80 H90 M80 70 V90" stroke="#fafafa" stroke-width="2"/></svg></div>
+      <div class="add"><div class="cn">+ 添加</div><div class="t-label">ADD MEMBER</div><div class="h">从舰员名册编入<br>空位不计入编队评分</div></div>
+      <div class="brk sig"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- 底部行动 -->
+  <div class="decor bar row-x" style="pointer-events:auto;">
+    <div class="btn a-fade d-12">自动编队</div>
+    <div class="btn a-fade d-12">清空站位</div>
+    <div class="launch a-far-r d-12">
+      <div class="tx tex-stripe-ink"></div>
+      <div class="grow"><div class="cn">确认编队</div><div class="en">CONFIRM FORMATION</div></div>
+      <svg class="arr" viewBox="0 0 28 28" fill="none"><path d="M4 14 H22 M15 6 L23 14 L15 22" stroke="#191919" stroke-width="2.5"/></svg>
+    </div>
+  </div>
+
+  <!-- 右轨 -->
+  <div class="decor rail col-y a-far-r d-2" style="pointer-events:auto;">
+    <div class="a-fade d-8">
+      <div class="crumb" style="margin-bottom:16px;"><span class="sl">//</span>MEMBER · <b>已选站位</b></div>
+      <div class="sum off" id="sum-1" data-view="slot">
+        <div class="row-x top"><div class="avatar"><svg viewBox="0 0 72 72" fill="none"><path d="M13 72 C13 54 23 47 36 47 C49 47 59 54 59 72 Z" fill="#626262"/><circle cx="36" cy="31" r="12" fill="#626262"/><path d="M24 30 L26 20 L35 15 L45 17 L49 27 L48 38 L44 29 L35 24 L27 27 Z" fill="#383838"/></svg></div><div><div class="nm"><span class="br">[ </span>航迹<span class="br"> ]</span></div><div class="t-display code">CONTRAIL</div></div></div>
+        <div class="row-x stats"><div class="c"><div class="t-label">等级</div><div class="v">60</div></div><div class="c"><div class="t-label">驾驶</div><div class="v">386</div></div><div class="c"><div class="t-label">职责</div><div class="v" style="font-family:var(--f-sans);font-size:18px;font-weight:bold;">队长</div></div></div>
+        <div class="row-x lnk" data-go="operator.html"><div class="mk"><i></i><b></b></div>查看舰员档案<div class="grow"></div><span class="t-micro">AFG-07</span></div>
+      </div>
+      <div class="sum" id="sum-2" data-view="slot">
+        <div class="row-x top"><div class="avatar"><svg viewBox="0 0 72 72" fill="none"><path d="M11 72 C11 53 22 46 36 46 C50 46 61 53 61 72 Z" fill="#626262"/><circle cx="36" cy="31" r="12" fill="#626262"/><path d="M22 27 H50 V31 H22 Z" fill="#383838"/></svg></div><div><div class="nm"><span class="br">[ </span>铜雀<span class="br"> ]</span></div><div class="t-display code">BRASSFINCH</div></div></div>
+        <div class="row-x stats"><div class="c"><div class="t-label">等级</div><div class="v">52</div></div><div class="c"><div class="t-label">工程</div><div class="v">402</div></div><div class="c"><div class="t-label">职责</div><div class="v" style="font-family:var(--f-sans);font-size:18px;font-weight:bold;">机械师</div></div></div>
+        <div class="row-x lnk" data-go="operator.html"><div class="mk"><i></i><b></b></div>查看舰员档案<div class="grow"></div><span class="t-micro">AFG-12</span></div>
+      </div>
+      <div class="sum off" id="sum-3" data-view="slot">
+        <div class="row-x top"><div class="avatar"><svg viewBox="0 0 72 72" fill="none"><path d="M13 72 C13 54 23 47 36 47 C49 47 59 54 59 72 Z" fill="#626262"/><circle cx="36" cy="32" r="11" fill="#626262"/><path d="M24 34 L24 21 L36 15 L48 21 L48 34 L44 25 L28 25 Z" fill="#383838"/></svg></div><div><div class="nm"><span class="br">[ </span>苔灯<span class="br"> ]</span></div><div class="t-display code">MOSSLAMP</div></div></div>
+        <div class="row-x stats"><div class="c"><div class="t-label">等级</div><div class="v">47</div></div><div class="c"><div class="t-label">生存</div><div class="v">436</div></div><div class="c"><div class="t-label">职责</div><div class="v" style="font-family:var(--f-sans);font-size:18px;font-weight:bold;">生态员</div></div></div>
+        <div class="row-x lnk" data-go="operator.html"><div class="mk"><i></i><b></b></div>查看舰员档案<div class="grow"></div><span class="t-micro">AFG-19</span></div>
+      </div>
+      <div class="sum off" id="sum-4" data-view="slot">
+        <div class="row-x top"><div class="avatar" style="box-shadow:none;background-color:#000000;"><svg viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="16" stroke="#626262" stroke-width="1.5"/><path d="M30 36 H42 M36 30 V42" stroke="#fafafa" stroke-width="2"/></svg></div><div><div class="nm">空位 04</div><div class="t-display code" style="color:#8a8a8a;">OPEN SLOT</div></div></div>
+        <div class="why">编队上限 4 人，当前 3 人。编入第 4 名舰员后，「工程协同」将升至二阶，区块上限再 +8。</div>
+        <div class="row-x lnk"><div class="mk"><i></i><b></b></div>从舰员名册选择<div class="grow"></div><span class="t-micro">可编入 21</span></div>
+      </div>
+    </div>
+
+    <div class="rsec a-fade d-10">
+      <div class="row-x hd"><span class="t-label">SQUAD BUFF · 编队增益</span><div class="grow"></div><span class="t-micro">2 / 3 生效</span></div>
+      <div class="row-x buff"><span class="tag gain">+6%</span><span class="t">工程协同 · 维修效率</span><span class="t-micro s">机械师 ×1</span></div>
+      <div class="row-x buff"><span class="tag gain">+10</span><span class="t">霜穹抗寒 · 全队抗寒</span><span class="t-micro s">铜绿星驻守</span></div>
+      <div class="row-x buff dim"><span class="tag line">+8%</span><span class="t">双人领航 · 再入稳定</span><span class="t-micro s">需领航员 ×2</span></div>
+    </div>
+
+    <div class="rsec quota a-fade d-12">
+      <div class="row-x hd" style="margin-top:0;"><span class="t-label">CLAIMED · 已认领区块</span><div class="grow"></div><span class="t-micro">每名在线队员 +8</span></div>
+      <div class="row-x"><span class="big">38<span> / 64</span></span><div class="grow"></div><span class="t-label">常加载</span><span class="big" style="font-size:20px;">6<span> / 8</span></span></div>
+      <div class="prog thick"><i class="d-15" style="width:59.4%;"></i></div>
+    </div>
+
+    <div class="rsec a-fade d-12">
+      <div class="row-x hd"><span class="t-label">PERMISSIONS · 领地权限</span><div class="grow"></div><span class="t-micro">仅队长可改</span></div>
+      <div class="row-x perm"><div><div class="t">盟友放置与破坏</div><div class="t-micro">ALLY BUILD</div></div><div class="switch on" data-toggle><i></i></div></div>
+      <div class="row-x perm"><div><div class="t">容器仅限队员</div><div class="t-micro">CONTAINERS</div></div><div class="switch on" data-toggle><i></i></div></div>
+      <div class="row-x perm"><div><div class="t">机械动力装置跨区运行</div><div class="t-micro">CREATE CONTRAPTIONS</div></div><div class="switch on" data-toggle><i></i></div></div>
+      <div class="row-x perm"><div><div class="t">爆炸保护</div><div class="t-micro">EXPLOSION GUARD</div></div><div class="switch on" data-toggle><i></i></div></div>
+      <div class="row-x perm"><div><div class="t">访客使用门与按钮</div><div class="t-micro">VISITOR USE</div></div><div class="switch" data-toggle><i></i></div></div>
+    </div>
+  </div>
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    <div class="hint"><span class="key">1</span><span class="key">4</span>选择站位</div>
+    <div class="hint"><span class="key">Q</span><span class="key">E</span>切换编队</div>
+    <div class="hint"><span class="key">F</span>编入 / 撤下</div>
+    <div class="hint"><span class="key">Enter</span>确认编队</div>
+    <div class="grow"></div>
+    <div class="sys" style="font-family:var(--f-tech);font-size:12px;letter-spacing:0.06em;color:#8a8a8a;line-height:1;">SQUAD <b style="color:#b3b3b3;font-weight:normal;">FV-03</b>　·　NODE <b style="color:#b3b3b3;font-weight:normal;">SRV-AERO</b>　·　UI <b style="color:#b3b3b3;font-weight:normal;">0.2.0</b>　·　AUI <b style="color:#b3b3b3;font-weight:normal;">1.3.2</b></div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+</body>
+</html>
