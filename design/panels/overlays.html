@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 系统浮层 OVERLAYS（演示页）。下层是一份压暗的采购中心；五种浮层轮流盖在上面：确认弹窗 · 轻提示 · 获得物品 · 任务完成横幅 · 加载页。底部演示条可重播。 */
+.screen .off { display: none; }
+
+/* 下层页面：采购中心的静态副本 */
+.b-bg { left: 0; top: 0; width: 100%; height: 100%; background-image: url("../assets/cinnabar.jpg"); background-size: cover; background-position: 50% 50%; }
+.b-veil { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.97) 0%, rgba(20, 20, 20, 0.9) 40%, rgba(20, 20, 20, 0.35) 70%, rgba(20, 20, 20, 0.6) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.6) 0%, rgba(20, 20, 20, 0) 24%, rgba(20, 20, 20, 0) 70%, rgba(20, 20, 20, 0.9) 100%); }
+.b-head { left: 64px; top: 136px; width: 720px; }
+.b-head .cn { font-size: 52px; font-weight: bold; line-height: 1.1; margin-top: 14px; }
+.b-head .tabs { margin-top: 24px; }
+.b-grid { left: 64px; top: 360px; display: grid; grid-template-columns: 112px 112px 112px 112px 112px; column-gap: 20px; row-gap: 20px; }
+.b-grid .nm { font-size: 14px; line-height: 1; color: var(--ink2); margin-top: 10px; white-space: nowrap; }
+.b-grid .pr { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; margin-top: 6px; }
+.b-grid .cell.on .brk { opacity: 1; }
+.b-det { right: 40px; top: 136px; width: 560px; }
+.b-det .ttl { font-size: 32px; font-weight: bold; line-height: 1.2; margin-top: 12px; }
+.b-det .tx { font-size: 16px; line-height: 1.7; color: var(--ink2); margin-top: 12px; }
+.b-det .price { font-family: var(--f-tech); font-size: 40px; line-height: 1; margin-top: 28px; }
+.b-det .price small { font-size: 16px; color: var(--ink3); margin-left: 8px; }
+.b-det .launch { margin-top: 24px; width: 360px; }
+
+/* 演示条：开发用控件，和游戏界面分开 */
+.demo { left: 480px; bottom: 28px; width: 960px; height: 56px; padding: 0 10px 0 24px; border-radius: 56px; background-color: rgba(20, 20, 20, 0.9); box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); gap: 8px; z-index: 900; pointer-events: auto; }
+.demo .chip { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.demo .chip b { font-family: var(--f-tech); font-weight: normal; font-size: 12px; color: var(--ink3); }
+.demo .chip.on b { color: #626262; }
+
+/* (a) 确认弹窗：亮色纸面压在模糊的暗底上 */
+.dlg { left: 500px; top: 286px; width: 920px; animation: ag-fade 200ms ease-out 60ms both, ov-up 300ms ease-out 60ms both; }
+.dlg .rail { position: relative; height: 72px; padding: 0 12px 0 32px; background-color: #191919; color: #fafafa; display: flex; flex-direction: row; align-items: center; gap: 16px; overflow: hidden; }
+.dlg .rail .bar { width: 4px; height: 28px; background-color: var(--signal); }
+.dlg .rail .cn { font-size: 24px; font-weight: bold; line-height: 1; }
+.dlg .rail .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: #8a8a8a; line-height: 1; }
+.dlg .rail .stp { position: absolute; right: 72px; top: 0; width: 240px; height: 72px; background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 2px, transparent 2px, transparent 8px); }
+.dlg .rail .close { position: relative; background-color: #383838; }
+.dlg .rail .close:hover { background-color: #484848; }
+.dlg .body { padding: 32px 40px 28px 40px; gap: 32px; align-items: flex-start; }
+.dlg .art { position: relative; width: 168px; height: 168px; background-color: var(--sunken); display: flex; align-items: center; justify-content: center; }
+.dlg .art svg { width: 104px; height: 104px; position: relative; }
+.dlg .art .rg { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background-image: linear-gradient(0deg, rgba(144, 78, 246, 0.42), rgba(144, 78, 246, 0)); }
+.dlg .art .eg { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: var(--r2); }
+.dlg .nm { font-size: 30px; font-weight: bold; line-height: 1.15; }
+.dlg .ne { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.dlg .tx { font-size: 16px; line-height: 1.7; color: var(--ink2); margin-top: 14px; }
+.dlg .tags { gap: 8px; margin-top: 14px; }
+.dlg .inc { gap: 18px; margin-top: 18px; font-size: 14px; color: var(--ink2); line-height: 1; }
+.dlg .inc b { font-family: var(--f-tech); font-weight: normal; color: var(--ink); margin-left: 4px; }
+.dlg .cost { height: 64px; padding: 0 40px; background-color: var(--sunken); gap: 14px; font-size: 15px; color: var(--ink2); line-height: 1; }
+.dlg .cost .ico { width: 28px; height: 28px; border-radius: 28px; background-color: #191919; display: flex; align-items: center; justify-content: center; }
+.dlg .cost .ico i { display: block; width: 10px; height: 10px; background-color: var(--signal); transform: rotate(45deg); }
+.dlg .cost .big { font-family: var(--f-tech); font-size: 28px; color: var(--ink); }
+.dlg .cost .bal { font-family: var(--f-tech); font-size: 17px; color: var(--ink2); }
+.dlg .cost .bal b { color: var(--ink); font-weight: normal; }
+.dlg .cost svg { width: 22px; height: 12px; }
+.dlg .acts { padding: 24px 40px 32px 40px; gap: 12px; }
+.dlg .note { font-size: 13px; color: var(--ink3); line-height: 1.5; }
+.pair { width: 220px; height: 56px; padding: 0 20px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: bold; line-height: 1; cursor: pointer; border-radius: 4px; transition: background-color 200ms ease; }
+.pair.w { background-color: #ffffff; color: #191919; box-shadow: 0 0 4px rgba(0, 0, 0, 0.25); }
+.pair.w:hover { background-color: #e6e6e6; }
+.pair.y { background-color: var(--signal); color: #191919; }
+.pair.y:hover { background-color: #fff35c; }
+.pair.y:active { background-color: var(--signal-press); }
+.pair .key { height: 22px; line-height: 22px; font-size: 12px; }
+.pair.y .key { background-color: #191919; color: #fcea00; }
+@keyframes ov-up { from { transform: translateY(8px); } to { transform: translateY(0px); } }
+
+/* (b) 轻提示：右上，新的从右侧 8px 进来，旧的向下让位 */
+.tstack { right: 40px; top: 104px; width: 460px; gap: 10px; }
+.tstack .toast { position: relative; width: 460px; min-height: 76px; padding: 16px 20px 16px 26px; display: flex; flex-direction: row; align-items: center; gap: 16px; }
+.tstack .toast .cb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; transform-origin: 50% 0; animation: ag-draw-y 200ms ease-out both; }
+.tstack .toast svg { width: 22px; height: 22px; }
+.tstack .toast .tt { font-size: 16px; font-weight: bold; line-height: 1.3; }
+.tstack .toast .ts { font-size: 13px; line-height: 1.4; color: #b3b3b3; margin-top: 4px; }
+.tstack .toast .tm { font-family: var(--f-tech); font-size: 12px; color: #8a8a8a; line-height: 1; align-self: flex-start; margin-top: 4px; }
+.tstack .t-new { animation: ag-fade 200ms ease-out both, tst-in 300ms ease-out both; }
+.tstack .t-new .cb { animation-delay: 200ms; }
+.tstack .t-old { animation: tst-down 300ms ease-out both; }
+@keyframes tst-in { from { transform: translateX(8px); } to { transform: translateX(0px); } }
+@keyframes tst-down { from { transform: translateY(-86px); } to { transform: translateY(0px); } }
+
+/* (c) 获得物品：暗色横带 + 黄条 + 逐格入场 + 镂空巨字 */
+.rw-band { left: 0; top: 330px; width: 100%; height: 420px; background-color: rgba(16, 16, 16, 0.95); overflow: hidden; z-index: 310; transform-origin: 0 50%; animation: ag-draw 400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rw-strip { position: absolute; left: 0; top: 0; width: 620px; height: 6px; background-color: var(--signal); transform-origin: 0 50%; animation: ag-draw 300ms ease-out 200ms both; }
+.rw-ghost { left: 520px; top: 70px; font-size: 280px; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.07); text-stroke: 1.5px rgba(255, 255, 255, 0.07); animation: ag-far 600ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+.rw-title { position: absolute; left: 120px; top: 92px; width: 400px; }
+.rw-title .cn { font-size: 56px; font-weight: bold; line-height: 1.1; margin-top: 16px; }
+.rw-title .en { font-family: var(--f-label); font-size: 14px; letter-spacing: 0.1em; color: var(--ink2); line-height: 1; margin-top: 14px; }
+.rw-title .src { font-size: 15px; color: var(--ink3); line-height: 1.5; margin-top: 28px; }
+.rw-items { position: absolute; left: 600px; top: 120px; gap: 28px; align-items: flex-start; }
+.rw-items .it { width: 112px; }
+.rw-items .nm { font-size: 15px; line-height: 1.2; margin-top: 12px; text-align: center; white-space: nowrap; }
+.rw-items .rr { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 6px; text-align: center; }
+.rw-items .cell { cursor: default; }
+.rw-items .tag { position: absolute; left: 6px; top: 6px; }
+.rw-cont { position: absolute; right: 64px; bottom: 36px; gap: 10px; font-size: 14px; color: var(--ink2); line-height: 1; }
+
+/* (d) 任务完成横幅：色块扫过标题，标题在色块下换字 */
+.bn-dim { left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.36); animation: ag-fade 200ms ease-out both; }
+.bn { left: 0; top: 390px; width: 100%; height: 210px; background-color: rgba(16, 16, 16, 0.95); overflow: hidden; transform-origin: 0 50%; animation: ag-draw 300ms ease-out both; }
+.bn .cel { position: absolute; left: 0; top: 0; width: 150px; height: 210px; background-color: var(--signal); display: flex; align-items: center; justify-content: center; animation: ag-slide 300ms ease-out 100ms both; }
+.bn .cel svg { width: 64px; height: 64px; animation: ag-turn 300ms ease-out 300ms both; }
+.bn .gh { left: 980px; top: 4px; font-size: 220px; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.08); text-stroke: 1.5px rgba(255, 255, 255, 0.08); animation: ag-far 600ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both; }
+.bn .txt { position: absolute; left: 214px; top: 36px; }
+.bn .crumb { animation: ag-left 300ms ease-out 200ms both; }
+.bn .qn { font-size: 22px; font-weight: bold; line-height: 1; color: var(--ink2); margin-top: 14px; animation: ag-left 300ms ease-out 240ms both; }
+.bn .slot { position: relative; height: 72px; width: 420px; margin-top: 10px; overflow: hidden; }
+.bn .slot .pre, .bn .slot .post { position: absolute; left: 0; top: 0; font-size: 60px; font-weight: bold; line-height: 72px; white-space: nowrap; }
+.bn .slot .pre { color: var(--ink2); animation: ag-left 300ms ease-out 280ms both, bn-hide 700ms linear 620ms forwards; }
+.bn .slot .pre small { font-family: var(--f-tech); font-size: 44px; font-weight: normal; }
+.bn .slot .post { animation: ag-uncover 700ms linear 620ms both; }
+.bn .slot .blk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); transform: translateX(-101%); animation: ag-cover 700ms ease-in-out 620ms both; }
+.bn .rw { position: absolute; left: 700px; top: 124px; gap: 12px; font-size: 16px; color: var(--ink2); line-height: 1; animation: ag-fade 300ms ease-out 1100ms both; }
+.bn .rw .tag { height: 28px; line-height: 28px; font-size: 15px; padding: 0 10px; }
+.bn .go { position: absolute; right: 64px; top: 92px; animation: ag-fade 300ms ease-out 1100ms both; }
+@keyframes bn-hide { 0% { opacity: 1; } 49% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+
+/* (e) 加载页：近黑底，贴左缘的黄色进度条，读数跟着条的末端走 */
+.ld { left: 0; top: 0; width: 100%; height: 100%; background-color: #141414; z-index: 1000; animation: ld-out 1000ms ease 4000ms both; }
+.ld .trk { position: absolute; left: 3px; top: 0; width: 1px; height: 100%; background-color: rgba(255, 255, 255, 0.12); }
+.ld .bar { position: absolute; left: 0; top: 0; width: 7px; height: 100%; background-color: var(--signal); transform-origin: 50% 100%; animation: ld-bar 2900ms ease-in-out both; }
+.ld .rd { position: absolute; left: 48px; bottom: 48px; width: 640px; height: 196px; animation: ld-move 2900ms ease-in-out both; }
+.ld .pn { position: absolute; left: 0; top: 0; font-family: var(--f-tech); font-size: 144px; line-height: 1; letter-spacing: -0.02em; }
+.ld .pn small { font-size: 108px; margin-left: 6px; color: var(--ink2); }
+.ld .stt { position: absolute; left: 4px; top: 160px; font-size: 16px; line-height: 1; color: var(--ink2); white-space: nowrap; }
+.ld .stt b { font-family: var(--f-tech); font-weight: normal; color: var(--ink3); margin-left: 10px; }
+.ld .s0 { animation: ld-n0 2900ms linear both; } .ld .s1 { animation: ld-n1 2900ms linear both; } .ld .s2 { animation: ld-n2 2900ms linear both; }
+.ld .s3 { animation: ld-n3 2900ms linear both; } .ld .s4 { animation: ld-n4 2900ms linear both; }
+.ld .brand { position: absolute; right: 120px; top: 420px; width: 620px; animation: ag-fade 300ms ease-out 100ms both; }
+.ld .brand .mark { width: 56px; height: 56px; background-color: var(--signal); clip-path: polygon(0 100%, 50% 0, 100% 100%, 72% 100%, 50% 54%, 28% 100%); }
+.ld .brand .wm { font-family: var(--f-display); font-size: 48px; line-height: 1; letter-spacing: 0.02em; }
+.ld .brand .tg { font-size: 24px; font-weight: bold; line-height: 1.2; margin-top: 28px; }
+.ld .brand .te { font-family: var(--f-label); font-size: 13px; letter-spacing: 0.12em; color: var(--ink3); line-height: 1; margin-top: 10px; }
+.ld .ver { position: absolute; right: 40px; bottom: 32px; }
+.ld .fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); transform-origin: 0 50%; transform: scaleX(0); animation: ag-fill 600ms cubic-bezier(1, 0, 0.7, 1) 3400ms both; }
+@keyframes ld-bar { 0% { transform: scaleY(0); } 10.34% { transform: scaleY(0); } 27.59% { transform: scaleY(0.18); } 34.48% { transform: scaleY(0.18); } 51.72% { transform: scaleY(0.47); } 58.62% { transform: scaleY(0.47); } 75.86% { transform: scaleY(0.73); } 82.76% { transform: scaleY(0.73); } 100% { transform: scaleY(1); } }
+@keyframes ld-move { 0% { transform: translateY(0px); } 10.34% { transform: translateY(0px); } 27.59% { transform: translateY(-148px); } 34.48% { transform: translateY(-148px); } 51.72% { transform: translateY(-385px); } 58.62% { transform: translateY(-385px); } 75.86% { transform: translateY(-599px); } 82.76% { transform: translateY(-599px); } 100% { transform: translateY(-788px); } }
+@keyframes ld-n0 { 0% { opacity: 1; } 18.9% { opacity: 1; } 19% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ld-n1 { 0% { opacity: 0; } 18.9% { opacity: 0; } 19% { opacity: 1; } 43% { opacity: 1; } 43.1% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ld-n2 { 0% { opacity: 0; } 43% { opacity: 0; } 43.1% { opacity: 1; } 67.2% { opacity: 1; } 67.3% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ld-n3 { 0% { opacity: 0; } 67.2% { opacity: 0; } 67.3% { opacity: 1; } 91.3% { opacity: 1; } 91.4% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ld-n4 { 0% { opacity: 0; } 91.3% { opacity: 0; } 91.4% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes ld-out { from { opacity: 1; } to { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="screen theme-dark" id="screen">
+
+  <!-- 下层：采购中心 -->
+  <div class="decor b-bg"></div>
+  <div class="decor b-veil"></div>
+  <div class="shell-top">
+    <div class="back" data-go="hub.html"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4 L6.5 10 L12.5 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="title-cn">采购中心</div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>STORE</b></div>
+    <div class="grow"></div>
+    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="plus">+</div></div>
+    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus">+</div></div>
+    <div class="close" data-go="hub.html"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="line"></div>
+  </div>
+  <div class="decor b-head">
+    <div class="crumb"><span class="sl">//</span>SEASON EXCHANGE · S01</div>
+    <div class="cn">赛季兑换所</div>
+    <div class="tabs"><div class="tab on">补给<span class="go"><i></i></span></div><div class="tab">称号</div><div class="tab">纪念</div></div>
+  </div>
+  <div class="decor b-grid">
+    <div><div class="cell r2 on"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="8,18 26,10 44,18 26,26" fill="#c9c9c9"/><polygon points="8,18 26,26 26,44 8,36" fill="#9a9a9a"/><polygon points="26,26 44,18 44,36 26,44" fill="#7a7a7a"/><path d="M17 14 L35 22 V30" stroke="#191919" stroke-width="2"/></svg></div><div class="edge"></div><div class="q">600</div><div class="brk"><i></i><i></i><i></i><i></i></div></div><div class="nm">航空学补给箱</div><div class="pr">限购 2 / 3</div></div>
+    <div><div class="cell r1"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="8,34 16,20 44,20 36,34" fill="#d9a441"/><polygon points="8,34 36,34 36,40 8,40" fill="#b07e22"/><polygon points="36,34 44,20 44,26 36,40" fill="#8f6316"/></svg></div><div class="edge"></div><div class="q">120</div></div><div class="nm">黄铜锭 ×16</div><div class="pr">不限购</div></div>
+    <div><div class="cell r1"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="20.5,9.9 23.2,9.2 22.9,4.2 29.1,4.2 28.8,9.2 33.5,10.7 35.9,12.2 39.2,8.4 43.6,12.8 39.8,16.1 42.1,20.5 42.8,23.2 47.8,22.9 47.8,29.1 42.8,28.8 41.3,33.5 39.8,35.9 43.6,39.2 39.2,43.6 35.9,39.8 31.5,42.1 28.8,42.8 29.1,47.8 22.9,47.8 23.2,42.8 18.5,41.3 16.1,39.8 12.8,43.6 8.4,39.2 12.2,35.9 9.9,31.5 9.2,28.8 4.2,29.1 4.2,22.9 9.2,23.2 10.7,18.5 12.2,16.1 8.4,12.8 12.8,8.4 16.1,12.2" fill="#8a6a44"/><circle cx="26" cy="26" r="6" fill="#fafafa"/></svg></div><div class="edge"></div><div class="q">80</div></div><div class="nm">齿轮 ×32</div><div class="pr">不限购</div></div>
+    <div><div class="cell r3"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="26,6 40,22 26,46 12,22" fill="#38c7e0"/><polygon points="26,6 40,22 26,26" fill="#8ee6f5"/><polygon points="12,22 26,26 26,46" fill="#1f93ad"/></svg></div><div class="edge"></div><div class="q">450</div></div><div class="nm">浮空石</div><div class="pr">限购 0 / 5</div></div>
+    <div><div class="cell r2"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><circle cx="26" cy="26" r="17" stroke="#c9a54a" stroke-width="4"/><polygon points="23.0,19.7 24.5,19.2 24.3,17.2 27.7,17.2 27.5,19.2 30.0,20.3 31.2,21.3 32.8,20.1 34.5,23.0 32.7,23.9 33.0,26.6 32.7,28.1 34.5,29.0 32.8,31.9 31.2,30.7 29.0,32.3 27.5,32.8 27.7,34.8 24.3,34.8 24.5,32.8 22.0,31.7 20.8,30.7 19.2,31.9 17.5,29.0 19.3,28.1 19.0,25.4 19.3,23.9 17.5,23.0 19.2,20.1 20.8,21.3" fill="#7a5a2a"/></svg></div><div class="edge"></div><div class="q">300</div></div><div class="nm">精密构件</div><div class="pr">限购 1 / 4</div></div>
+    <div><div class="cell r1"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="8,34 16,20 44,20 36,34" fill="#9aa3a6"/><polygon points="8,34 36,34 36,40 8,40" fill="#6f777a"/><polygon points="36,34 44,20 44,26 36,40" fill="#596164"/></svg></div><div class="edge"></div><div class="q">60</div></div><div class="nm">安山合金 ×32</div><div class="pr">不限购</div></div>
+    <div><div class="cell r4"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="26,8 44,26 26,44 8,26" fill="#fc6c00"/><polygon points="26,16 36,26 26,36 16,26" fill="#ffb070"/></svg></div><div class="edge"></div><div class="q">2,000</div></div><div class="nm">源石锭</div><div class="pr">每期 1 次</div></div>
+  </div>
+  <div class="decor b-det">
+    <div class="crumb"><span class="sl">//</span>SELECTED · R2</div>
+    <div class="ttl">航空学补给箱</div>
+    <div class="tx">内含 Create 与航空学常用材料各一组，开启后直接存入仓库。仅航空学服可兑换。</div>
+    <div class="price">600<small>协议积分</small></div>
+    <div class="launch"><div class="tx tex-stripe-ink" style="margin:0;"></div><div class="grow"><div class="cn">兑换</div><div class="en">EXCHANGE</div></div><svg class="arr" viewBox="0 0 28 28" fill="none"><path d="M4 14 H22 M15 6 L23 14 L15 22" stroke="#191919" stroke-width="2.5"/></svg></div>
+  </div>
+
+  <!-- (a) 确认弹窗（默认） -->
+  <div class="ov" id="ov-confirm">
+    <div class="scrim a-fade"></div>
+    <div class="dialog theme-light dlg">
+      <div class="rail">
+        <div class="stp a-slide d-4"></div>
+        <div class="bar"></div>
+        <div class="cn"><span class="rv d-3"><b></b><span>确认兑换</span></span></div>
+        <div class="en a-fade d-8">CONFIRM EXCHANGE</div>
+        <div class="grow"></div>
+        <div class="close" data-ov-act="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#eeeeee" stroke-width="2"/></svg></div>
+      </div>
+      <div class="row-x body">
+        <div class="art a-fade d-6"><div class="rg"></div><div class="eg"></div><svg viewBox="0 0 52 52" fill="none"><polygon points="8,18 26,10 44,18 26,26" fill="#c9c9c9"/><polygon points="8,18 26,26 26,44 8,36" fill="#9a9a9a"/><polygon points="26,26 44,18 44,36 26,44" fill="#7a7a7a"/><path d="M17 14 L35 22 V30" stroke="#191919" stroke-width="2"/></svg></div>
+        <div class="grow a-fade d-8">
+          <div class="nm">航空学补给箱</div>
+          <div class="ne">AERONAUTICS SUPPLY CRATE · R2</div>
+          <div class="tx">内含 Create 与航空学常用材料各一组，开启后直接存入仓库。兑换后不可退回，积分由赛季中枢结算。</div>
+          <div class="row-x inc"><span>安山合金<b>×64</b></span><span>黄铜锭<b>×24</b></span><span>齿轮<b>×16</b></span><span>精密构件<b>×4</b></span><span>浮空石<b>×2</b></span></div>
+        </div>
+      </div>
+      <div class="row-x cost a-fade d-8">
+        <span>消耗</span><div class="ico"><i></i></div><span class="big">600</span><span>协议积分</span>
+        <div class="grow"></div>
+        <span>余额</span><span class="bal">2,400</span><svg viewBox="0 0 22 12" fill="none"><path d="M1 6 H19 M14 1 L19 6 L14 11" stroke="#626262" stroke-width="1.6"/></svg><span class="bal"><b>1,800</b></span>
+        <span class="tag line" style="margin-left:8px;">限购 2 / 3</span>
+      </div>
+      <div class="row-x acts a-fade d-10">
+        <div class="note grow">仅航空学服可兑换 · 6 秒内中枢无回应时显示「请重新同步」</div>
+        <div class="pair w" data-ov-act="close"><span class="key">Esc</span>取消</div>
+        <div class="pair y" data-ov-act="ok"><span class="key">Enter</span>确认兑换</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- (b) 轻提示 -->
+  <div class="ov off" id="ov-toast">
+    <div class="decor tstack col-y">
+      <div class="toast t-new"><div class="cb" style="background-color:#00d872;"></div><svg viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#00d872"/><path d="M6 11.5 L9.5 15 L16 8" stroke="#191919" stroke-width="2"/></svg><div class="grow"><div class="tt">兑换成功</div><div class="ts">航空学补给箱 ×1 已存入仓库 · 协议积分 2,400 → 1,800</div></div><div class="tm">刚刚</div></div>
+      <div class="toast t-old"><div class="cb" style="background-color:#fc6c00;"></div><svg viewBox="0 0 22 22" fill="none"><polygon points="11,1 21,11 11,21 1,11" fill="#fc6c00"/><path d="M11 6 V12.5 M11 14.5 V16.5" stroke="#191919" stroke-width="2"/></svg><div class="grow"><div class="tt">本期限购剩余 1 次</div><div class="ts">航空学补给箱 · 12 天 04 小时后刷新</div></div><div class="tm">12:41</div></div>
+      <div class="toast t-old"><div class="cb" style="background-color:#f62a2a;"></div><svg viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#de0909"/><path d="M7 7 L15 15 M15 7 L7 15" stroke="#ffffff" stroke-width="2"/></svg><div class="grow"><div class="tt">同步超时，请重新同步余额</div><div class="ts">赛季中枢 6 秒内没有回应 · 不代表赛季关闭</div></div><div class="tm">12:38</div></div>
+    </div>
+  </div>
+
+  <!-- (c) 获得物品 -->
+  <div class="ov off" id="ov-reward" data-ov-act="toast">
+    <div class="scrim a-fade"></div>
+    <div class="decor rw-band">
+      <div class="ghost rw-ghost">OBTAINED</div>
+      <div class="rw-strip"></div>
+      <div class="rw-title">
+        <div class="crumb a-fade d-3"><span class="sl">//</span>REWARD · 航空学补给箱</div>
+        <div class="cn"><span class="rv d-5"><b></b><span>获得物品</span></span></div>
+        <div class="en a-left d-8">ITEMS OBTAINED · 6</div>
+        <div class="src a-fade d-12">已存入仓库 · 航空学服<br>首次兑换加赠 源石锭 ×1</div>
+      </div>
+      <div class="row-x rw-items">
+        <div class="it a-rise d-6"><div class="cell r1"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="8,34 16,20 44,20 36,34" fill="#9aa3a6"/><polygon points="8,34 36,34 36,40 8,40" fill="#6f777a"/><polygon points="36,34 44,20 44,26 36,40" fill="#596164"/></svg></div><div class="edge"></div><div class="q">×64</div></div><div class="nm">安山合金</div><div class="rr">ANDESITE ALLOY</div></div>
+        <div class="it a-rise d-7"><div class="cell r1"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="8,34 16,20 44,20 36,34" fill="#d9a441"/><polygon points="8,34 36,34 36,40 8,40" fill="#b07e22"/><polygon points="36,34 44,20 44,26 36,40" fill="#8f6316"/></svg></div><div class="edge"></div><div class="q">×24</div></div><div class="nm">黄铜锭</div><div class="rr">BRASS INGOT</div></div>
+        <div class="it a-rise d-8"><div class="cell r1"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="20.5,9.9 23.2,9.2 22.9,4.2 29.1,4.2 28.8,9.2 33.5,10.7 35.9,12.2 39.2,8.4 43.6,12.8 39.8,16.1 42.1,20.5 42.8,23.2 47.8,22.9 47.8,29.1 42.8,28.8 41.3,33.5 39.8,35.9 43.6,39.2 39.2,43.6 35.9,39.8 31.5,42.1 28.8,42.8 29.1,47.8 22.9,47.8 23.2,42.8 18.5,41.3 16.1,39.8 12.8,43.6 8.4,39.2 12.2,35.9 9.9,31.5 9.2,28.8 4.2,29.1 4.2,22.9 9.2,23.2 10.7,18.5 12.2,16.1 8.4,12.8 12.8,8.4 16.1,12.2" fill="#8a6a44"/><circle cx="26" cy="26" r="6" fill="#fafafa"/></svg></div><div class="edge"></div><div class="q">×16</div></div><div class="nm">齿轮</div><div class="rr">COGWHEEL</div></div>
+        <div class="it a-rise d-9"><div class="cell r2"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><circle cx="26" cy="26" r="17" stroke="#c9a54a" stroke-width="4"/><polygon points="23.0,19.7 24.5,19.2 24.3,17.2 27.7,17.2 27.5,19.2 30.0,20.3 31.2,21.3 32.8,20.1 34.5,23.0 32.7,23.9 33.0,26.6 32.7,28.1 34.5,29.0 32.8,31.9 31.2,30.7 29.0,32.3 27.5,32.8 27.7,34.8 24.3,34.8 24.5,32.8 22.0,31.7 20.8,30.7 19.2,31.9 17.5,29.0 19.3,28.1 19.0,25.4 19.3,23.9 17.5,23.0 19.2,20.1 20.8,21.3" fill="#7a5a2a"/></svg></div><div class="edge"></div><div class="q">×4</div></div><div class="nm">精密构件</div><div class="rr">PRECISION MECH.</div></div>
+        <div class="it a-rise d-10"><div class="cell r3"><div class="rar"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="26,6 40,22 26,46 12,22" fill="#38c7e0"/><polygon points="26,6 40,22 26,26" fill="#8ee6f5"/><polygon points="12,22 26,26 26,46" fill="#1f93ad"/></svg></div><div class="edge"></div><div class="q">×2</div></div><div class="nm">浮空石</div><div class="rr">LEVITITE</div></div>
+        <div class="it a-rise d-12"><div class="cell r4"><div class="rar a-flash d-15"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><polygon points="26,8 44,26 26,44 8,26" fill="#fc6c00"/><polygon points="26,16 36,26 26,36 16,26" fill="#ffb070"/></svg></div><div class="edge"></div><div class="q">×1</div><span class="tag new">首兑</span></div><div class="nm">源石锭</div><div class="rr">ORIGINIUM INGOT</div></div>
+      </div>
+      <div class="row-x rw-cont a-fade d-20"><span class="key">Esc</span>点击空白处继续</div>
+    </div>
+  </div>
+
+  <!-- (d) 任务完成横幅 -->
+  <div class="ov off" id="ov-banner">
+    <div class="decor bn-dim"></div>
+    <div class="decor bn">
+      <div class="ghost gh">COMPLETE</div>
+      <div class="cel"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" fill="#191919"/><path d="M19 33 L28 42 L46 22" stroke="#fcea00" stroke-width="5"/></svg></div>
+      <div class="txt">
+        <div class="crumb"><span class="sl">//</span>MISSION COMPLETE · 联合试航 S01</div>
+        <div class="qn">跨界航程</div>
+        <div class="slot"><div class="pre">目标 <small>2 / 2</small></div><div class="post">任务完成</div><div class="blk"></div></div>
+      </div>
+      <div class="row-x rw"><span class="tag gain">+600</span><span>协议积分 · 已结算</span><span class="c3">航空学服再入 × 生电服中继器</span></div>
+      <div class="row-x go hint"><span class="key">I</span>查看任务</div>
+    </div>
+  </div>
+
+  <!-- (e) 加载页 -->
+  <div class="ov off" id="ov-load">
+    <div class="decor ld">
+      <div class="trk"></div>
+      <div class="bar"></div>
+      <div class="rd">
+        <div class="pn s0">0<small>%</small></div>
+        <div class="pn s1">18<small>%</small></div>
+        <div class="pn s2">47<small>%</small></div>
+        <div class="pn s3">73<small>%</small></div>
+        <div class="pn s4">100<small>%</small></div>
+        <div class="stt s0">读取本机配置<b>config/afterglow-ui.json</b></div>
+        <div class="stt s1">连接赛季中枢<b>127.0.0.1:28478</b></div>
+        <div class="stt s2">接收进度快照<b>season_protocol:snapshot</b></div>
+        <div class="stt s3">载入终端界面<b>terminal.html</b></div>
+        <div class="stt s4">就绪<b>SRV-AERO · 24 MS</b></div>
+      </div>
+      <div class="brand">
+        <div class="row-x" style="gap:20px;"><div class="mark"></div><div class="wm">AFTERGLOW</div></div>
+        <div class="tg">霜穹协议 · 联合试航</div>
+        <div class="te">FROSTDOME PROTOCOL · JOINT TRIAL · S01</div>
+      </div>
+      <div class="ver t-micro">UI 0.2.0 · AUI 1.3.2 · NEOFORGE 21.1.268</div>
+      <div class="fill"></div>
+    </div>
+  </div>
+
+  <!-- 演示条 -->
+  <div class="decor demo row-x">
+    <div class="crumb"><span class="sl">//</span>OVERLAY DEMO</div>
+    <div class="grow"></div>
+    <div class="chip on" data-ov="confirm"><b>1</b>确认弹窗</div>
+    <div class="chip" data-ov="toast"><b>2</b>轻提示</div>
+    <div class="chip" data-ov="reward"><b>3</b>获得物品</div>
+    <div class="chip" data-ov="banner"><b>4</b>任务完成</div>
+    <div class="chip" data-ov="load"><b>5</b>加载页</div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+<script>
+/* 演示条（ES5）：切换浮层时先全部隐藏，30ms 后再显示目标，让入场动画从头播放；再点同一项即重播。数字键 1–5 同样可用。 */
+(function () {
+  var names = ["confirm", "toast", "reward", "banner", "load"], timer = 0;
+  function byId(id) { return document.getElementById(id); }
+  function has(el, c) { return (" " + el.className + " ").indexOf(" " + c + " ") >= 0; }
+  function add(el, c) { if (!has(el, c)) el.className = el.className + " " + c; }
+  function rem(el, c) { if (has(el, c)) el.className = (" " + el.className + " ").replace(" " + c + " ", " ").replace(/^\s+|\s+$/g, ""); }
+  function show(name) {
+    var i, chips = document.querySelectorAll("[data-ov]");
+    clearTimeout(timer);
+    for (i = 0; i < names.length; i++) add(byId("ov-" + names[i]), "off");
+    for (i = 0; i < chips.length; i++) { if (chips[i].getAttribute("data-ov") === name) add(chips[i], "on"); else rem(chips[i], "on"); }
+    if (!name) return;
+    setTimeout(function () { rem(byId("ov-" + name), "off"); }, 30);
+    if (name === "load") timer = setTimeout(function () { show(""); }, 5100);
+  }
+  function init() {
+    var i, chips = document.querySelectorAll("[data-ov]"), acts = document.querySelectorAll("[data-ov-act]");
+    for (i = 0; i < chips.length; i++) chips[i].addEventListener("click", function () { show(this.getAttribute("data-ov")); });
+    for (i = 0; i < acts.length; i++) acts[i].addEventListener("click", function (e) {
+      var a = this.getAttribute("data-ov-act");
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (a === "close") show("");
+      if (a === "ok") show("reward");
+      if (a === "toast") show("toast");
+    });
+    document.addEventListener("keydown", function (e) {
+      var k = e.key || "";
+      if (k >= "1" && k <= "5") show(names[parseInt(k, 10) - 1]);
+      if (k === "Escape") show("");
+      if (k === "Enter" && !has(byId("ov-confirm"), "off")) show("reward");
+    });
+  }
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>

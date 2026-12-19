@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">
+<meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="../system/afterglow.css">
+<style>
+/* 设置 SETTINGS（家族 G：索引 + 阅读列）。左缘分类轨，中间是阅读宽度的表单列，右侧是 HUD 实时预览（全屏唯一的图像面，偏右的主角）与当前选项说明。 */
+.screen .off { display: none; }
+.sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
+.sys b { color: var(--ink2); font-weight: normal; }
+
+/* 左缘：分类轨，选中 = 整行反转 + 黄色边条 + 箭头让位（.lrow） */
+.rail { left: 32px; top: 120px; width: 300px; }
+.rail .hd { height: 24px; gap: 12px; margin-bottom: 16px; }
+.cat { margin-bottom: 2px; min-height: 76px; }
+.cat .no { width: 26px; font-family: var(--f-tech); font-size: 14px; line-height: 1; color: var(--ink3); }
+.cat .ttl { font-size: 20px; }
+.cat .sub { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 7px; }
+.rfoot { left: 32px; bottom: 80px; width: 300px; gap: 8px; }
+
+/* 中间：表单列，阅读宽度 760 */
+.form { left: 400px; top: 120px; width: 760px; height: 880px; }
+.view { position: absolute; left: 0; top: 0; width: 760px; animation: ag-fade 200ms ease-out both; }
+.gnum { left: -376px; top: 500px; font-size: 260px; }
+.vh .vt { font-size: 48px; font-weight: bold; line-height: 1.1; margin-top: 14px; }
+.vh .vm { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; padding-bottom: 12px; gap: 10px; }
+.vh .vm .pn { color: #b74e00; }
+.vh .vd { font-size: 15px; line-height: 1.6; color: var(--ink2); margin-top: 8px; }
+.grp { margin-top: 26px; }
+.grp .sec { margin-bottom: 12px; }
+.opt { position: relative; height: 56px; padding: 0 16px 0 20px; display: flex; flex-direction: row; align-items: center; gap: 16px; border-top: 1px solid var(--line); cursor: pointer; transition: background-color 200ms ease, padding 300ms ease; }
+.opt::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; background-color: var(--signal); opacity: 0; transition: opacity 200ms ease; }
+.opt:hover { background-color: var(--raised); }
+.opt.on { background-color: var(--sunken); padding: 0 16px 0 24px; }
+.opt.on::before { opacity: 1; }
+.opts .opt:last-child { border-bottom: 1px solid var(--line); }
+.opt .lab { flex-grow: 1; }
+.opt .n { font-size: 17px; line-height: 1.2; display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.opt .s { font-size: 13px; line-height: 1.2; color: var(--ink3); margin-top: 5px; }
+.opt .ctl { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.opt .n .key { height: 20px; min-width: 20px; line-height: 20px; font-size: 11px; padding: 0 5px; }
+.opt .dm { display: none; gap: 6px; font-size: 12px; color: #b74e00; }
+.opt .dm .pip { width: 7px; height: 7px; }
+.opt.dirty .dm { display: flex; }
+.opt.k { height: 42px; }
+#v-keys .grp { margin-top: 20px; }
+#v-keys .dz { margin-top: 18px; }
+.grp .lb2 { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; color: var(--ink3); line-height: 1; margin-bottom: 10px; }
+/* 滑块：分级停靠，点刻度改值；滑块头和走过的一段 200ms 滑过去 */
+.sld { width: 240px; cursor: pointer; }
+.sld .fl { transition: width 200ms ease; }
+.sld .th { transition: left 200ms ease; }
+.sld .st { position: absolute; top: 20px; width: 1px; height: 5px; background-color: var(--line2); }
+.sld .hit { position: absolute; top: 0; height: 28px; }
+.val { min-width: 76px; text-align: right; font-family: var(--f-tech); font-size: 20px; line-height: 1; }
+.val small { font-size: 13px; color: var(--ink3); margin-left: 2px; }
+.val .vs { display: block; font-size: 11px; color: var(--ink3); margin-top: 4px; letter-spacing: 0.04em; }
+/* 开关 + 状态字 */
+.swc { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; }
+.swc .st { font-size: 14px; color: var(--ink2); }
+.swc .st .t1 { display: none; }
+.swc .switch.on + .st .t1 { display: inline; }
+.swc .switch.on + .st .t0 { display: none; }
+/* 键位槽 */
+.bind { min-width: 172px; height: 34px; padding: 0 10px; background-color: var(--sunken); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: background-color 200ms ease; }
+.opt.on .bind { background-color: var(--muted); }
+.bind:hover { background-color: var(--muted); }
+.bind .sep { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); }
+.bind .hold { font-size: 12px; color: var(--ink3); }
+.bind .wait { display: none; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-inv); }
+.bind .wait i { display: block; width: 2px; height: 14px; background-color: var(--signal); animation: ag-pulse 1000ms steps(1, end) infinite; }
+.bind.on, .opt.on .bind.on { background-color: var(--inverse); }
+.bind.on .key, .bind.on .sep, .bind.on .hold { display: none; }
+.bind.on .wait { display: flex; }
+.bind.lock, .bind.lock:hover, .opt.on .bind.lock { background-color: transparent; cursor: default; }
+.bind.lock svg { width: 14px; height: 14px; }
+/* 只读状态 */
+.ro { display: flex; flex-direction: row; align-items: center; gap: 8px; font-family: var(--f-tech); font-size: 15px; color: var(--ink); }
+.ro i { display: block; width: 8px; height: 8px; border-radius: 8px; background-color: var(--confirm); }
+.ro .c3 { font-size: 13px; }
+/* 危险操作：红色是角色色，只给会丢数据的动作 */
+.dz { margin-top: 26px; }
+.dz .lb { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.08em; color: #de0909; line-height: 1; margin-bottom: 10px; }
+.opt.red { border-bottom: 1px solid var(--line); }
+.opt.red::before { background-color: #de0909; opacity: 1; top: 0; bottom: 0; }
+.btn.dg { height: 40px; padding: 0 18px; font-size: 15px; background-color: #de0909; color: #ffffff; }
+.btn.dg:hover { background-color: #b80808; color: #ffffff; }
+.btn.dg .t2 { display: none; }
+.btn.dg.arm { background-color: #191919; color: #ff5a5a; }
+.btn.dg.arm .t1 { display: none; }
+.btn.dg.arm .t2 { display: inline; }
+
+/* 右侧：HUD 实时预览 */
+.side { left: 1240px; top: 120px; width: 640px; }
+.side .hd { height: 24px; gap: 12px; }
+.pv { position: relative; width: 640px; height: 360px; margin-top: 12px; overflow: hidden; background-color: #0d1418; color: #fafafa; }
+.pv .img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-image: url("../assets/verdigris.jpg"); background-size: cover; background-position: 50% 50%; }
+.pv .veil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(180deg, rgba(8, 12, 16, 0.6) 0%, rgba(8, 12, 16, 0) 30%, rgba(8, 12, 16, 0) 64%, rgba(8, 12, 16, 0.72) 100%); }
+.hudl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: opacity 200ms ease; }
+.pv.hid .hudl { opacity: 0; }
+.pv .hidl { position: absolute; left: 0; top: 168px; width: 100%; text-align: center; font-size: 14px; color: #fafafa; opacity: 0; transition: opacity 200ms ease; }
+.pv.hid .hidl { opacity: 1; }
+.pg { position: absolute; transition: transform 200ms ease; }
+.pg.tl { left: 18px; top: 16px; transform-origin: 0 0; }
+.pg.tr { right: 16px; top: 14px; transform-origin: 100% 0; display: flex; flex-direction: column; align-items: flex-end; }
+.pg.ml { left: 18px; top: 150px; transform-origin: 0 50%; }
+.pg.bl { left: 18px; bottom: 18px; transform-origin: 0 100%; }
+.pg.br { right: 16px; bottom: 18px; transform-origin: 100% 100%; }
+.pg.cc { left: 304px; top: 164px; width: 32px; height: 32px; transform-origin: 50% 50%; }
+.m-mode { display: flex; flex-direction: row; align-items: center; gap: 4px; height: 12px; padding: 0 6px; border-radius: 12px; background-color: rgba(252, 108, 0, 0.22); color: #fc6c00; font-family: var(--f-tech); font-size: 7px; line-height: 1; white-space: nowrap; align-self: flex-start; }
+.m-mode i { display: block; width: 4px; height: 4px; border-radius: 4px; background-color: #fc6c00; }
+.m-pl { font-size: 15px; font-weight: bold; line-height: 1; margin-top: 7px; }
+.m-en { font-family: var(--f-label); font-size: 6px; letter-spacing: 0.1em; color: #b3b3b3; line-height: 1; margin-top: 4px; }
+.m-xy { font-family: var(--f-tech); font-size: 9px; line-height: 1; margin-top: 6px; }
+.m-map { position: relative; width: 86px; height: 86px; transition: width 200ms ease, height 200ms ease; }
+.m-map svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.m-ic { display: flex; flex-direction: row; gap: 5px; margin-top: 6px; }
+.m-ic i { display: block; width: 9px; height: 9px; background-color: rgba(250, 250, 250, 0.85); }
+.m-ms { position: relative; padding-left: 7px; width: 120px; }
+.m-ms .b { position: absolute; left: 0; top: 1px; width: 2px; height: 10px; background-color: #fcea00; }
+.m-ms .t { font-size: 10px; font-weight: bold; line-height: 1.2; }
+.m-ms .o { font-size: 7px; line-height: 1.2; color: #d9d9d9; margin-top: 3px; }
+.m-ms .p { height: 2px; margin-top: 5px; background-color: rgba(255, 255, 255, 0.24); }
+.m-ms .p i { display: block; width: 50%; height: 2px; background-color: #fcea00; }
+.m-ch { width: 150px; }
+.m-ch div { font-size: 7px; line-height: 1.5; color: #d9d9d9; white-space: nowrap; }
+.m-ch b { font-family: var(--f-tech); font-weight: normal; color: #06a2a2; margin-right: 3px; }
+.m-st { width: 112px; }
+.m-st .r { display: flex; flex-direction: row; align-items: center; gap: 5px; font-family: var(--f-tech); font-size: 7px; line-height: 1; color: #d9d9d9; margin-top: 4px; }
+.m-st .r .bar { flex-grow: 1; height: 2px; background-color: rgba(255, 255, 255, 0.22); }
+.m-st .r .bar i { display: block; height: 2px; }
+.m-st .sp { font-family: var(--f-tech); font-size: 13px; line-height: 1; text-align: right; margin-top: 6px; }
+.m-st .sp small { font-size: 7px; color: #b3b3b3; margin-left: 2px; }
+.pv .hb { position: absolute; left: 252px; bottom: 6px; display: flex; flex-direction: row; gap: 2px; }
+.pv .hb i { display: block; width: 14px; height: 14px; background-color: rgba(0, 0, 0, 0.32); }
+.pv .safe i { position: absolute; width: 12px; height: 12px; border: 0 solid rgba(255, 255, 255, 0.4); }
+.pv .safe i:nth-child(1) { left: 8px; top: 8px; border-left-width: 1px; border-top-width: 1px; }
+.pv .safe i:nth-child(2) { right: 8px; top: 8px; border-right-width: 1px; border-top-width: 1px; }
+.pv .safe i:nth-child(3) { left: 8px; bottom: 8px; border-left-width: 1px; border-bottom-width: 1px; }
+.pv .safe i:nth-child(4) { right: 8px; bottom: 8px; border-right-width: 1px; border-bottom-width: 1px; }
+.pvr { margin-top: 12px; gap: 8px; }
+.desc { position: relative; margin-top: 34px; }
+.ds { animation: ag-fade 200ms ease-out both; }
+.ds .dt { font-size: 28px; font-weight: bold; line-height: 1.2; margin-top: 14px; }
+.ds .de { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.ds .db { font-size: 16px; line-height: 1.7; color: var(--ink2); margin-top: 16px; width: 600px; }
+.ds .dmeta { gap: 8px; margin-top: 18px; }
+.ds .dk { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.04em; color: var(--ink3); line-height: 1; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ds .dk b { color: var(--ink); font-weight: normal; }
+
+/* 页脚：待应用数 + 还原 / 应用（紧凑型白胶囊 + 圆章） */
+.pend { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: #b74e00; line-height: 1; margin-right: 6px; }
+.pend .pip { width: 8px; height: 8px; }
+.act.sm { height: 44px; padding: 0 4px 0 22px; font-size: 16px; gap: 14px; }
+.act.sm .stamp { width: 36px; height: 36px; }
+.act.sm .stamp svg { width: 18px; height: 18px; }
+.act.dis, .act.dis:hover { background-color: var(--muted); color: var(--ink-dis); box-shadow: none; cursor: default; }
+.act.dis .stamp, .act.dis:hover .stamp { background-color: var(--line2); transform: none; }
+.tst { right: 40px; top: 104px; width: 420px; padding: 16px 20px 16px 26px; animation: ag-fade 200ms ease-out both, st-in 300ms ease-out both; }
+.tst .cb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--confirm); }
+.tst .tt { font-size: 17px; font-weight: bold; line-height: 1.2; }
+.tst .ts { font-family: var(--f-tech); font-size: 12px; color: #b3b3b3; line-height: 1; margin-top: 8px; letter-spacing: 0.04em; }
+@keyframes st-in { from { transform: translateX(8px); } to { transform: translateX(0px); } }
+/* 第一次切换分类后，默认页不再重播入场：只留 200ms 淡入 */
+.still .view .a-rise, .still .view .a-fade, .still .view .a-far { animation: none; }
+.still .view .rv > b { animation: none; opacity: 0; }
+.still .view .rv > span { animation: none; }
+</style>
+</head>
+<body>
+<div class="screen theme-light" id="screen">
+
+  <div class="shell-top a-drop">
+    <div class="back" data-go="hub.html"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4 L6.5 10 L12.5 16" stroke="#191919" stroke-width="2"/></svg></div>
+    <div class="title-cn">设置</div>
+    <div class="crumb"><span class="sl">//</span>TERMINAL / <b>SETTINGS</b></div>
+    <div class="grow"></div>
+    <div class="sys">PROFILE <b>Kestrel_09</b>　·　NODE <b>SRV-AERO</b>　·　CONFIG <b>afterglow-ui.json</b></div>
+    <div class="close" data-go="hub.html"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#eeeeee" stroke-width="2"/></svg></div>
+    <div class="line a-draw"></div>
+  </div>
+
+  <!-- 左缘：分类轨 -->
+  <div class="decor rail col-y" style="pointer-events:auto;">
+    <div class="row-x hd a-fade d-2"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>CATEGORY</div><div class="grow"></div><div class="t-micro">05</div></div>
+    <div class="lrow cat a-left d-2" data-pick="cat" data-show="v-disp"><div class="bar"></div><span class="no">01</span><div class="grow"><div class="ttl">画面</div><div class="sub">Display</div></div><span class="tag notice off">0</span><div class="arr"><i></i></div></div>
+    <div class="lrow cat on a-left d-3" data-pick="cat" data-show="v-ui"><div class="bar"></div><span class="no">02</span><div class="grow"><div class="ttl">界面</div><div class="sub">Interface · HUD</div></div><span class="tag notice">3</span><div class="arr"><i></i></div></div>
+    <div class="lrow cat a-left d-4" data-pick="cat" data-show="v-keys"><div class="bar"></div><span class="no">03</span><div class="grow"><div class="ttl">按键</div><div class="sub">Controls</div></div><span class="tag notice off">0</span><div class="arr"><i></i></div></div>
+    <div class="lrow cat a-left d-5" data-pick="cat" data-show="v-comm"><div class="bar"></div><span class="no">04</span><div class="grow"><div class="ttl">通讯</div><div class="sub">Comms</div></div><span class="tag notice off">0</span><div class="arr"><i></i></div></div>
+    <div class="lrow cat a-left d-6" data-pick="cat" data-show="v-acct"><div class="bar"></div><span class="no">05</span><div class="grow"><div class="ttl">账号与节点</div><div class="sub">Account · Node</div></div><span class="tag notice off">0</span><div class="arr"><i></i></div></div>
+  </div>
+  <div class="decor rfoot col-y a-fade d-12">
+    <div class="sys">CONFIG　<b>config/afterglow-ui.json</b></div>
+    <div class="sys">WRITTEN　<b>2026.12.19 12:40</b></div>
+    <div class="sys">UI <b>0.2.0</b>　·　AUI <b>1.3.2</b>　·　NEOFORGE <b>21.1.268</b></div>
+  </div>
+
+  <!-- 中间：表单列 -->
+  <div class="decor form" style="pointer-events:auto;">
+
+    <!-- 02 界面（默认） -->
+    <div class="view" id="v-ui" data-view="cat">
+      <div class="ghost gnum a-far d-2">02</div>
+      <div class="vh">
+        <div class="crumb a-fade d-3"><span class="sl">//</span>02 / 05　·　<b>INTERFACE</b></div>
+        <div class="row-x" style="align-items:flex-end;">
+          <div class="vt"><span class="rv d-5"><b></b><span>界面</span></span></div>
+          <div class="grow"></div>
+          <div class="row-x vm a-fade d-8"><span>7 项</span><span class="pn">3 项未应用</span></div>
+        </div>
+        <div class="vd a-fade d-8">驾驶席 HUD 与小地图的显示方式。更改只写入本机配置，不影响服务器和其他玩家。</div>
+      </div>
+
+      <div class="grp a-rise d-8">
+        <div class="sec"><div class="bar"></div><div class="en">HUD DISPLAY</div><div class="cn">HUD 显示</div></div>
+        <div class="opts">
+          <div class="opt" data-pick="row" data-show="ds-hud" data-saved="1" data-def="1">
+            <div class="lab"><div class="n">常驻 HUD <span class="key">V</span></div><div class="s">进服自动叠加，F1、F3 与打开菜单时隐藏</div></div>
+            <div class="ctl"><div class="swc"><div class="switch on" id="sw-hud" data-toggle><i></i></div><span class="st"><span class="t1">开启</span><span class="t0">关闭</span></span></div></div>
+          </div>
+          <div class="opt on" data-pick="row" data-show="ds-scale" data-saved="3" data-def="3">
+            <div class="lab"><div class="n">HUD 缩放<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">四角信息组的整体尺寸</div></div>
+            <div class="ctl">
+              <div class="slider sld" id="sl-scale" data-vals="70,80,90,100,110,120,130" data-i="3" data-out="o-scale"><div class="tr"></div><div class="fl" style="width:50%;"></div><div class="th" style="left:50%;"></div></div>
+              <div class="val"><b id="o-scale" style="font-weight:normal;">100</b><small>%</small></div>
+            </div>
+          </div>
+          <div class="opt dirty" data-pick="row" data-show="ds-alpha" data-saved="6" data-def="6">
+            <div class="lab"><div class="n">HUD 不透明度<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">场景透出的程度</div></div>
+            <div class="ctl">
+              <div class="slider sld" id="sl-alpha" data-vals="40,50,60,70,80,90,100" data-i="5" data-out="o-alpha"><div class="tr"></div><div class="fl" style="width:83.33%;"></div><div class="th" style="left:83.33%;"></div></div>
+              <div class="val"><b id="o-alpha" style="font-weight:normal;">90</b><small>%</small></div>
+            </div>
+          </div>
+          <div class="opt" data-pick="row" data-show="ds-track" data-saved="0" data-def="0">
+            <div class="lab"><div class="n">追踪任务<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">HUD 左侧的任务名与目标进度</div></div>
+            <div class="ctl"><div class="seg"><span class="on" data-pick="seg-track">标题与目标</span><span data-pick="seg-track">仅标题</span><span data-pick="seg-track">隐藏</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grp a-rise d-10">
+        <div class="sec"><div class="bar"></div><div class="en">MINIMAP</div><div class="cn">小地图</div></div>
+        <div class="opts">
+          <div class="opt" data-pick="row" data-show="ds-jm" data-saved="1" data-def="1">
+            <div class="lab"><div class="n">接管 JourneyMap 小地图<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">关闭时恢复 JourneyMap 原生小地图</div></div>
+            <div class="ctl"><div class="swc"><div class="switch on" data-toggle><i></i></div><span class="st"><span class="t1">开启</span><span class="t0">关闭</span></span></div></div>
+          </div>
+          <div class="opt dirty" data-pick="row" data-show="ds-msize" data-saved="3" data-def="3">
+            <div class="lab"><div class="n">小地图尺寸 <span class="key">PageUp</span><span class="key">PageDown</span><span class="dm"><div class="pip"></div>未应用</span></div><div class="s">右上角表盘直径</div></div>
+            <div class="ctl">
+              <div class="slider sld" id="sl-map" data-vals="70,80,90,100,110,120,130,140,150,160" data-i="5" data-out="o-map"><div class="tr"></div><div class="fl" style="width:55.56%;"></div><div class="th" style="left:55.56%;"></div></div>
+              <div class="val"><b id="o-map" style="font-weight:normal;">120</b><small>%</small></div>
+            </div>
+          </div>
+          <div class="opt dirty" data-pick="row" data-show="ds-zoom" data-saved="2" data-def="2">
+            <div class="lab"><div class="n">地图比例 <span class="key">]</span><span class="key">\</span><span class="dm"><div class="pip"></div>未应用</span></div><div class="s">每格对应的方块数</div></div>
+            <div class="ctl">
+              <div class="slider sld" id="sl-zoom" data-vals="0.50,0.75,1.00,1.25,1.50,1.75,2.00,2.25,2.50" data-sub="半径 256 格,半径 171 格,半径 128 格,半径 102 格,半径 85 格,半径 73 格,半径 64 格,半径 57 格,半径 51 格" data-i="3" data-out="o-zoom"><div class="tr"></div><div class="fl" style="width:37.5%;"></div><div class="th" style="left:37.5%;"></div></div>
+              <div class="val"><b id="o-zoom" style="font-weight:normal;">1.25</b><small>×</small><span class="vs" id="o-zoom-s">半径 102 格</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dz a-rise d-12">
+        <div class="lb">DANGER ZONE · 危险操作</div>
+        <div class="opt red" data-pick="row" data-show="ds-reset-ui">
+          <div class="lab"><div class="n">重置界面设置</div><div class="s">HUD 与小地图恢复默认值，不影响按键和账号</div></div>
+          <div class="ctl"><div class="btn dg"><span class="t1">重置</span><span class="t2">再次点击确认</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 按键 -->
+    <div class="view off" id="v-keys" data-view="cat">
+      <div class="ghost gnum">03</div>
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>03 / 05　·　<b>CONTROLS</b></div>
+        <div class="row-x" style="align-items:flex-end;">
+          <div class="vt">按键</div>
+          <div class="grow"></div>
+          <div class="row-x vm"><span>AFTERGLOW 分类 · 12 项</span></div>
+        </div>
+        <div class="vd">与原版控制设置的 Afterglow 分类同步，界面上的键位提示随绑定变化。点击键位槽后按下新按键。</div>
+      </div>
+      <div class="grp">
+        <div class="sec"><div class="bar"></div><div class="en">TERMINAL &amp; PANELS</div><div class="cn">终端与面板</div></div>
+        <div class="opts">
+          <div class="opt k" data-pick="row" data-show="ds-k-term"><div class="lab"><div class="n">赛季终端 · 雷达</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">M</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-quest"><div class="lab"><div class="n">任务</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">I</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-store"><div class="lab"><div class="n">采购中心</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">F6</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-hunt"><div class="lab"><div class="n">寻访</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">F7</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-squad"><div class="lab"><div class="n">区块小队</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">[</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="sec"><div class="bar"></div><div class="en">FLIGHT DECK</div><div class="cn">驾驶席</div></div>
+        <div class="opts">
+          <div class="opt k" data-pick="row" data-show="ds-k-hud"><div class="lab"><div class="n">探索 HUD</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">V</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-ptr"><div class="lab"><div class="n">指针</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">左 Alt</span><span class="hold">按住</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-chat"><div class="lab"><div class="n">通讯栏</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">H</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-msize"><div class="lab"><div class="n">小地图缩放</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">PageUp</span><span class="sep">/</span><span class="key">PageDown</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+          <div class="opt k" data-pick="row" data-show="ds-k-zoom"><div class="lab"><div class="n">小地图比例</div></div><div class="ctl"><div class="bind" data-toggle><span class="key">]</span><span class="sep">/</span><span class="key">\</span><span class="wait"><i></i>按下新按键 · Esc 取消</span></div></div></div>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="lb2">VANILLA · LOCKED　原版保留</div>
+        <div class="opts">
+          <div class="opt k" data-pick="row" data-show="ds-k-van"><div class="lab"><div class="n">原版暂停 · 原版聊天</div></div><div class="ctl"><div class="bind lock"><span class="key">Shift</span><span class="sep">+</span><span class="key">Esc</span><span class="sep">·</span><span class="key">T</span><svg viewBox="0 0 16 16" fill="none"><path d="M3 7 H13 V14 H3 Z M5 7 V4.5 A3 3 0 0 1 11 4.5 V7" stroke="#8a8a8a" stroke-width="1.5"/></svg></div></div></div>
+        </div>
+      </div>
+      <div class="dz">
+        <div class="opt red" data-pick="row" data-show="ds-reset-keys">
+          <div class="lab"><div class="n">重置全部按键</div><div class="s">恢复 Afterglow 分类的默认键位，原版按键不受影响</div></div>
+          <div class="ctl"><div class="btn dg"><span class="t1">重置</span><span class="t2">再次点击确认</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 01 画面 -->
+    <div class="view off" id="v-disp" data-view="cat">
+      <div class="ghost gnum">01</div>
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>01 / 05　·　<b>DISPLAY</b></div>
+        <div class="vt">画面</div>
+        <div class="vd">终端与浮层的渲染方式。设计画布 1920 × 1080，按窗口宽度等比缩放。</div>
+      </div>
+      <div class="grp">
+        <div class="sec"><div class="bar"></div><div class="en">RENDERING</div><div class="cn">界面渲染</div></div>
+        <div class="opts">
+          <div class="opt" data-pick="row" data-show="ds-motion" data-saved="0" data-def="0"><div class="lab"><div class="n">界面动效<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">入场、转场与悬停反馈</div></div><div class="ctl"><div class="seg"><span class="on" data-pick="seg-motion">完整</span><span data-pick="seg-motion">精简</span><span data-pick="seg-motion">关闭</span></div></div></div>
+          <div class="opt" data-pick="row" data-show="ds-flash" data-saved="1" data-def="1"><div class="lab"><div class="n">入场闪烁<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">每屏一处标题以三次短闪点亮</div></div><div class="ctl"><div class="swc"><div class="switch on" data-toggle><i></i></div><span class="st"><span class="t1">开启</span><span class="t0">关闭</span></span></div></div></div>
+          <div class="opt" data-pick="row" data-show="ds-blur" data-saved="1" data-def="1"><div class="lab"><div class="n">背景模糊<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">浮层打开时模糊下层页面</div></div><div class="ctl"><div class="swc"><div class="switch on" data-toggle><i></i></div><span class="st"><span class="t1">开启</span><span class="t0">关闭</span></span></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 通讯 -->
+    <div class="view off" id="v-comm" data-view="cat">
+      <div class="ghost gnum">04</div>
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>04 / 05　·　<b>COMMS</b></div>
+        <div class="vt">通讯</div>
+        <div class="vd">H 展开的 AUI 通讯栏。T 仍打开原版聊天和历史记录。</div>
+      </div>
+      <div class="grp">
+        <div class="sec"><div class="bar"></div><div class="en">CHANNELS</div><div class="cn">频道</div></div>
+        <div class="opts">
+          <div class="opt" data-pick="row" data-show="ds-chan" data-saved="0" data-def="0"><div class="lab"><div class="n">默认频道<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">收起通讯栏后回到此频道</div></div><div class="ctl"><div class="seg"><span class="on" data-pick="seg-chan">全部</span><span data-pick="seg-chan">航空学</span><span data-pick="seg-chan">生电</span><span data-pick="seg-chan">小队</span><span data-pick="seg-chan">系统</span></div></div></div>
+          <div class="opt" data-pick="row" data-show="ds-stay" data-saved="2" data-def="2"><div class="lab"><div class="n">新消息停留<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">当前频道的新消息在 HUD 左下显示的时长</div></div><div class="ctl"><div class="slider sld" id="sl-stay" data-vals="3,6,9,12,15" data-i="2" data-out="o-stay"><div class="tr"></div><div class="fl" style="width:50%;"></div><div class="th" style="left:50%;"></div></div><div class="val"><b id="o-stay" style="font-weight:normal;">9</b><small>s</small></div></div></div>
+          <div class="opt" data-pick="row" data-show="ds-cross" data-saved="1" data-def="1"><div class="lab"><div class="n">跨服发送提示<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">发往另一服时显示「跨服发送至」</div></div><div class="ctl"><div class="swc"><div class="switch on" data-toggle><i></i></div><span class="st"><span class="t1">开启</span><span class="t0">关闭</span></span></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 账号与节点 -->
+    <div class="view off" id="v-acct" data-view="cat">
+      <div class="ghost gnum">05</div>
+      <div class="vh">
+        <div class="crumb"><span class="sl">//</span>05 / 05　·　<b>ACCOUNT · NODE</b></div>
+        <div class="vt">账号与节点</div>
+        <div class="vd">两服共用赛季规则与玩家 UUID，不共享地图、背包、飞船、实体或 NBT。</div>
+      </div>
+      <div class="grp">
+        <div class="sec"><div class="bar"></div><div class="en">NODE</div><div class="cn">节点</div></div>
+        <div class="opts">
+          <div class="opt" data-pick="row" data-show="ds-node"><div class="lab"><div class="n">当前节点</div><div class="s">航空学服 · Create 与航空学</div></div><div class="ctl"><div class="ro"><i></i>SRV-AERO<span class="c3">24 ms</span></div></div></div>
+          <div class="opt" data-pick="row" data-show="ds-hubn"><div class="lab"><div class="n">赛季中枢</div><div class="s">仅本机回环地址</div></div><div class="ctl"><div class="ro"><i></i>127.0.0.1:28478<span class="c3">已同步</span></div></div></div>
+          <div class="opt" data-pick="row" data-show="ds-esc" data-saved="1" data-def="1"><div class="lab"><div class="n">Esc 优先打开终端<span class="dm"><div class="pip"></div>未应用</span></div><div class="s">Shift + Esc 仍打开原版暂停</div></div><div class="ctl"><div class="swc"><div class="switch on" data-toggle><i></i></div><span class="st"><span class="t1">开启</span><span class="t0">关闭</span></span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：实时预览 + 选项说明 -->
+  <div class="decor side" style="pointer-events:auto;">
+    <div class="row-x hd a-fade d-4"><div class="crumb"><span class="sl">//</span>LIVE PREVIEW　<b>实时预览</b></div><div class="grow"></div><div class="t-micro">1920 × 1080 · GUI AUTO</div></div>
+    <div class="pv a-far-r d-4" id="pv">
+      <div class="img"></div>
+      <div class="veil"></div>
+      <div class="hudl a-flash d-10" id="hudl">
+        <div class="pg tl">
+          <div class="m-mode"><i></i>预计再入 T-02:14</div>
+          <div class="m-pl">铜绿星</div>
+          <div class="m-en">VERDIGRIS · DEEP SPACE</div>
+          <div class="m-xy">X -2,048　Z +11,520</div>
+        </div>
+        <div class="pg tr">
+          <div class="m-map" id="m-map"><svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="31" fill="#0a1014" opacity="0.72"/><circle cx="40" cy="40" r="16" stroke="#fafafa" stroke-width="0.6" opacity="0.25"/><path d="M46.6 2.6 L46.1 5.5 M53.0 4.3 L52.0 7.1 M59.0 7.1 L57.5 9.7 M64.4 10.9 L62.5 13.2 M69.1 15.6 L66.8 17.5 M72.9 21.0 L70.3 22.5 M75.7 27.0 L72.9 28.0 M77.4 33.4 L74.5 33.9 M77.4 46.6 L74.5 46.1 M75.7 53.0 L72.9 52.0 M72.9 59.0 L70.3 57.5 M69.1 64.4 L66.8 62.5 M64.4 69.1 L62.5 66.8 M59.0 72.9 L57.5 70.3 M53.0 75.7 L52.0 72.9 M46.6 77.4 L46.1 74.5 M33.4 77.4 L33.9 74.5 M27.0 75.7 L28.0 72.9 M21.0 72.9 L22.5 70.3 M15.6 69.1 L17.5 66.8 M10.9 64.4 L13.2 62.5 M7.1 59.0 L9.7 57.5 M4.3 53.0 L7.1 52.0 M2.6 46.6 L5.5 46.1 M2.6 33.4 L5.5 33.9 M4.3 27.0 L7.1 28.0 M7.1 21.0 L9.7 22.5 M10.9 15.6 L13.2 17.5 M15.6 10.9 L17.5 13.2 M21.0 7.1 L22.5 9.7 M27.0 4.3 L28.0 7.1 M33.4 2.6 L33.9 5.5" stroke="#fafafa" stroke-width="0.8" opacity="0.55"/><path d="M40.0 2.0 L40.0 8.0 M78.0 40.0 L72.0 40.0 M40.0 78.0 L40.0 72.0 M2.0 40.0 L8.0 40.0" stroke="#fafafa" stroke-width="1.2"/><rect x="32.3" y="33" width="2" height="2" fill="#fcea00"/><rect x="28.6" y="29.6" width="2" height="2" fill="#fcea00"/><rect x="24.9" y="26.3" width="2" height="2" fill="#fcea00"/><rect x="21.2" y="22.9" width="2" height="2" fill="#fcea00"/><polygon points="14.7,13.7 18.2,17.2 14.7,20.7 11.2,17.2" fill="#fcea00"/><polygon points="35.5,33.4 47.5,42.2 41.4,42.1 39.2,47.8" fill="#fafafa"/></svg></div>
+          <div class="m-ic"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="pg ml"><div class="m-ms"><div class="b"></div><div class="t">跨界航程</div><div class="o">从深空再入铜绿星　0 / 1</div><div class="p"><i></i></div></div></div>
+        <div class="pg bl"><div class="m-ch"><div><b>生电</b>Ferrum_：中继器做好了，等你们再入</div><div><b>小队</b>Kestrel_09：再入窗口两分钟</div><div><b>系统</b>赛季中枢已同步</div></div></div>
+        <div class="pg br"><div class="m-st"><div class="r">HULL<div class="bar"><i style="width:82%;background-color:#06a2a2;"></i></div>82</div><div class="r">ENRG<div class="bar"><i style="width:64%;background-color:#2a84b4;"></i></div>64</div><div class="sp">2,180<small>M/S</small></div></div></div>
+        <div class="pg cc"><svg viewBox="0 0 32 32" fill="none"><path d="M16 9 V13 M16 19 V23 M9 16 H13 M19 16 H23" stroke="#0a1014" stroke-width="2.4" opacity="0.5"/><path d="M16 9 V13 M16 19 V23 M9 16 H13 M19 16 H23" stroke="#fafafa" stroke-width="1"/><path d="M3 8 V3 H8 M24 3 H29 V8 M29 24 V29 H24 M8 29 H3 V24" stroke="#fafafa" stroke-width="0.8" opacity="0.6"/></svg></div>
+      </div>
+      <div class="hb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="safe"><i></i><i></i><i></i><i></i></div>
+      <div class="hidl">HUD 已隐藏 · 按 V 显示</div>
+    </div>
+    <div class="row-x pvr a-fade d-12">
+      <div class="kv"><span class="k">缩放</span><span class="v" id="pv-s">100%</span></div>
+      <div class="kv"><span class="k">不透明度</span><span class="v" id="pv-a">90%</span></div>
+      <div class="kv"><span class="k">小地图</span><span class="v" id="pv-m">120%</span></div>
+      <div class="grow"></div>
+      <div class="t-micro">SAFE ZONE 4% · 中心与快捷栏留空</div>
+    </div>
+
+    <div class="desc a-rise d-12">
+      <!-- 界面 -->
+      <div class="ds off" id="ds-hud" data-view="row"><div class="crumb"><span class="sl">//</span>02-A　·　<b>HUD 显示</b></div><div class="dt">常驻 HUD</div><div class="de">Persistent HUD</div><div class="db">进服后自动叠加在游戏画面上，不需要打开菜单。按 V 切换显示；F1、F3 与打开任意菜单时自动隐藏，关闭后不影响任务追踪。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">开启</span></div><div class="kv"><span class="k">快捷键</span><span class="v">V</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>hudVisible</b></div></div>
+      <div class="ds" id="ds-scale" data-view="row"><div class="crumb"><span class="sl">//</span>02-B　·　<b>HUD 显示</b></div><div class="dt">HUD 缩放</div><div class="de">HUD Scale</div><div class="db">驾驶席四角信息组的整体尺寸，以 1920 × 1080 为基准。中心区域与原版快捷栏始终留空，放大不会挤占准星周围的视野。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">100%</span></div><div class="kv"><span class="k">范围</span><span class="v">70 – 130%</span></div><div class="kv"><span class="k">步进</span><span class="v">10%</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>hudScale</b></div></div>
+      <div class="ds off" id="ds-alpha" data-view="row"><div class="crumb"><span class="sl">//</span>02-C　·　<b>HUD 显示</b></div><div class="dt">HUD 不透明度</div><div class="de">HUD Opacity</div><div class="db">降低后场景透出更多。低于 60% 时，导航与任务文字在雪原和云层上可能难以辨认；键位提示与告警不随此项变淡。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">100%</span></div><div class="kv"><span class="k">范围</span><span class="v">40 – 100%</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>hudOpacity</b></div></div>
+      <div class="ds off" id="ds-track" data-view="row"><div class="crumb"><span class="sl">//</span>02-D　·　<b>HUD 显示</b></div><div class="dt">追踪任务</div><div class="de">Tracked Mission</div><div class="db">在任务页点击追踪后，HUD 左侧显示任务名与目标进度。追踪只在当前客户端会话内生效；「仅标题」适合录制与截图。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">标题与目标</span></div><div class="kv"><span class="k">打开任务</span><span class="v">I</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>trackedMission</b></div></div>
+      <div class="ds off" id="ds-jm" data-view="row"><div class="crumb"><span class="sl">//</span>02-E　·　<b>小地图</b></div><div class="dt">接管 JourneyMap 小地图</div><div class="de">JourneyMap Takeover</div><div class="db">用圆形表盘替代 JourneyMap 的原生小地图。关闭 HUD 时会恢复 JourneyMap 自带的小地图，重新打开后再隐藏。也可输入 /agui jm 切换。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">开启</span></div><div class="kv"><span class="k">依赖</span><span class="v">JourneyMap API 2.0</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>takeOverMinimap</b></div></div>
+      <div class="ds off" id="ds-msize" data-view="row"><div class="crumb"><span class="sl">//</span>02-F　·　<b>小地图</b></div><div class="dt">小地图尺寸</div><div class="de">Minimap Size</div><div class="db">右上角表盘的直径，下方的菜单图标随之下移。游戏中按 PageUp / PageDown 实时调整，松手即写入配置。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">100%</span></div><div class="kv"><span class="k">范围</span><span class="v">70 – 160%</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>minimapScale</b></div></div>
+      <div class="ds off" id="ds-zoom" data-view="row"><div class="crumb"><span class="sl">//</span>02-G　·　<b>小地图</b></div><div class="dt">地图比例</div><div class="de">Map Zoom</div><div class="db">1.00× 时视野半径 128 格。小地图只读取客户端已加载的地表区块，北向朝上，无数据的区域留空。游戏中按 ] 与 \ 调整。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">1.00×</span></div><div class="kv"><span class="k">范围</span><span class="v">0.50 – 2.50×</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>minimapZoom</b></div></div>
+      <div class="ds off" id="ds-reset-ui" data-view="row"><div class="crumb"><span class="sl">//</span>DANGER　·　<b>界面</b></div><div class="dt">重置界面设置</div><div class="de">Reset Interface</div><div class="db">HUD 与小地图的 7 项设置恢复默认值，需要再次点击确认；之后仍需「应用」才会写入配置。按键、通讯与账号不受影响。</div><div class="row-x dmeta"><div class="kv"><span class="k">影响</span><span class="v">7 项</span></div><div class="kv"><span class="k">可撤销</span><span class="v">应用前可还原</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>interface.*</b></div></div>
+      <!-- 按键 -->
+      <div class="ds off" id="ds-k-term" data-view="row"><div class="crumb"><span class="sl">//</span>03-A　·　<b>终端与面板</b></div><div class="dt">赛季终端 · 雷达</div><div class="de">Season Terminal</div><div class="db">打开终端雷达。再按当前页面的按键会关闭终端；游戏中按 Esc 也会打开终端，Shift + Esc 仍是原版暂停。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">M</span></div><div class="kv"><span class="k">冲突</span><span class="v">无</span></div></div><div class="dk">key.afterglow　·　<b>赛季终端</b></div></div>
+      <div class="ds off" id="ds-k-quest" data-view="row"><div class="crumb"><span class="sl">//</span>03-B　·　<b>终端与面板</b></div><div class="dt">任务</div><div class="de">Missions</div><div class="db">打开联机任务，Q / E 切换上方分类，上下键选择任务。点击追踪后，HUD 左侧显示任务名与目标进度。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">I</span></div><div class="kv"><span class="k">命令</span><span class="v">/season</span></div></div><div class="dk">key.afterglow　·　<b>任务</b></div></div>
+      <div class="ds off" id="ds-k-store" data-view="row"><div class="crumb"><span class="sl">//</span>03-C　·　<b>终端与面板</b></div><div class="dt">采购中心</div><div class="de">Store</div><div class="db">打开联机采购。兑换先选择、再确认扣款；6 秒内中枢没有回应时按钮显示「请重新同步」，不代表赛季关闭。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">F6</span></div><div class="kv"><span class="k">冲突</span><span class="v">无</span></div></div><div class="dk">key.afterglow　·　<b>采购中心</b></div></div>
+      <div class="ds off" id="ds-k-hunt" data-view="row"><div class="crumb"><span class="sl">//</span>03-D　·　<b>终端与面板</b></div><div class="dt">寻访</div><div class="de">Headhunt</div><div class="db">打开寻访预览。预览使用导入时生成的样例结果，不能用来结算，也不发放物品。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">F7</span></div><div class="kv"><span class="k">状态</span><span class="v">预览</span></div></div><div class="dk">key.afterglow　·　<b>寻访</b></div></div>
+      <div class="ds off" id="ds-k-squad" data-view="row"><div class="crumb"><span class="sl">//</span>03-E　·　<b>终端与面板</b></div><div class="dt">区块小队</div><div class="de">Chunk Squad</div><div class="db">打开区块小队。区块配额、权限与集结只在本次打开终端期间有效，未接入邀请、传送与常加载。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">[</span></div><div class="kv"><span class="k">状态</span><span class="v">预览</span></div></div><div class="dk">key.afterglow　·　<b>区块小队</b></div></div>
+      <div class="ds off" id="ds-k-hud" data-view="row"><div class="crumb"><span class="sl">//</span>03-F　·　<b>驾驶席</b></div><div class="dt">探索 HUD</div><div class="de">Flight HUD</div><div class="db">切换常驻 HUD。在终端里按 V 会直接回到游戏并显示 HUD。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">V</span></div><div class="kv"><span class="k">冲突</span><span class="v">无</span></div></div><div class="dk">key.afterglow　·　<b>探索 HUD</b></div></div>
+      <div class="ds off" id="ds-k-ptr" data-view="row"><div class="crumb"><span class="sl">//</span>03-G　·　<b>驾驶席</b></div><div class="dt">指针</div><div class="de">Pointer · Hold</div><div class="db">按住呼出指针，可点 HUD 右上的图标或左侧追踪任务；松开后恢复视角。登录时不会自动打开指针。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">左 Alt</span></div><div class="kv"><span class="k">方式</span><span class="v">按住</span></div></div><div class="dk">key.afterglow　·　<b>指针</b></div></div>
+      <div class="ds off" id="ds-k-chat" data-view="row"><div class="crumb"><span class="sl">//</span>03-H　·　<b>驾驶席</b></div><div class="dt">通讯栏</div><div class="de">Comms Bar</div><div class="db">展开 AUI 通讯栏进入编辑，Esc 或右上收起按钮退出。正在输入时 H 是普通字符；T 仍打开原版聊天。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">H</span></div><div class="kv"><span class="k">原版</span><span class="v">T 不受影响</span></div></div><div class="dk">key.afterglow　·　<b>聊天</b></div></div>
+      <div class="ds off" id="ds-k-msize" data-view="row"><div class="crumb"><span class="sl">//</span>03-I　·　<b>驾驶席</b></div><div class="dt">小地图缩放</div><div class="de">Minimap Grow / Shrink</div><div class="db">放大或缩小右上角小地图表盘，范围 70% – 160%，与「界面 · 小地图尺寸」是同一项。</div><div class="row-x dmeta"><div class="kv"><span class="k">放大</span><span class="v">PageUp</span></div><div class="kv"><span class="k">缩小</span><span class="v">PageDown</span></div></div><div class="dk">key.afterglow　·　<b>放大 / 缩小探索小地图</b></div></div>
+      <div class="ds off" id="ds-k-zoom" data-view="row"><div class="crumb"><span class="sl">//</span>03-J　·　<b>驾驶席</b></div><div class="dt">小地图比例</div><div class="de">Map Zoom In / Out</div><div class="db">调整小地图比例 0.50× – 2.50×，视野半径随之变化，聊天栏会提示当前半径。</div><div class="row-x dmeta"><div class="kv"><span class="k">放大</span><span class="v">]</span></div><div class="kv"><span class="k">缩小</span><span class="v">\</span></div></div><div class="dk">key.afterglow　·　<b>小地图比例放大 / 缩小</b></div></div>
+      <div class="ds off" id="ds-k-van" data-view="row"><div class="crumb"><span class="sl">//</span>03-K　·　<b>原版保留</b></div><div class="dt">原版暂停 · 原版聊天</div><div class="de">Vanilla · Locked</div><div class="db">Shift + Esc 或 F3 + Esc 仍打开原版暂停，T 仍打开原版聊天与历史记录。这两项由原版控制设置管理，在这里只读。</div><div class="row-x dmeta"><div class="kv"><span class="k">暂停</span><span class="v">Shift + Esc</span></div><div class="kv"><span class="k">聊天</span><span class="v">T</span></div></div><div class="dk">options.txt　·　<b>原版控制</b></div></div>
+      <div class="ds off" id="ds-reset-keys" data-view="row"><div class="crumb"><span class="sl">//</span>DANGER　·　<b>按键</b></div><div class="dt">重置全部按键</div><div class="de">Reset Controls</div><div class="db">Afterglow 分类下的 12 项键位恢复默认，需要再次点击确认。原版按键与其他模组的绑定不受影响。</div><div class="row-x dmeta"><div class="kv"><span class="k">影响</span><span class="v">12 项</span></div></div><div class="dk">options.txt　·　<b>key.afterglow.*</b></div></div>
+      <!-- 画面 / 通讯 / 账号 -->
+      <div class="ds off" id="ds-motion" data-view="row"><div class="crumb"><span class="sl">//</span>01-A　·　<b>界面渲染</b></div><div class="dt">界面动效</div><div class="de">Motion</div><div class="db">完整：保留擦入、闪烁点亮与整屏转场。精简：只留 200ms 换色与 300ms 位移。关闭：所有入场直接停在终态。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">完整</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>motion</b></div></div>
+      <div class="ds off" id="ds-flash" data-view="row"><div class="crumb"><span class="sl">//</span>01-B　·　<b>界面渲染</b></div><div class="dt">入场闪烁</div><div class="de">Flash-on</div><div class="db">每屏只有一处标题或图像以三次短闪点亮。对闪烁敏感时关闭，改为 300ms 淡入。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">开启</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>flashOn</b></div></div>
+      <div class="ds off" id="ds-blur" data-view="row"><div class="crumb"><span class="sl">//</span>01-C　·　<b>界面渲染</b></div><div class="dt">背景模糊</div><div class="de">Backdrop Blur</div><div class="db">弹窗与确认框打开时，下层页面模糊 10px 并压暗。低配设备关闭后只保留压暗。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">开启</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>backdropBlur</b></div></div>
+      <div class="ds off" id="ds-chan" data-view="row"><div class="crumb"><span class="sl">//</span>04-A　·　<b>频道</b></div><div class="dt">默认频道</div><div class="de">Default Channel</div><div class="db">收起通讯栏或关闭指针后回到此频道。系统频道只读；选择另一服时走赛季中枢，最多 180 字符。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">全部</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>defaultChannel</b></div></div>
+      <div class="ds off" id="ds-stay" data-view="row"><div class="crumb"><span class="sl">//</span>04-B　·　<b>频道</b></div><div class="dt">新消息停留</div><div class="de">Message Linger</div><div class="db">平时当前频道可见的新消息在 HUD 左下显示的时长，最多同时显示 4 条。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">9 s</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>chatLinger</b></div></div>
+      <div class="ds off" id="ds-cross" data-view="row"><div class="crumb"><span class="sl">//</span>04-C　·　<b>频道</b></div><div class="dt">跨服发送提示</div><div class="de">Cross-server Hint</div><div class="db">发往另一服时在输入框显示「跨服发送至 生电服」。两服共享每 UUID 五秒三条的限额。</div><div class="row-x dmeta"><div class="kv"><span class="k">上限</span><span class="v">180 字符</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>crossHint</b></div></div>
+      <div class="ds off" id="ds-node" data-view="row"><div class="crumb"><span class="sl">//</span>05-A　·　<b>节点</b></div><div class="dt">当前节点</div><div class="de">Current Node</div><div class="db">当前连接航空学服。客户端每 15 秒通过 season hud 同步节点和任务进度。</div><div class="row-x dmeta"><div class="kv"><span class="k">节点</span><span class="v">SRV-AERO</span></div></div><div class="dk">season-node.json　·　<b>srv-aero</b></div></div>
+      <div class="ds off" id="ds-hubn" data-view="row"><div class="crumb"><span class="sl">//</span>05-B　·　<b>节点</b></div><div class="dt">赛季中枢</div><div class="de">Season Hub</div><div class="db">中枢仅绑定本机回环地址。1.2 秒内没有回应时，终端先以离线样稿打开，联机数据到达后自动切回。</div><div class="row-x dmeta"><div class="kv"><span class="k">端口</span><span class="v">28478</span></div></div><div class="dk">hub.py　·　<b>127.0.0.1</b></div></div>
+      <div class="ds off" id="ds-esc" data-view="row"><div class="crumb"><span class="sl">//</span>05-C　·　<b>节点</b></div><div class="dt">Esc 优先打开终端</div><div class="de">Esc Opens Terminal</div><div class="db">开启：游戏中按 Esc 打开终端雷达。关闭：恢复原版 Esc。也可输入 /agui esc 切换。</div><div class="row-x dmeta"><div class="kv"><span class="k">默认</span><span class="v">开启</span></div></div><div class="dk">config/afterglow-ui.json　·　<b>escOpensTerminal</b></div></div>
+    </div>
+  </div>
+
+  <div class="toast tst off" id="toast"><div class="cb"></div><div class="tt" id="toast-t">设置已应用</div><div class="ts" id="toast-s">已写入 config/afterglow-ui.json</div></div>
+
+  <div class="shell-foot a-fade d-10">
+    <div class="line a-draw"></div>
+    <div class="hint"><span class="key">Esc</span>返回终端</div>
+    <div class="hint"><span class="key">Q</span><span class="key">E</span>切换分类</div>
+    <div class="hint"><span class="key">↑</span><span class="key">↓</span>选择</div>
+    <div class="hint"><span class="key">←</span><span class="key">→</span>调整</div>
+    <div class="grow"></div>
+    <div class="pend" id="pend"><div class="pip"></div><span id="pend-n">3</span> 项更改未应用</div>
+    <div class="act dark sm" id="revert">还原<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M5.2 8.5 A5.5 5.5 0 1 1 6 13.6" stroke="#fafafa" stroke-width="1.8"/><path d="M4.5 4.2 V8.8 H9" stroke="#fafafa" stroke-width="1.8"/></svg></span></div>
+    <div class="act sm" id="apply">应用<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5 L8.5 14.5 L15.5 6" stroke="#fcea00" stroke-width="2.2"/></svg></span></div>
+  </div>
+
+  <div class="wipe out" id="wipe"><i></i></div>
+</div>
+<script src="../system/proto.js"></script>
+<script>
+/* 设置页的本地交互（ES5）：分级滑块、实时预览、待应用计数、应用 / 还原、重置二次确认。proto.js 负责分类与选项的互斥选中。 */
+(function () {
+  function all(sel, root) { return (root || document).querySelectorAll(sel); }
+  function byId(id) { return document.getElementById(id); }
+  function has(el, c) { return (" " + el.className + " ").indexOf(" " + c + " ") >= 0; }
+  function add(el, c) { if (!has(el, c)) el.className = el.className + " " + c; }
+  function rem(el, c) { if (has(el, c)) el.className = (" " + el.className + " ").replace(" " + c + " ", " ").replace(/^\s+|\s+$/g, ""); }
+  function txt(el, s) { if (el) el.innerHTML = s; }
+  function viewOf(el) { while (el && !(el.className && has(el, "view"))) el = el.parentNode; return el; }
+  var ready = false, toastTimer = 0;
+
+  function setSlider(sl, i) {
+    var vals = sl.getAttribute("data-vals").split(","), n = vals.length;
+    if (i < 0) i = 0;
+    if (i > n - 1) i = n - 1;
+    var p = (i * 100 / (n - 1)) + "%";
+    sl.setAttribute("data-i", String(i));
+    sl.querySelector(".fl").style.width = p;
+    sl.querySelector(".th").style.left = p;
+    txt(byId(sl.getAttribute("data-out")), vals[i]);
+    var sub = sl.getAttribute("data-sub");
+    if (sub) txt(byId(sl.getAttribute("data-out") + "-s"), sub.split(",")[i]);
+    if (ready) preview();
+  }
+  function num(id) { var sl = byId(id); return parseFloat(sl.getAttribute("data-vals").split(",")[parseInt(sl.getAttribute("data-i"), 10)]); }
+  function preview() {
+    var s = num("sl-scale"), a = num("sl-alpha"), m = num("sl-map");
+    var g = all("#pv .pg");
+    for (var k = 0; k < g.length; k++) g[k].style.transform = "scale(" + (s / 100) + ")";
+    var map = byId("m-map"), d = Math.round(72 * m / 100) + "px";
+    map.style.width = d; map.style.height = d;
+    byId("hudl").style.opacity = String(a / 100);
+    txt(byId("pv-s"), s + "%"); txt(byId("pv-a"), a + "%"); txt(byId("pv-m"), m + "%");
+  }
+  function stateOf(o) {
+    var x = o.querySelector(".sld");
+    if (x) return x.getAttribute("data-i");
+    x = o.querySelector(".switch");
+    if (x) return has(x, "on") ? "1" : "0";
+    x = o.querySelector(".seg");
+    if (x) { var s = x.getElementsByTagName("span"); for (var i = 0; i < s.length; i++) if (has(s[i], "on")) return String(i); }
+    return "";
+  }
+  function setState(o, v) {
+    var x = o.querySelector(".sld");
+    if (x) { setSlider(x, parseInt(v, 10)); return; }
+    x = o.querySelector(".switch");
+    if (x) { if (v === "1") add(x, "on"); else rem(x, "on"); return; }
+    x = o.querySelector(".seg");
+    if (x) { var s = x.getElementsByTagName("span"); for (var i = 0; i < s.length; i++) { if (String(i) === v) add(s[i], "on"); else rem(s[i], "on"); } }
+  }
+  function refresh() {
+    var list = all(".opt[data-saved]"), total = 0, per = {}, i;
+    for (i = 0; i < list.length; i++) {
+      var o = list[i], dirty = stateOf(o) !== o.getAttribute("data-saved");
+      if (dirty) { add(o, "dirty"); total++; var v = viewOf(o).id; per[v] = (per[v] || 0) + 1; } else rem(o, "dirty");
+    }
+    var cats = all(".cat");
+    for (i = 0; i < cats.length; i++) {
+      var b = cats[i].querySelector(".tag"), n = per[cats[i].getAttribute("data-show")] || 0;
+      txt(b, String(n));
+      if (n) rem(b, "off"); else add(b, "off");
+    }
+    var pn = all("#v-ui .vm .pn")[0];
+    txt(pn, (per["v-ui"] || 0) + " 项未应用");
+    if (per["v-ui"]) rem(pn, "off"); else add(pn, "off");
+    txt(byId("pend-n"), String(total));
+    if (total) { rem(byId("pend"), "off"); rem(byId("apply"), "dis"); rem(byId("revert"), "dis"); }
+    else { add(byId("pend"), "off"); add(byId("apply"), "dis"); add(byId("revert"), "dis"); }
+    var pv = byId("pv");
+    if (has(byId("sw-hud"), "on")) rem(pv, "hid"); else add(pv, "hid");
+  }
+  function toast(t, s) {
+    var el = byId("toast");
+    txt(byId("toast-t"), t); txt(byId("toast-s"), s);
+    add(el, "off");
+    clearTimeout(toastTimer);
+    setTimeout(function () { rem(el, "off"); }, 30);
+    toastTimer = setTimeout(function () { add(el, "off"); }, 2800);
+  }
+  function init() {
+    var sls = all(".sld"), i, k;
+    for (i = 0; i < sls.length; i++) {
+      var sl = sls[i], n = sl.getAttribute("data-vals").split(",").length;
+      for (k = 0; k < n; k++) {
+        var p = k * 100 / (n - 1), w = 100 / (n - 1);
+        var st = document.createElement("div"); st.className = "st"; st.style.left = p + "%"; sl.appendChild(st);
+        var h = document.createElement("div"); h.className = "hit"; h.setAttribute("data-k", String(k));
+        h.style.left = (k === 0 ? 0 : p - w / 2) + "%";
+        h.style.width = (k === 0 || k === n - 1 ? w / 2 : w) + "%";
+        sl.appendChild(h);
+        h.addEventListener("click", function () { setSlider(this.parentNode, parseInt(this.getAttribute("data-k"), 10)); });
+      }
+    }
+    ready = true;
+    preview();
+    var cats = all(".cat");
+    for (i = 0; i < cats.length; i++) cats[i].addEventListener("click", function () {
+      add(byId("screen"), "still");
+      var v = byId(this.getAttribute("data-show")), first = v ? v.querySelector(".opt") : null;
+      if (first && first.click) first.click();
+    });
+    byId("apply").addEventListener("click", function () {
+      if (has(this, "dis")) return;
+      var list = all(".opt[data-saved]"), n = 0;
+      for (var j = 0; j < list.length; j++) { var s = stateOf(list[j]); if (s !== list[j].getAttribute("data-saved")) n++; list[j].setAttribute("data-saved", s); }
+      refresh();
+      toast("设置已应用", "已写入 config/afterglow-ui.json · " + n + " 项");
+    });
+    byId("revert").addEventListener("click", function () {
+      if (has(this, "dis")) return;
+      var list = all(".opt[data-saved]");
+      for (var j = 0; j < list.length; j++) setState(list[j], list[j].getAttribute("data-saved"));
+      refresh(); preview();
+    });
+    var dgs = all(".btn.dg");
+    for (i = 0; i < dgs.length; i++) dgs[i].addEventListener("click", function () {
+      var b = this;
+      if (!has(b, "arm")) { add(b, "arm"); setTimeout(function () { rem(b, "arm"); }, 3000); return; }
+      rem(b, "arm");
+      var list = all(".opt[data-def]", viewOf(b));
+      for (var j = 0; j < list.length; j++) setState(list[j], list[j].getAttribute("data-def"));
+      refresh(); preview();
+      toast("已恢复默认值", "应用后写入配置 · 应用前可还原");
+    });
+    document.addEventListener("click", function () { setTimeout(refresh, 0); });
+    refresh();
+  }
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
