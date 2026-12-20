@@ -98,6 +98,26 @@ svg,canvas,img{image-rendering:high-quality;}
 </style></html>"""
 assert not any(x in out for x in ('ENDFIELD','RESERVED','霜穹','-4280','裂隙侵蚀','冰核巨构','>68%<','04:32','ref18'))
 out=palette(out)
+# Design pass. Key caps become the system's paper caps, shadows lose their offset, readouts take the
+# structure faces, and the tracked mission enters once when it appears. Coordinates keep the draft's
+# condensed face: their box was measured for it.
+cap='background-color:rgba(18, 18, 18, 0.72);border-radius:4px;'
+assert out.count(cap)==10,out.count(cap)
+out=out.replace(cap,'background-color:#fafafa;border-radius:2px;')
+shadow='box-shadow:0px 18px 34px -8px rgba(0, 0, 0, 0.45);'
+assert out.count(shadow)==1
+out=out.replace(shadow,'box-shadow:0px 0px 28px 0px rgba(0, 0, 0, 0.45);')
+keys='#guideKey,#partyKey,#questKey,#chatKey,#shopKey,#pullKey,#eventKey,#bossKey,#dungeonKey,#radarKey'
+out=out.replace('</style></html>','''@font-face{font-family:"AG Label";src:url("archivoexpanded-medium.ttf");}
+@font-face{font-family:"AG Tech";src:url("spacegrotesk-medium.ttf");}
+#node{font-family:"AG Label";letter-spacing:1px;color:#fafafa !important;}
+'''+keys+'''{font-family:"AG Tech";}
+'''+keys+'''{color:#141414 !important;}
+#mission{animation:hudIn 320ms cubic-bezier(0.19,1,0.22,1) both;}
+#target{animation:flick 100ms steps(1,end) 140ms both;}
+@keyframes hudIn{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0px);}}
+@keyframes flick{0%{opacity:0;}25%{opacity:1;}50%{opacity:0;}75%{opacity:1;}100%{opacity:1;}}
+</style></html>''',1)
 (p/'tracking.html').write_text(out,encoding='utf8')
 interactive=out.replace('body,div,svg,canvas{pointer-events:none;}\nsvg,canvas,img{image-rendering:high-quality;}','''svg,canvas,img{image-rendering:high-quality;}
 
