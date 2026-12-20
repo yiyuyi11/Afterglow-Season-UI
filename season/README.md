@@ -78,7 +78,7 @@ python season/test/ui_assets.py
 python season/test/options_draft.py
 ```
 
-首页、寻访、采购、设置、通行证取自 design/panels，Java 负责事件和联机状态。早期草稿（original.json、sample.json、任务页和 HUD）用的是青柠色强调色和偏蓝的灰阶，palette.py 把它们映射到设计系统的信号黄 `#FCEA00` 和中性灰阶，重复运行不会再改动文件；import_hud.py 输出时已自动套用。兼容处理包括展开 CSS 网格、固定切角坐标，以及按 AUI 1.3.2 的四倍 SVG 栅格倍率控制画布尺寸。升级 AUI 后应复测连续开关页面的堆内存和纹理回收。
+首页、寻访、采购、设置、通行证取自 design/panels，Java 负责事件和联机状态。早期草稿（original.json、sample.json、任务页和 HUD）的强调色是青柠色，和设计稿页面的信号黄并排出现。palette.py 只把这一族强调色换成 `#FCEA00`，其他颜色保持原样，重复运行不会再改动文件；import_hud.py 输出时已自动套用。兼容处理包括展开 CSS 网格、固定切角坐标，以及按 AUI 1.3.2 的四倍 SVG 栅格倍率控制画布尺寸。升级 AUI 后应复测连续开关页面的堆内存和纹理回收。
 
 
 

@@ -1,6 +1,6 @@
 from html.parser import HTMLParser
 import json,pathlib,re,runpy
-# The draft's lime accent and tinted greys map onto the design tokens on the way out.
+# The draft's lime accent becomes the terminal's signal yellow on the way out; other colours stay.
 palette=runpy.run_path(str(pathlib.Path(__file__).with_name('palette.py')))['apply']
 p=pathlib.Path(__file__).resolve().parent/pathlib.Path('assets/apricityui/apricity/afterglow')
 s=json.loads((p/'original.json').read_text(encoding='utf8'))['layouts']['hud']['doc']
@@ -101,7 +101,7 @@ out=palette(out)
 # Design pass. Key caps become the system's paper caps, shadows lose their offset, readouts take the
 # structure faces, and the tracked mission enters once when it appears. Coordinates keep the draft's
 # condensed face: their box was measured for it.
-cap='background-color:rgba(18, 18, 18, 0.72);border-radius:4px;'
+cap='background-color:rgba(16, 18, 22, 0.72);border-radius:4px;'
 assert out.count(cap)==10,out.count(cap)
 out=out.replace(cap,'background-color:#fafafa;border-radius:2px;')
 shadow='box-shadow:0px 18px 34px -8px rgba(0, 0, 0, 0.45);'
@@ -110,7 +110,7 @@ out=out.replace(shadow,'box-shadow:0px 0px 28px 0px rgba(0, 0, 0, 0.45);')
 keys='#guideKey,#partyKey,#questKey,#chatKey,#shopKey,#pullKey,#eventKey,#bossKey,#dungeonKey,#radarKey'
 out=out.replace('</style></html>','''@font-face{font-family:"AG Label";src:url("archivoexpanded-medium.ttf");}
 @font-face{font-family:"AG Tech";src:url("spacegrotesk-medium.ttf");}
-#node{font-family:"AG Label";letter-spacing:1px;color:#fafafa !important;}
+#node{font-family:"AG Label";letter-spacing:1px;}
 '''+keys+'''{font-family:"AG Tech";}
 '''+keys+'''{color:#141414 !important;}
 #mission{animation:hudIn 320ms cubic-bezier(0.19,1,0.22,1) both;}

@@ -1,8 +1,9 @@
-"""Map the legacy prototype palette onto the design tokens in design/system/afterglow.css.
+"""Give the early drafts the same accent yellow as the rest of the terminal.
 
 The early terminal, HUD and live-view drafts (original.json, sample.json, terminal.html and the
-pages import_hud.py builds from original.json) used a lime accent and blue-tinted greys. The
-design system has one signal yellow and a neutral grey scale. Run after any re-import:
+pages import_hud.py builds from original.json) used a lime accent, which sat right next to the
+design pages' signal yellow. Only that accent family is mapped; every other colour, greys
+included, stays as drawn. Run after any re-import:
 
     python season/palette.py
 
@@ -14,25 +15,17 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parent / 'assets/apricityui/apricity/afterglow'
 FILES = ('original.json', 'sample.json', 'terminal.html', 'tracking.html', 'interaction.html')
 
-# Lime family -> signal family. Keys are lowercase RGB triples.
+# Lime family -> signal family, keyed by RGB triple.
 ACCENTS = {
-    (233, 249, 59): (252, 234, 0),   # lime accent      -> --signal
-    (242, 247, 106): (252, 234, 0),  # light lime text  -> --signal (accent ink on dark)
-    (27, 36, 6): (20, 20, 20),       # olive ink        -> --n950
-    (122, 126, 28): (107, 93, 0),    # olive wash       -> --signal-ink
+    (233, 249, 59): (252, 234, 0),   # lime accent      -> signal yellow
+    (242, 247, 106): (252, 234, 0),  # light lime text  -> signal yellow
+    (27, 36, 6): (20, 20, 20),       # olive ink drawn on lime -> ink
+    (122, 126, 28): (107, 93, 0),    # olive wash       -> dark signal
 }
-# Greys whose channels differ by at most this much are treated as tinted neutrals.
-TINT = 20
 
 
 def neutral(rgb):
-    r, g, b = rgb
-    if rgb in ACCENTS:
-        return ACCENTS[rgb]
-    if max(rgb) - min(rgb) > TINT or r == g == b:
-        return rgb
-    y = round(0.299 * r + 0.587 * g + 0.114 * b)
-    return (y, y, y)
+    return ACCENTS.get(rgb, rgb)
 
 
 def _hex(m):
