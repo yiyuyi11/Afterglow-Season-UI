@@ -54,7 +54,7 @@ const exported=await page.evaluate(async()=>{
      let key=Object.keys(e.dataset)[0]||e.id,value=e.dataset[key]||'';
      if(key){const i=actions.length;actions.push([key,value]);attr=' id="ref'+i+'"';style+='cursor:pointer;'}
    }
-   if(e.tagName==='INPUT'&&e.type==='checkbox')style+='background-color:'+(e.checked?'#e9f93b':'#31343a')+';border:2px solid #8b9096;';
+   if(e.tagName==='INPUT'&&e.type==='checkbox')style+='background-color:'+(e.checked?'#fcea00':'#333333')+';border:2px solid #8f8f8f;';
    for(const ch of e.childNodes){
      if(ch.nodeType===1){content+=convert(ch,b);continue;}
      if(ch.nodeType!==3||!ch.textContent.trim())continue;

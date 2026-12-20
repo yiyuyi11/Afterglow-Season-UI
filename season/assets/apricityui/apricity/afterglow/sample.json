@@ -174,7 +174,7 @@
       "tag": "UP · 限时",
       "upItem": "6★ 霜穹星刃 [特殊 NBT 武器]",
       "sub": "剩余 19 天 · 代币全部支持任务/讨伐/副本刷取",
-      "accent": "#E9F93B"
+      "accent": "#fcea00"
     },
     {
       "id": "gp2",
@@ -394,7 +394,7 @@
   "chat": [
     {
       "ch": "系统",
-      "color": "#E9F93B",
+      "color": "#fcea00",
       "sender": "PROTOCOL",
       "text": "世界 Boss「冰核巨构」将在 04:32 后降临裂谷盆地，集结信标已开启。"
     },

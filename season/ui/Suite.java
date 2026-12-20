@@ -247,7 +247,7 @@ final class Suite {
             if(action.equals("ck")){
                 int state=cells.getOrDefault(v,0);
                 button.setInlineStyleProperty("background-color",new String[]{"rgba(0,0,0,0.69)","rgba(56,189,248,0.2)","rgba(252,234,0,0.45)"}[state]);
-                button.setInlineStyleProperty("border-color",new String[]{"#45494e","#38bdf8","#e9f93b"}[state]);
+                button.setInlineStyleProperty("border-color",new String[]{"#45494e","#38bdf8","#fcea00"}[state]);
                 button.setInnerHTML(button.getInnerHTML().replaceAll(">[·■⚡]<",">"+new String[]{"·","■","⚡"}[state]+"<"));
             }
         }
@@ -412,7 +412,7 @@ final class Suite {
                 boolean accent=(gz%8==0);
                 g.setStroke(new java.awt.BasicStroke(accent?1.35f:0.95f,java.awt.BasicStroke.CAP_ROUND,java.awt.BasicStroke.JOIN_ROUND));
                 g.setColor(mostlyWater?new java.awt.Color(92,164,206,125)
-                    :(accent?new java.awt.Color(233,249,59,95):new java.awt.Color(196,208,224,Math.min(175,(int)(66+depthT*82)))));
+                    :(accent?new java.awt.Color(252,234,0,95):new java.awt.Color(196,208,224,Math.min(175,(int)(66+depthT*82)))));
                 g.draw(ridgeLine);
 
                 // Render real 3D surface objects on this row (back-to-front occluded!)
@@ -453,7 +453,7 @@ final class Suite {
                         g.setColor(new java.awt.Color(224,232,242,245));
                         g.fillRect(bx,by,bw,4);
                         // Neon-yellow Endfield architectural edge highlight
-                        g.setColor(new java.awt.Color(233,249,59,210));
+                        g.setColor(new java.awt.Color(252,234,0,210));
                         g.drawRect(bx,by,bw,bh);
                     }else if(f==4){
                         // Sand / Snow highlight patch
@@ -483,7 +483,7 @@ final class Suite {
             g.rotate(Math.toRadians(mc.player.getYRot()+180.0));
             var cone=new java.awt.geom.Path2D.Double();
             cone.moveTo(0,-13); cone.lineTo(9,10); cone.lineTo(0,5); cone.lineTo(-9,10); cone.closePath();
-            g.setColor(new java.awt.Color(233,249,59,235));
+            g.setColor(new java.awt.Color(252,234,0,235));
             g.fill(cone);
             g.setColor(new java.awt.Color(14,16,20,220));
             g.setStroke(new java.awt.BasicStroke(1.6f));

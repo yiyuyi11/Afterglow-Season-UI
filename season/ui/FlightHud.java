@@ -363,7 +363,7 @@ final class FlightHud {
         }
         ARROW.moveTo(6,0);ARROW.lineTo(-4,-4.5);ARROW.lineTo(-2,0);ARROW.lineTo(-4,4.5);ARROW.closePath();
     }
-    private static final Color DOT_EDGE=new Color(14,17,21,210), DOT_PLAYER=new Color(233,249,59,245), DOT_HOSTILE=new Color(248,113,113,235),
+    private static final Color DOT_EDGE=new Color(14,17,21,210), DOT_PLAYER=new Color(252,234,0,245), DOT_HOSTILE=new Color(248,113,113,235),
         DOT_OTHER=new Color(165,243,252,200), PIN_EDGE=new Color(14,17,21,230), ARROW_EDGE=new Color(14,17,21,220), PIN_CORE=new Color(255,255,255,220);
     private static final java.awt.BasicStroke PIN_STROKE=new java.awt.BasicStroke(2.4f), ARROW_STROKE=new java.awt.BasicStroke(1.8f);
     private final long[] colKey=new long[SLOTS*SLOTS];

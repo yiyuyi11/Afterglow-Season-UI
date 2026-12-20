@@ -57,7 +57,7 @@ public final class JourneyMapCompat implements IClientPlugin {
         GuiGraphics gg = event.getGraphics();
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
-        int yellow = 0xFFE9F93B;
+        int yellow = 0xFFFCEA00;
         int dimWhite = 0x88FFFFFF;
         int panelBg = 0xCC14171C;
 
@@ -80,7 +80,7 @@ public final class JourneyMapCompat implements IClientPlugin {
         gg.fill(bx, by, bx + boxW, by + 28, panelBg);
         gg.fill(bx, by, bx + 3, by + 28, yellow);
         gg.drawString(mc.font, title, bx + 9, by + 5, 0xFFF0F2F5, false);
-        gg.drawString(mc.font, sub, bx + 9, by + 16, 0xFFE9F93B, false);
+        gg.drawString(mc.font, sub, bx + 9, by + 16, 0xFFFCEA00, false);
 
         // Top-right subtle Endfield hotkey legend (clear of JourneyMap's bottom toolbar), from the player's own bindings
         String hint = "[" + JourneyMapBridge.keyName(JourneyMapBridge.fullscreenKey(), "J") + "] 关闭地图   ["
@@ -141,7 +141,7 @@ public final class JourneyMapCompat implements IClientPlugin {
             for (Waypoint wp : wps) {
                 if (wp == null || !wp.isEnabled()) continue;
                 int color = wp.getColor();
-                if ((color & 0xFFFFFF) == 0) color = 0xE9F93B;
+                if ((color & 0xFFFFFF) == 0) color = 0xFCEA00;
                 out.add(new JourneyMapBridge.MapPin(wp.getName(), wp.getX(), wp.getY(), wp.getZ(), color & 0xFFFFFF));
             }
             return out;
@@ -164,7 +164,7 @@ public final class JourneyMapCompat implements IClientPlugin {
             marker.setLabel(label);
             marker.setTitle(label);
             marker.setTextProperties(new TextProperties()
-                .setColor(0xE9F93B)
+                .setColor(0xFCEA00)
                 .setBackgroundColor(0x14171A)
                 .setBackgroundOpacity(0.78f)
                 .setFontShadow(false)
@@ -184,10 +184,10 @@ public final class JourneyMapCompat implements IClientPlugin {
                     ));
                 }
                 ShapeProperties shape = new ShapeProperties()
-                    .setStrokeColor(0xE9F93B)
+                    .setStrokeColor(0xFCEA00)
                     .setStrokeOpacity(0.88f)
                     .setStrokeWidth(2.4f)
-                    .setFillColor(0xE9F93B)
+                    .setFillColor(0xFCEA00)
                     .setFillOpacity(0.14f);
                 PolygonOverlay poly = new PolygonOverlay(MOD_ID, dim, shape, new MapPolygon(pts));
                 poly.setOverlayGroupName("Afterglow Tactical");
@@ -210,7 +210,7 @@ public final class JourneyMapCompat implements IClientPlugin {
                 int gz = Integer.parseInt(parts[1]) - 3;
                 int cx = (centerChunkX + gx) << 4;
                 int cz = (centerChunkZ + gz) << 4;
-                int color = state == 2 ? 0xE9F93B : 0x38BDF8;
+                int color = state == 2 ? 0xFCEA00 : 0x38BDF8;
                 ShapeProperties shape = new ShapeProperties()
                     .setStrokeColor(color)
                     .setStrokeOpacity(0.85f)

@@ -1,29 +1,81 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"></head>
+<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"><meta name="aui-preload"></head>
 <body>
 <div class="season">
-  <div class="band"><span class="index"> S  /  01 </span><span class="brand"> AFTERGLOW    +    FEDERATION </span></div>
+  <div class="rail"><span class="tag">S01</span><span class="crumb">//  SEASON PROTOCOL</span><span class="grow"></span><i class="r1"></i><i class="r2"></i><i class="r3"></i></div>
   <div class="box">
+    <div class="plate"></div>
+    <div class="edge"></div>
     <div id="title">联合试航</div>
-    <div class="label">行动记录    /    OBJECTIVES</div>
+    <div class="event"><div id="offer"></div><div class="sweep"></div></div>
+    <div class="ruler"></div>
+    <div class="label"><span class="en">OBJECTIVES</span><span class="cn">行动记录</span></div>
     <div id="progress"></div>
     <div id="wallet"></div>
   </div>
-  <div id="offer"></div>
 </div>
 </body>
 <style>
+/* 赛季通知：运行界面家族。烟黑底、纸白字、信号黄只给编号签和完成事件。
+   Java 每次新建页面并在 8 秒后移除，所以入场和 7.6 秒处的退场都由 CSS 动画完成。
+   字体链只写自定义字体，AUI 逐码点回退，中文落到默认字体。 */
+@font-face { font-family:"AG Label"; src:url("archivoexpanded-medium.ttf"); }
+@font-face { font-family:"AG Tech"; src:url("spacegrotesk-medium.ttf"); }
 html,body { margin:0; width:100%; height:100%; pointer-events:none; }
-body {font-family:default; font-size:26px; color:#eef1ef;}
-.season {position:fixed;right:44px;top:192px;width:740px;animation:signal 420ms ease-out both;}
-.band {display:flex;flex-direction:row;gap:6px;font-size:18px;font-weight:bold;letter-spacing:2px;}
-.index {padding:6px 16px;background-color:#e9f93b;color:#131713;}
-.brand {padding:6px 16px;background-color:#1b2024;}
-.box {border-left:4px solid #e9f93b;background-color:rgba(15,20,24,0.94);padding:18px 25px;}
-#title {font-weight:bold;font-size:36px;margin-bottom:17px;}
-.label {font-size:19px;letter-spacing:2px;color:#a8b4bb;border-top:1px solid #51565c;padding-top:14px;}
-#progress {margin:9px 0 20px 0;white-space:pre-wrap;word-break:break-all;}
-#wallet {font-size:27px;color:#e9f93b;font-weight:bold;}
-#offer {background-color:#232a2f;color:#d1d9dd;padding:12px 26px;margin-top:4px;font-size:23px;}
-@keyframes signal {from{transform:translateX(16px);opacity:0;}to{transform:translateX(0px);opacity:1;}}
+body { font-family:default; font-size:26px; color:#fafafa; }
+.season { position:fixed; right:44px; top:192px; width:740px;
+  animation:depart 300ms ease-in 7600ms forwards; }
+
+.rail { display:flex; flex-direction:row; align-items:center; gap:10px; height:34px; margin-bottom:6px; }
+.tag { font-family:"AG Tech"; font-size:20px; letter-spacing:2px; padding:4px 14px; background-color:#fcea00; color:#141414; }
+.crumb { font-family:"AG Label"; font-size:16px; letter-spacing:3px; color:#d9d9d9; white-space:pre; text-shadow:0 0 4px rgba(0,0,0,0.85); }
+.grow { flex-grow:1; }
+.rail i { width:5px; height:20px; }
+.r1 { background-color:#f62a2a; } .r2 { background-color:#fcea00; } .r3 { background-color:#06a2a2; }
+
+.box { position:relative; padding:22px 28px 24px 30px; }
+.plate { position:absolute; left:0; top:0; right:0; bottom:0; background-color:rgba(20,20,20,0.92); border-bottom:2px solid #383838; }
+.edge { position:absolute; left:0; top:0; width:100%; height:3px; background-color:#fcea00; }
+#title { position:relative; font-size:24px; color:#b3b3b3; letter-spacing:1px; }
+
+/* 完成事件是视觉重心：大字、左缘黄条，入场时一块信号黄从左到右掠过 */
+.event { position:relative; overflow:hidden; margin:12px 0 18px 0; padding-left:18px; border-left:6px solid #fcea00; }
+#offer { font-size:36px; font-weight:bold; line-height:48px; white-space:pre-wrap; word-break:break-all; }
+#offer:empty { display:none; }
+.sweep { position:absolute; left:0; top:0; width:100%; height:100%; background-color:#fcea00; opacity:0; }
+
+.ruler { position:relative; height:8px; border-bottom:2px solid #383838;
+  background-image:
+    repeating-linear-gradient(to right, #8a8a8a 0px, #8a8a8a 2px, transparent 2px, transparent 170px),
+    repeating-linear-gradient(to right, #484848 0px, #484848 2px, transparent 2px, transparent 17px);
+  background-size:100% 6px, 100% 3px; background-position:0px 2px, 0px 5px; background-repeat:no-repeat; }
+.label { position:relative; display:flex; flex-direction:row; align-items:baseline; gap:14px; margin-top:16px; }
+.label .en { font-family:"AG Label"; font-size:16px; letter-spacing:3px; color:#8a8a8a; }
+.label .cn { font-size:19px; color:#b3b3b3; }
+#progress { position:relative; font-family:"AG Tech"; margin:8px 0 14px 0; font-size:24px; line-height:36px; color:#e6e6e6;
+  white-space:pre-wrap; word-break:break-all; }
+#wallet { position:relative; font-family:"AG Tech"; font-size:28px; color:#fcea00; }
+
+/* 动效：短、硬、无过冲；小元素快速闪动（25ms × 2），底板 easeOutExpo 擦出 */
+@keyframes flick { 0% { opacity:0; } 25% { opacity:1; } 50% { opacity:0; } 75% { opacity:1; } 100% { opacity:1; } }
+@keyframes wipe { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes left { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0px); } }
+@keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0px); } }
+@keyframes cover { 0% { opacity:1; transform:translateX(-101%); } 45% { opacity:1; transform:translateX(0%); }
+  55% { opacity:1; transform:translateX(0%); } 99% { opacity:1; transform:translateX(101%); } 100% { opacity:0; transform:translateX(101%); } }
+@keyframes reveal { 0% { opacity:0; } 49% { opacity:0; } 50% { opacity:1; } 100% { opacity:1; } }
+@keyframes depart { from { opacity:1; transform:translateX(0px); } to { opacity:0; transform:translateX(24px); } }
+
+.tag { animation:flick 100ms steps(1,end) 0ms both; }
+.crumb { animation:left 300ms ease-out 60ms both; }
+.rail i { animation:flick 100ms steps(1,end) 120ms both; }
+.plate { animation:wipe 400ms cubic-bezier(0.19,1,0.22,1) 40ms both; transform-origin:100% 50%; }
+.edge { animation:wipe 400ms ease-out 140ms both; transform-origin:0% 50%; }
+#title { animation:left 300ms ease-out 160ms both; }
+.sweep { animation:cover 480ms cubic-bezier(1,0,0.7,1) 220ms both; }
+#offer { animation:reveal 480ms linear 220ms both; }
+.ruler { animation:wipe 400ms ease-out 320ms both; transform-origin:0% 50%; }
+.label { animation:left 300ms ease-out 360ms both; }
+#progress { animation:rise 300ms ease-out 400ms both; }
+#wallet { animation:flick 100ms steps(1,end) 480ms both; }
 </style></html>

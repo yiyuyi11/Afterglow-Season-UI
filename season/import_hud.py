@@ -1,5 +1,7 @@
 from html.parser import HTMLParser
-import json,pathlib,re
+import json,pathlib,re,runpy
+# The draft's lime accent and tinted greys map onto the design tokens on the way out.
+palette=runpy.run_path(str(pathlib.Path(__file__).with_name('palette.py')))['apply']
 p=pathlib.Path(__file__).resolve().parent/pathlib.Path('assets/apricityui/apricity/afterglow')
 s=json.loads((p/'original.json').read_text(encoding='utf8'))['layouts']['hud']['doc']
 class Parser(HTMLParser):
@@ -44,14 +46,14 @@ ring=dialSvg+''.join(pad+e for e in (
  '<circle cx="70" cy="70" r="34" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="0.9" stroke-dasharray="2 4"></circle>',
  '<path d="M 28 24 A 63 63 0 0 1 46 13" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"></path>',
  '<path d="M 94 13 A 63 63 0 0 1 112 24" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"></path>',
- '<path d="M 112 116 A 63 63 0 0 1 94 127" fill="none" stroke="rgba(233,249,59,0.75)" stroke-width="2"></path>',
+ '<path d="M 112 116 A 63 63 0 0 1 94 127" fill="none" stroke="rgba(252,234,0,0.75)" stroke-width="2"></path>',
  '<path d="M 46 127 A 63 63 0 0 1 28 116" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"></path>',
- '<polygon points="70,3 74.5,11 65.5,11" fill="#E9F93B"></polygon>',
+ '<polygon points="70,3 74.5,11 65.5,11" fill="#FCEA00"></polygon>',
  '<line x1="70" y1="129" x2="70" y2="135" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"></line>',
  '<line x1="5" y1="70" x2="11" y2="70" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"></line>',
  '<line x1="129" y1="70" x2="135" y2="70" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"></line>',
  '</svg>'))
-needle=dialSvg+'<path d="M 70 70 L 45 27 A 48 48 0 0 1 95 27 Z" fill="rgba(233,249,59,0.16)"></path><polygon points="70,56 78,77 70,72 62,77" fill="#FFFFFF" stroke="#E9F93B" stroke-width="1.6"></polygon>\n'+' '*14+'</svg>'
+needle=dialSvg+'<path d="M 70 70 L 45 27 A 48 48 0 0 1 95 27 Z" fill="rgba(252,234,0,0.16)"></path><polygon points="70,56 78,77 70,72 62,77" fill="#FFFFFF" stroke="#FCEA00" stroke-width="1.6"></polygon>\n'+' '*14+'</svg>'
 dial='<canvas id="terrain" width="256" height="256" style="position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:high-quality;"></canvas>'+ring+'<div id="bearing" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;">'+needle+'</div>'
 hud=hud.replace(raw(53),dial)
 # Bind the original ten icon containers, preserving their exact hit rectangles.
@@ -95,6 +97,7 @@ svg,canvas,img{image-rendering:high-quality;}
 #feed{border-radius:0;border-left:3px solid #fcea00;} .tab{border-radius:20px;} #channel{gap:6px;}
 </style></html>"""
 assert not any(x in out for x in ('ENDFIELD','RESERVED','霜穹','-4280','裂隙侵蚀','冰核巨构','>68%<','04:32','ref18'))
+out=palette(out)
 (p/'tracking.html').write_text(out,encoding='utf8')
 interactive=out.replace('body,div,svg,canvas{pointer-events:none;}\nsvg,canvas,img{image-rendering:high-quality;}','''svg,canvas,img{image-rendering:high-quality;}
 
