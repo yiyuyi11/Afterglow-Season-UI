@@ -432,5 +432,24 @@ svg,canvas,img{image-rendering:high-quality;}
 @keyframes eventTitle{from{transform:translateY(15px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes eventPick{from{transform:translateX(-10px)}to{transform:translateX(0)}}
 @keyframes eventExit{from{opacity:1}to{opacity:0}}
+/* Design pass (design/system/afterglow.css). Overrides the draft's remaining lime greens and adds the
+   state motion the design uses: a signal block sweeps a newly selected card, the active category
+   flicks, the close glyph turns on hover. Java only swaps "card flex" / "card flex selected" and
+   "cat" / "cat on", so every effect hangs off those classes. */
+.emblem { border-left-color:#484848 }
+.selected .glyph { color:#141414 }
+.timer { background-color:rgba(0,216,114,0.16);color:#00d872 }
+#quests .card { transition:background-color 200ms ease,border-color 200ms ease,transform 160ms cubic-bezier(0.16,1,0.3,1) }
+#quests .card.selected::after { content:"";position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fcea00;pointer-events:none;
+  animation:agCover 360ms cubic-bezier(1,0,0.7,1) both }
+#quests .card.selected .name { animation:agFlick 100ms steps(1,end) 180ms both }
+#quests .cat { transition:background-color 200ms ease,color 200ms ease }
+#quests .cat.on { animation:agFlick 100ms steps(1,end) both }
+#quests .cat.on .circle { border-color:#161616 }
+#quests .close { transition:background-color 200ms ease,transform 300ms ease }
+#quests .close:hover { transform:rotate(90deg) }
+#quests .track { transition:background-color 200ms ease,color 200ms ease }
+@keyframes agCover{0%{opacity:1;transform:translateX(-101%)}45%{opacity:1;transform:translateX(0%)}55%{opacity:1;transform:translateX(0%)}99%{opacity:1;transform:translateX(101%)}100%{opacity:0;transform:translateX(101%)}}
+@keyframes agFlick{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
 </style></html>
 
