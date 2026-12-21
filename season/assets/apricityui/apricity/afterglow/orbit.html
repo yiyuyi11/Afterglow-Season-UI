@@ -513,7 +513,7 @@ svg, img, canvas { image-rendering: high-quality; }
 /* 顶栏右侧：身份块（头像圆 = 人，胶囊只留给资源）→ 资源 → 图标按钮（通用件，见 afterglow.css）→ 分隔线 → 关闭 */
 .ident { gap: 12px; } .ident .avatar { width: 40px; height: 40px; border-radius: 40px; background-color: #fafafa; color: #191919; font-size: 16px; font-weight: bold; line-height: 1; } .ident .nm { max-width: 220px; font-size: 16px; font-weight: bold; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ident .nd { max-width: 220px; margin-top: 3px; font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shell-top .cap .val { min-width: 0; } .cap .cur { font-size: 14px; color: var(--ink2); line-height: 1; }
-.shell-top .vsep { width: 1px; height: 32px; background-color: var(--line2); }
+.shell-top .vsep { width: 1px; height: 32px; background-color: var(--line2); } .shell-top .iconbtn, .shell-top .close { background-color: transparent; } .shell-top .iconbtn::after, .shell-top .close::after { opacity: 0; } .shell-top .iconbtn:hover, .shell-top .close:hover { background-color: transparent; box-shadow: inset 0 -3px 0 var(--signal); } .shell-top .iconbtn.alert:hover { background-color: transparent; box-shadow: inset 0 -3px 0 var(--alert); } .shell-top .iconbtn:active, .shell-top .close:active { background-color: transparent; opacity: 0.72; }
 
 /* 左缘：赛季信息 */
 .season { left: 64px; top: 168px; width: 560px; }
@@ -580,7 +580,7 @@ svg, img, canvas { image-rendering: high-quality; }
 .sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
 .sys b { color: var(--ink2); font-weight: normal; }
 /* SYSTEM-MENU：电源键或 P 打开的系统菜单与退出确认（import_orbit.py 以本行和「/SYSTEM-MENU」行为界整块搬进运行页）。
-   浮层盖在枢纽之上：遮罩先到，面板上移 8px 进入，菜单行依次点亮；Esc 一层层退回，关闭时面板先走、遮罩后走。
+   浮层盖在枢纽之上：遮罩先到，面板轻抬，菜单行错峰滑入；Esc 一层层退回，关闭时面板先走、遮罩后走。
    AUI 按动画名记录起点，只有 animation 的计算值变了才从头播：浮层里的入场全部挂在状态类上（默认 none），不用 .a-* / .d-*。 */
 .sysm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 300; }
 .sysm.off, .sysm .sm-menu, .sysm .sm-ask { display: none; }
@@ -592,21 +592,34 @@ svg, img, canvas { image-rendering: high-quality; }
 .sysm .rail .cn { font-size: 24px; font-weight: bold; line-height: 1; }
 .sysm .rail .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: #8a8a8a; line-height: 1; }
 .sysm .rail .stp { position: absolute; right: 72px; top: 0; width: 240px; height: 72px; background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 2px, transparent 2px, transparent 8px); }
-.sysm .rail .close { background-color: #383838; }
-.sysm .rail .close:hover { background-color: #484848; }
+.sysm .rail .close { background-color: transparent; border-radius: 0; }
+.sysm .rail .close::after { opacity: 0; }
+.sysm .rail .close:hover, .sysm .rail .close:focus { background-color: transparent; box-shadow: inset 0 -3px 0 var(--signal); }
+.sysm .sm-ask .rail .close:hover, .sysm .sm-ask .rail .close:focus { box-shadow: inset 0 -3px 0 var(--alert); }
+.sysm .rail .close:active { background-color: transparent; opacity: 0.7; }
 /* 菜单：左栏是当前会话（单人世界 / 服务器、会不会暂停），右栏是行动列表；退出单列在分隔线下 */
 .sm-menu { top: 230px; }
 .sm-menu .body { padding: 28px 32px 28px 32px; gap: 32px; align-items: flex-start; }
 .sm-menu .sess { width: 232px; padding-top: 4px; }
 .sm-menu .sess .md { font-size: 14px; color: var(--ink2); line-height: 1; margin-top: 22px; }
-.sm-menu .sess .nm { font-size: 30px; font-weight: bold; line-height: 1.2; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-menu .sess .nm { width: 232px; font-size: 24px; font-weight: bold; line-height: 1.3; margin-top: 10px; white-space: pre-wrap; word-break: break-all; }
 .sm-menu .sess .st { gap: 8px; margin-top: 18px; font-size: 14px; color: var(--ink2); line-height: 1.5; align-items: flex-start; }
 .sm-menu .sess .st i { display: block; width: 8px; height: 8px; margin-top: 6px; flex-shrink: 0; background-color: var(--ink3); }
 .sm-menu .sess .st.warn { color: #c25100; }
 .sm-menu .sess .st.warn i { background-color: var(--notice); }
 .sm-list { width: 592px; gap: 4px; }
 .sm-list .lrow { min-height: 50px; padding: 0 20px 0 22px; gap: 16px; }
-.sm-list .lrow.on, .sm-list .lrow.on:hover { padding: 0 16px 0 22px; }
+.sm-list .lrow.on, .sm-list .lrow.on:hover { padding: 0 20px 0 22px; }
+.sm-list .lrow .bar { top: 13px; bottom: 13px; width: 3px; transition: top 150ms ease, bottom 150ms ease, background-color 120ms ease; }
+.sm-list .lrow:hover .bar, .sm-list .lrow.on .bar { top: 5px; bottom: 5px; }
+.sm-list .lrow.is-dis:hover .bar { top: 13px; bottom: 13px; }
+.sm-list .lrow .arr { width: 12px; transform: translateX(-5px); transition: transform 150ms ease-out, opacity 120ms ease; }
+.sm-list .lrow.on .arr { transform: translateX(0px); opacity: 1; }
+.sm-list .lrow.on:active { background-color: #303030; }
+.sm-list .lrow.warn:hover { background-color: #fff0ed; }
+.sm-list .lrow.warn.on:hover { background-color: var(--inverse); }
+.sm-list .lrow.warn:active, .sm-list .lrow.warn.on:active { background-color: #a72121; }
+.sm-list .lrow.warn:active .ttl, .sm-list .lrow.warn:active .no, .sm-list .lrow.warn:active .aux { color: #ffffff; }
 .sm-list .lrow .no { width: 22px; font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; transition: color 200ms ease; }
 .sm-list .lrow .ttl { font-size: 18px; white-space: nowrap; }
 .sm-list .lrow .aux { display: flex; flex-direction: row; align-items: center; gap: 6px; max-width: 260px; font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -654,31 +667,33 @@ svg, img, canvas { image-rendering: high-quality; }
 .sm-ask .pair.y:hover { background-color: #fff35c; }
 .sm-ask .pair.y:active { background-color: var(--signal-press); transition: background-color 50ms ease; }
 .sm-ask .pair.y .key { background-color: #191919; color: #fcea00; }
-/* 动效：遮罩 300ms 淡入；面板上移 8px；条纹 → 标题揭示 → 英文与会话 → 菜单行依次点亮（40ms 错开）→ 页脚 */
-.sysm.open .scrim, .sysm.ask .scrim { animation: ag-fade 300ms ease-out both; }
-.sysm.gone .scrim { animation: sm-fade-out 200ms ease-in 80ms both; }
-.sysm.open .sm-menu { animation: ag-rise 300ms ease-out 60ms both; }
-.sysm.gone .sm-menu { animation: ag-out 200ms ease-in both; }
-.sysm.ask .sm-ask { animation: ag-rise 300ms ease-out both; }
+/* 动效只在首次进入时分行展开，确认与返回保持同一层遮罩。 */
+.sysm.open .scrim, .sysm.resume .scrim, .sysm.ask .scrim { animation: ag-fade 160ms ease-out both; }
+.sysm.gone .scrim { animation: sm-fade-out 135ms ease-in 35ms both; }
+.sysm.open .sm-menu { animation: sm-enter 210ms ease-out both; }
+.sysm.gone .sm-menu { animation: sm-out 140ms ease-in both; }
+.sysm.ask .sm-ask { animation: sm-next 175ms ease-out both; }
+.sysm.resume .sm-menu { display: block; animation: sm-back 155ms ease-out both; }
 .sysm .rv > b { animation: none; transform: translateX(101%); }
-.sysm .rv > span { animation: none; }
-.sysm.open .sm-menu .rv > b, .sysm.ask .sm-ask .rv > b { animation: ag-cover 500ms ease-in-out 120ms both; }
-.sysm.open .sm-menu .rv > span, .sysm.ask .sm-ask .rv > span { animation: ag-uncover 500ms linear 120ms both; }
-.sysm.open .sm-menu .stp, .sysm.ask .sm-ask .stp { animation: ag-slide 300ms ease-out 160ms both; }
-.sysm.open .sm-menu .rail .en, .sysm.ask .sm-ask .rail .en { animation: ag-fade 300ms ease-out 320ms both; }
-.sysm.open .sm-menu .sess { animation: ag-fade 300ms ease-out 240ms both; }
-.sysm.open .sm-list .lrow:nth-child(1) { animation: ag-lit 360ms ease-out 160ms backwards; }
-.sysm.open .sm-list .lrow:nth-child(2) { animation: ag-lit 360ms ease-out 200ms backwards; }
-.sysm.open .sm-list .lrow:nth-child(3) { animation: ag-lit 360ms ease-out 240ms backwards; }
-.sysm.open .sm-list .lrow:nth-child(4) { animation: ag-lit 360ms ease-out 280ms backwards; }
-.sysm.open .sm-list .lrow:nth-child(5) { animation: ag-lit 360ms ease-out 320ms backwards; }
-.sysm.open .sm-list .lrow:nth-child(6) { animation: ag-lit 360ms ease-out 360ms backwards; }
-.sysm.open .sm-list .lrow:nth-child(7) { animation: ag-lit 360ms ease-out 400ms backwards; }
-.sysm.open .sm-list .lrow.warn { animation: ag-lit 360ms ease-out 440ms backwards; }
-.sysm.open .sm-menu .foot { animation: ag-fade 300ms ease-out 400ms both; }
-.sysm.ask .sm-ask .art { animation: ag-fade 300ms ease-out 200ms both; }
-.sysm.ask .sm-ask .body .grow, .sysm.ask .sm-ask .cost { animation: ag-fade 300ms ease-out 280ms both; }
-.sysm.ask .sm-ask .acts { animation: ag-fade 300ms ease-out 360ms both; }
+.sysm .rv > span { animation: none; opacity: 1; }
+.sysm.open .sm-menu .stp, .sysm.ask .sm-ask .stp { animation: ag-slide 210ms ease-out both; }
+.sysm.open .sm-menu .sess { animation: ag-fade 185ms ease-out 25ms both; }
+.sysm .sm-list .lrow { transition: background-color 120ms ease, color 120ms ease; }
+.sysm.open .sm-list .lrow:nth-child(1) { animation: sm-row 165ms ease-out 25ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(2) { animation: sm-row 165ms ease-out 40ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(3) { animation: sm-row 165ms ease-out 55ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(4) { animation: sm-row 165ms ease-out 70ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(5) { animation: sm-row 165ms ease-out 85ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(6) { animation: sm-row 165ms ease-out 100ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(7) { animation: sm-row 165ms ease-out 115ms backwards; }
+.sysm.open .sm-list .lrow.warn { animation: sm-row 165ms ease-out 130ms backwards; }
+.sysm.open .sm-menu .foot { animation: ag-fade 150ms ease-out 115ms both; }
+.sysm.ask .sm-ask .acts { animation: ag-rise 150ms ease-out 35ms both; }
+@keyframes sm-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes sm-row { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes sm-next { from { opacity: 0.35; transform: translateX(16px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes sm-back { from { opacity: 0.45; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes sm-out { from { opacity: 1; transform: translateY(0px); } to { opacity: 0; transform: translateY(8px); } }
 @keyframes sm-fade-out { from { opacity: 1; } to { opacity: 0; } }
 /* /SYSTEM-MENU */
 /* Avoid letting long live values push keyboard hints outside the viewport. */

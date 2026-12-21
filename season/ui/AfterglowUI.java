@@ -376,6 +376,7 @@ public final class AfterglowUI {
          *  when a closing menu leaves the page; leaving holds input once an exit has been confirmed. */
         private int menu,pick;
         private long settle;
+        private boolean returningFromConfirm;
         private boolean leaving;
         OrbitHub(AfterglowUI owner,JsonObject data,boolean sample){
             super("afterglow/orbit.html");
@@ -407,7 +408,8 @@ public final class AfterglowUI {
         private void system(int next){
             if(leaving||next==menu)return;
             if(menu==0)pick=0;
-            settle=next==0?System.nanoTime()+300_000_000L:0;
+            returningFromConfirm=menu==2&&next==1;
+            settle=next==0?System.nanoTime()+180_000_000L:0;
             menu=next;
             setPauseGame(next!=0);
             paintSystem();
@@ -417,8 +419,16 @@ public final class AfterglowUI {
         private void step(int d){
             int next=pick;
             do next=Math.floorMod(next+d,8);while(next==5&&!lanReady());
+            int previous=pick;
             pick=next;
-            paintSystem();
+            if(bound!=null){
+                boolean ready=lanReady();
+                paintRow(previous,ready);
+                paintRow(pick,ready);
+            }
+        }
+        private void paintRow(int i,boolean ready){
+            bound.getElementById("sys"+i).setClassName("lrow"+(i==7?" warn":"")+(i==5&&!ready?" is-dis":"")+(i==pick?" on":""));
         }
         /** Same targets as the vanilla pause menu; the vanilla screens get this hub as their parent screen. */
         private void choose(int row){
@@ -459,7 +469,7 @@ public final class AfterglowUI {
         /** The overlay's classes on #sysMenu drive every entrance and exit; the labels follow the live session. */
         private void paintSystem(){
             if(bound==null)return;
-            bound.getElementById("sysMenu").setClassName(menu==1?"sysm open":menu==2?"sysm ask":settle!=0?"sysm gone":"sysm off");
+            bound.getElementById("sysMenu").setClassName(menu==1?(returningFromConfirm?"sysm resume":"sysm open"):menu==2?"sysm ask":settle!=0?"sysm gone":"sysm off");
             if(menu==0)return;
             var lan=minecraft.getSingleplayerServer();
             var server=minecraft.getCurrentServer();
@@ -469,7 +479,7 @@ public final class AfterglowUI {
             label("sysWorld",where);
             bound.getElementById("sysState").setClassName(lan!=null&&!published?"row-x st":"row-x st warn");
             label("sysStateText",lan==null?"服务器上的世界不会暂停":published?"已对局域网开放，世界不会暂停":"游戏已暂停");
-            for(int i=0;i<8;i++)bound.getElementById("sys"+i).setClassName("lrow"+(i==7?" warn":"")+(i==5&&!ready?" is-dis":"")+(i==pick?" on":""));
+            for(int i=0;i<8;i++)paintRow(i,ready);
             bound.getElementById("sysLan").setClassName(ready?"aux":"aux nt");
             label("sysLan",ready?"OPEN TO LAN":lan==null?"仅单人世界可用":"已开放   ·   端口 "+lan.getPort());
             label("sysQuit",local?"保存并退出到标题":"断开连接");
