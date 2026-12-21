@@ -100,6 +100,28 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
 .strip .fr { position: relative; height: 130px; overflow: hidden; background-color: #141414; }
 .strip .fr iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(0.1208); transform-origin: 0 0; pointer-events: none; }
 .strip .fr span { position: absolute; left: 0; bottom: 0; padding: 3px 8px; background-color: #191919; color: #fafafa; font-family: var(--f-tech); font-size: 11px; }
+/* 新原语的演示：悬停类动效在页面载入时自动播一次，点击整块重播 */
+.demo-sweep::after { animation: ag-sweep 900ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both; }
+.litdemo { display: flex; flex-direction: column; gap: 6px; }
+.litdemo .tile { width: 260px; height: 40px; padding: 0 14px; display: flex; flex-direction: row; align-items: center; gap: 12px; background-color: rgba(31, 31, 31, 0.92); color: #fafafa; font-size: 16px; font-weight: bold; animation: ag-lit 360ms ease-out backwards; }
+.litdemo .tile .t-tech { font-size: 13px; color: #8a8a8a; font-weight: normal; }
+.rolldemo { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.rolldemo .cap .val { min-width: 0; font-size: 22px; }
+.rolldemo .roll > span { animation-delay: 300ms; }
+.rolldemo .delta { animation-delay: 300ms; }
+.gaindemo .cell { animation-delay: 200ms; }
+.gaindemo .ok { position: absolute; left: 8px; top: 8px; width: 22px; height: 22px; border-radius: 22px; background-color: #191919; display: flex; align-items: center; justify-content: center; }
+.gaindemo .ok .ico-check { width: 10px; height: 5px; border-left-color: #fcea00; border-bottom-color: #fcea00; animation-delay: 300ms; }
+.vigdemo { position: relative; width: 100%; height: 100%; background-image: url("assets/gloam.jpg"); background-size: cover; background-position: 70% 50%; }
+.vigdemo .vignette { animation: ag-veil 600ms ease-out 200ms both; }
+.vigdemo .tx { position: absolute; left: 24px; bottom: 22px; color: #fafafa; }
+.vigdemo .tx .t-label { color: #b3b3b3; }
+.platedemo { width: 360px; padding: 18px 20px; background-color: #fafafa; box-shadow: 0 0 12px rgba(0, 0, 0, 0.08); }
+.platedemo .divider { margin: 14px 0; }
+.lockdemo { position: relative; width: 112px; height: 132px; background-color: #f2f2f2; overflow: hidden; }
+.lockdemo .tex-stripe { position: absolute; left: 0; top: 0; width: 100%; height: 100px; }
+.lockdemo .st { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 8px; background-color: #d9d9d9; color: #626262; font-size: 12px; white-space: nowrap; }
+.lockdemo .lv { position: absolute; left: 8px; top: 8px; font-family: var(--f-tech); font-size: 11px; color: #8a8a8a; }
 </style>
 </head>
 <body class="theme-light">
@@ -110,7 +132,7 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
     <div class="row-x" style="gap:12px;"><div class="reg"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>AFTERGLOW PROTOCOL UI / <b>MOTION SPEC</b></div></div>
     <div class="t-display" style="margin-top:28px;">MOTION SPEC</div>
     <div class="cn">动效设计稿</div>
-    <div class="row-x meta"><div class="kv"><span class="k">版本</span><span class="v">0.2.0</span></div><div class="kv"><span class="k">画布</span><span class="v">1920 × 1080</span></div><div class="kv"><span class="k">引擎</span><span class="v">ApricityUI 1.3.2</span></div><div class="kv"><span class="k">日期</span><span class="v">2026.12.19</span></div></div>
+    <div class="row-x meta"><div class="kv"><span class="k">版本</span><span class="v">0.3.0</span></div><div class="kv"><span class="k">画布</span><span class="v">1920 × 1080</span></div><div class="kv"><span class="k">引擎</span><span class="v">ApricityUI 1.3.2</span></div><div class="kv"><span class="k">日期</span><span class="v">2026.12.21</span></div></div>
     <div class="lead">这一页里的每个演示都直接引用 <b>system/afterglow.css</b> 的类与关键帧；第 05 章的时间轴由脚本从面板的实际动画读出。点任意演示可以重播。</div>
   </div>
 
@@ -156,7 +178,13 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <div class="prim"><div class="stage theme-dark"><div class="filldemo"><div class="pg p1">HUB</div><div class="pg p2">MISSION</div><div class="y"></div></div></div><div class="info"><div class="nm">整屏铺满</div><div class="cl">.wipe.in 600ms cubic-bezier(1,0,.7,1) → .wipe.out 400ms</div><div class="us">模块之间的转场：黄色从左铺满（先慢后快），换页，向右退出。子页签切换不用它。</div></div></div>
       <div class="prim"><div class="stage theme-dark"><div style="width:320px;"><div class="row-x" style="margin-bottom:10px;"><span class="t-label">PROTOCOL LV 12</span><span class="grow"></span><span class="t-tech" style="font-size:14px;color:#b3b3b3;">1,240 / 2,000</span></div><div class="prog thick"><i style="width:62%;animation:ag-draw 600ms ease-out both;"></i></div></div></div><div class="info"><div class="nm">进度充填</div><div class="cl">.prog i · ag-draw · 600ms ease-out</div><div class="us">灰轨 + 黄填充，从 0 充到当前值。进度归黄，量值图表归蓝。</div></div></div>
       <div class="prim"><div class="stage theme-light"><div class="mq"><div class="in"><span>OVER THE HORIZON //</span><span>OVER THE HORIZON //</span></div></div></div><div class="info"><div class="nm">跑马灯</div><div class="cl">ag-marquee · 匀速，80% 到位后停顿</div><div class="us">内容复制一份首尾相接；到位后停一下再循环，像机械装置。少数允许循环的动效之一。</div></div></div>
-      <div class="prim"><div class="stage theme-dark"><div class="row-x" style="gap:16px;"><i style="display:block;width:10px;height:10px;background-color:#fcea00;animation:ag-pulse 1600ms linear infinite;"></i><svg viewBox="0 0 40 40" fill="none" style="width:40px;height:40px;animation:ag-spin 1200ms linear infinite;"><path d="M20 4 A16 16 0 0 1 36 20" stroke="#fafafa" stroke-width="3"/></svg></div></div><div class="info"><div class="nm">呼吸与加载</div><div class="cl">ag-pulse 1600ms · ag-spin 1200ms linear infinite</div><div class="us">只给"当前位置"的状态点和加载指示。除此之外没有循环动画。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="row-x" style="gap:16px;"><i style="display:block;width:10px;height:10px;background-color:#fcea00;animation:ag-pulse 1600ms linear infinite;"></i><svg viewBox="0 0 40 40" fill="none" style="width:40px;height:40px;animation:ag-spin 1200ms linear infinite;"><path d="M20 4 A16 16 0 0 1 36 20" stroke="#fafafa" stroke-width="3"/></svg><span class="spin"></span></div></div><div class="info"><div class="nm">呼吸与加载</div><div class="cl">ag-pulse 1600ms · ag-spin · .spin 900ms linear infinite</div><div class="us">只给"当前位置"的状态点和加载 / 同步中指示。除此之外没有循环动画；常驻 HUD 一个都不放。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="act demo-sweep">兑换<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 H15 M10 5 L15 10 L10 15" stroke="#fafafa" stroke-width="2"/></svg></div></div></div><div class="info"><div class="nm">掠光</div><div class="cl">.act / .launch / .sweep ::after · ag-sweep · 600ms expo</div><div class="us">主行动悬停开始时，一道纸白斜光从左扫到右，只播一次；按下 50ms 压暗一档。禁用态没有掠光。</div></div></div>
+      <div class="prim"><div class="stage theme-dark"><div class="litdemo"><div class="tile"><span class="t-tech">01</span>任务</div><div class="tile d-1"><span class="t-tech">02</span>采购中心</div><div class="tile d-2"><span class="t-tech">03</span>寻访</div><div class="tile d-3"><span class="t-tech">04</span>科技</div></div></div><div class="info"><div class="nm">点亮</div><div class="cl">.a-lit · ag-lit · 360ms backwards · 40ms 错开</div><div class="us">可点的命中面不做位移入场、也不先藏起来（第一帧就能点），改为依次亮一下黄再落回本色。黄是一层内阴影，播完把阴影交还给悬停。只给导航条、磁贴这类少量大件。</div></div></div>
+      <div class="prim"><div class="stage theme-light"><div class="rolldemo"><div class="cap"><div class="ico"><i></i></div><div class="val"><span class="roll"><span><b>2,400</b><b>2,360</b></span></span></div></div><span class="delta minus">−40</span><span class="delta">+110 XP</span></div></div><div class="info"><div class="nm">数值滚动与增量</div><div class="cl">.roll · ag-roll 450ms · .delta · ag-float 1600ms</div><div class="us">余额、计数换值时旧数上滚、新数顶上；旁边浮出增量 1.6 秒，增黄绿、减中性。只在服务器确认之后播，不预支。</div></div></div>
+      <div class="prim"><div class="stage theme-light"><div class="row-x gaindemo" style="gap:28px;"><div class="cell r3 fx-gain"><div class="rar"></div><div class="edge"></div><div class="art"><svg viewBox="0 0 52 52" fill="none"><path d="M26 6 L46 26 L26 46 L6 26 Z" fill="#191919"/><path d="M26 16 L36 26 L26 36 L16 26 Z" fill="#fcea00"/></svg></div><div class="q">×200</div><div class="ok"><i class="ico-check pop"></i></div></div></div></div><div class="info"><div class="nm">获得</div><div class="cl">.fx-gain · ag-gain 900ms · .ico-check.pop · ag-stamp 260ms</div><div class="us">被领取 / 被兑换的那一格散一圈信号黄，勾章落下。寻访的结果在浮层里逐格升起，60ms 错开。</div></div></div>
+      <div class="prim"><div class="stage theme-dark" style="align-items:stretch;justify-content:stretch;"><div class="vigdemo"><div class="vignette"></div><div class="tx"><div class="t-label">VIGNETTE</div><div class="t-h3" style="margin-top:6px;">场景暗角</div></div></div></div><div class="info"><div class="nm">暗角与压暗</div><div class="cl">.vignette（.r 镜像 / .lo 只压顶底）· ag-veil 600ms</div><div class="us">没有径向渐变：左缘读区、顶、底三层线性渐变叠出暗角，主角留在亮处。背景先到，暗角随后压上。</div></div></div>
+      <div class="prim"><div class="stage theme-light"><div class="platedemo lit"><div class="t-label">TOTAL</div><div class="t-tech" style="font-size:32px;margin-top:10px;">1,240</div><div class="divider mask-x"></div><div class="prog thick"><i style="width:62%;animation:ag-draw 600ms ease-out both;"></i></div></div></div><div class="info"><div class="nm">受光底板 · 渐隐分隔 · 高光头</div><div class="cl">.lit · .divider.mask-x · .prog i::after</div><div class="us">底板上缘受光、下缘压暗一档；分隔线两端用遮罩渐隐；进度填充的末端一段高光头，读得出"推进到这里"。</div></div></div>
     </div>
   </div>
 
@@ -173,6 +201,10 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <div class="gcell"><div class="st theme-light"><div class="row-x" style="gap:8px;"><div class="chip on" data-pick="g2">全部</div><div class="chip" data-pick="g2">材料</div><div class="chip" data-pick="g2">蓝图</div></div></div><div class="t">筛选胶囊：反转为黑</div><div class="d">200ms 换底色与字色。</div></div>
       <div class="gcell"><div class="st theme-dark" style="flex-direction:column;gap:4px;align-items:stretch;padding:0 24px;"><div class="lrow on" data-pick="g3" style="min-height:56px;"><div class="bar"></div><div class="grow"><div class="ttl" style="font-size:16px;">联合试航</div></div><div class="arr"><i></i></div></div><div class="lrow" data-pick="g3" style="min-height:56px;"><div class="bar"></div><div class="grow"><div class="ttl" style="font-size:16px;">工业基线</div></div><div class="arr"><i></i></div></div></div><div class="t">列表行：整行明暗反转</div><div class="d">选中行由深变浅，左缘色条变黄，箭头让位展开。</div></div>
       <div class="gcell"><div class="st theme-light"><div class="row-x" style="gap:20px;"><div class="switch on" data-toggle="1"><i></i></div><div class="switch" data-toggle="1"><i></i></div></div></div><div class="t">开关</div><div class="d">旋钮滑过去，200ms；轨道同时换色。</div></div>
+      <div class="gcell"><div class="st theme-dark"><div class="act is-dis">积分不足<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 H15 M10 5 L15 10 L10 15" stroke="#fafafa" stroke-width="2"/></svg></div></div></div><div class="t">禁用</div><div class="d">降一档强调但字照样读得清，不响应悬停、没有掠光；旁边写明为什么不能点（还差多少、何时补货）。</div></div>
+      <div class="gcell"><div class="st theme-light"><div class="lockdemo"><div class="tex-stripe"></div><span class="lv">LV 7</span><div class="st"><i class="ico-lock"></i>LV 7 解锁</div></div></div><div class="t">锁定 / 未获得</div><div class="d">斜纹压暗 + 锁 + 写明解锁条件；不靠整体变灰。未获得的物品格用准星占位。</div></div>
+      <div class="gcell"><div class="st theme-light" style="gap:14px;"><span class="tag new a-flick">NEW</span><i class="pip"></i><div class="row-x" style="gap:8px;font-size:15px;"><i class="ico-check pop"></i>已领取</div></div><div class="t">新内容 · 完成</div><div class="d">新内容是黄色记号（标签、角标），出现时快闪一次；完成打勾并降一档，记号 200ms 落下，撤掉是直接撤掉。</div></div>
+      <div class="gcell"><div class="st theme-light" style="flex-direction:column;align-items:flex-start;padding:0 24px;"><div class="row-x" style="gap:10px;font-size:15px;color:#626262;"><span class="spin"></span>正在同步…</div><div class="row-x" style="gap:10px;font-size:15px;color:#c25100;margin-top:12px;"><i class="pip"></i>未收到回执，请刷新后核对余额</div></div><div class="t">同步中 · 失败</div><div class="d">提交后行动置灰、页脚出加载环；服务器拒绝或超时走橙色角标并写明下一步，成功带勾。</div></div>
     </div>
   </div>
 
@@ -207,6 +239,10 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <tr><td>浮层（确认框、获得物品）</td><td>遮罩淡入并模糊背景，面板上移 8px 进入；关闭时面板先走，遮罩后走</td><td class="c">300ms 入 · 200ms 出</td><td class="c">.scrim .a-fade · .dialog .a-rise</td></tr>
       <tr><td>轻提示</td><td>贴着视口右缘出来，位移 8px；停留 4 秒；退出 200ms</td><td class="c">300 / 4000 / 200ms</td><td class="c">.toast .a-right</td></tr>
       <tr><td>从游戏进入终端 / 回到驾驶席</td><td>进入用整屏铺满；返回直接撤掉界面，不为了播完动画而等</td><td class="c">1000ms / 0</td><td class="c">.wipe</td></tr>
+      <tr><td>整屏入场的三个平面</td><td>背景（主图、暗角、镂空巨字）先到；内容（读数、卡片、列表）40ms 错开依次到；前景行动（楔形块、主行动、详情栏）最后从侧面拉入。一组最多错开 12 项</td><td class="c">0 – 300 · 120 – 600 · 520 – 1100ms</td><td class="c">.a-veil · .a-lit / .a-rise .d-* · .a-far-r</td></tr>
+      <tr><td>可点的命中面入场</td><td>位置不动、第一帧就能点：磁贴与导航条用点亮；成组卡片的外框先在，卡里的内容（.in）依次升起</td><td class="c">360ms / 300ms</td><td class="c">.a-lit · .dk-set &gt; * &gt; .in</td></tr>
+      <tr><td>数值变化、领取、兑换</td><td>服务器确认后：余额滚动 + 增量标签；被领取的那一格散一圈黄 + 勾章；进度条新增的一段用增益色画出来</td><td class="c">450 / 1600 / 900ms</td><td class="c">.roll · .delta · .fx-gain · .ico-check.pop</td></tr>
+      <tr><td>同一页里重绘（换选中、改提示）</td><td>不重播入场；只有详情区的内容上移 4px 淡入，选中项的角括号伸出</td><td class="c">200ms</td><td class="c">.a-swap · .on &gt; .brk</td></tr>
     </table>
     <div class="lead">减少动态效果：时长压到接近 0、延迟归零，内容停在终态；状态变化不能只靠动效表达（选中除了位移还有底色变化）。</div>
   </div>
@@ -221,6 +257,10 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <tr><td>Java 改类名会重启该元素上的动画</td><td>把"选中时播一次"的动画挂在状态类上（<span class="t-tech">.cell.on .brk i</span>），把入场动画挂在不变的基础类上；类名没变就不要重设</td></tr>
       <tr><td>没有 skew、径向渐变、currentColor、虚线边框</td><td>楔形与切角用 <span class="t-tech">clip-path: polygon()</span>（静态）；点阵用 <span class="t-tech">tex/dots-*.png</span> 平铺；颜色写明值</td></tr>
       <tr><td>错开</td><td><span class="t-tech">animation-delay</span> 写在 .d-* 上；动画一律 <span class="t-tech">both</span>，延迟期间停在起始帧，结束后停在终态</td></tr>
+      <tr><td>入场关键帧会占住状态属性</td><td>fill 为 <span class="t-tech">both</span> 时，播完仍压着它动过的属性：动背景色或阴影的入场（点亮）用 <span class="t-tech">backwards</span>；卡片入场只动内层 <span class="t-tech">.in</span>，卡片自己的已领降透明、选中括号不受影响</td></tr>
+      <tr><td>关键帧每一帧写全</td><td>同一个关键帧里动到的属性在每个百分比都写明值（不靠浏览器补中间值），掠光、读数刷新都按这个写</td></tr>
+      <tr><td>掠光是伪元素</td><td><span class="t-tech">::after</span> 平时停在左外侧、透明；悬停时挂一次 <span class="t-tech">ag-sweep</span>，宿主 <span class="t-tech">overflow:hidden</span> 裁掉；伪元素不接收点击。伪元素上的动画要在游戏里确认</td></tr>
+      <tr><td>分隔线渐隐</td><td>用 <span class="t-tech">mask-image: linear-gradient()</span>（AUI 支持线性遮罩）；不支持时线照样画出，只是两端不隐</td></tr>
     </table>
   </div>
 </div>

@@ -13,6 +13,7 @@ Minecraft 1.21.1 · NeoForge 21.1.268 · ApricityUI 1.3.2
 在仓库根目录运行以下命令。
 
     python -B season/test/ui_assets.py release/client/afterglow-ui-0.1.0.jar
+    python -B season/test/aui_css.py
     python -B season/test/ledger.py
 
 预编译资源位于 season/assets。导入工具需要自备设计稿和 playwright-core。Java 构建需要 NeoForge 开发类路径，航空学双服测试还需要外部游戏环境。仓库不包含游戏实例、玩家存档、账户信息或密钥。

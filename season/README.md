@@ -19,7 +19,7 @@ Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 / Python 3.11+。这是同一主�
 - 按 I 或输入 `/season` 打开任务，F6 打开采购中心，ESC 关闭。Q/E 切换上方分类，上下键选择任务或货架。每页最多五个任务。任务追踪在当前客户端会话内生效，返回世界后显示任务名称。兑换页先选择兑换，再确认扣款。同步按钮可重新读取中枢账本；6 秒内没有回应时兑换按钮显示「请重新同步」，不代表赛季关闭。在航空学服从 rocketnautics:deep_space 切回主世界，在生电服由同一 UUID 的玩家合成红石中继器，一共奖励 600 分。航空学服玩家手工合成四个 create:cogwheel 另加 100 分。合成只统计玩家合成事件，机械动力自动生产线不计。
 - `/season buy` 直接花费 400 分解锁唯一称号「跨界领航员」。称号显示在赛季摘要里。无物品发放、无现金或抽卡。请先查余额。
 - `/season chat 文本` 向另一服发普通文本。该独立命令需要在正式部署前接入服内禁言与权限；普通公屏镜像监听未取消的聊天事件，默认关闭。不会解析聊天中的指令。两服共享每 UUID 五秒三条的限额。
-- 独立 Afterglow UI 直接调用 ApricityScreen，界面文件在 assets/apricityui/apricity/afterglow/terminal.html。任务完成通知使用 season.html。可用客户端资源包覆盖。进度通过 season_protocol:snapshot 单向下发，界面没有修改积分的权限。未安装 UI 的客户端只有简短文字反馈。
+- 独立 Afterglow UI 直接调用 ApricityScreen，界面文件在 assets/apricityui/apricity/afterglow/terminal.html。任务完成通知使用 season.html，分三种：任务完成与兑换成功是屏幕上方的横幅，目标逐条点亮，5.6 秒后退场；积分不足或已拥有是右上角的橙色轻提示，4 秒后退场；无法判断类型的通知按中性样式显示。可用客户端资源包覆盖。进度通过 season_protocol:snapshot 单向下发，界面没有修改积分的权限。未安装 UI 的客户端只有简短文字反馈。
 - optional/kubejs/server_scripts/relay.js 是可选的生电服铜制中继器配方。另需安装匹配版本的 KubeJS 及其依赖。未在此轮实装，不是核心依赖。
 
 ## 编辑赛季
@@ -42,7 +42,7 @@ Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 / Python 3.11+。这是同一主�
 
 ## 样稿与联机
 
-未连接赛季中枢，或中枢 1.2 秒内没有回应时，终端先以离线样稿打开：样例任务和设计稿商品，使用示例时间与 2400 积分，商品不实际购买。联机数据随后到达时自动切回联机页面，也可以点左下「返回联机」或「同步」重新查询中枢。任务页左下「样稿预览」可以打开旧版任务。资源包删掉 sample.json 或 original.json 时只停用样稿和原稿预览，日志记录一次。当前联机服只开放赛季兑换所的纪念称号，其余货架未开放。替换旧试验包时同步更新 hub.py、客户端 UI jar 和中枢 pack 中的任务描述，保留账本和密钥。不要把测试截图或资源包当成模组安装。
+未连接赛季中枢，或中枢 1.2 秒内没有回应时，终端先以离线样稿打开：样例任务和设计稿商品，使用示例时间与 2400 积分，商品不实际购买。联机数据随后到达时自动切回联机页面，也可以点左下「返回联机」或「同步」重新查询中枢。未连接赛季中枢时，任务页空状态说明原因并提供「查看离线样稿」。资源包删掉 sample.json 或 original.json 时只停用样稿和原稿预览，日志记录一次。当前联机服只开放赛季兑换所的纪念称号，其余货架未开放。替换旧试验包时同步更新 hub.py、客户端 UI jar 和中枢 pack 中的任务描述，保留账本和密钥。不要把测试截图或资源包当成模组安装。
 
 ## 可选的 Minecraft 设置接管
 
@@ -72,13 +72,15 @@ M 或 Esc 打开终端，Shift + Esc 进入原版暂停。首页数字键 1 至 
 ```sh
 python season/import_orbit.py
 python season/import_panels.py
+python season/import_graphics.py
 python season/import_field.py
 python season/palette.py
 python season/test/ui_assets.py
+python season/test/aui_css.py
 python season/test/options_draft.py
 ```
 
-首页、寻访、采购、设置、通行证取自 design/panels，Java 负责事件和联机状态。早期草稿（original.json、sample.json、任务页和 HUD）的强调色是青柠色，和设计稿页面的信号黄并排出现。palette.py 只把这一族强调色换成 `#FCEA00`，其他颜色保持原样，重复运行不会再改动文件；import_hud.py 输出时已自动套用。兼容处理包括展开 CSS 网格、固定切角坐标，以及按 AUI 1.3.2 的四倍 SVG 栅格倍率控制画布尺寸。升级 AUI 后应复测连续开关页面的堆内存和纹理回收。
+首页和设置取自 design/panels，Java 负责事件和联机状态。游戏里的采购、通行证和寻访由 SeasonDeck 按赛季目录生成，画在 import_panels.py 生成的 live.html 里，样式来自 design/system/afterglow.css 和 deck.css；design/panels 里的 store、pass、headhunt 只生成预览页。import_graphics.py 读取 browser.html 生成图形设置页。aui_css.py 检查所有 AUI 页面只用 ApricityUI 1.3.2 支持的 CSS 写法和 ES5 脚本。早期草稿（original.json、sample.json、任务页和 HUD）的强调色是青柠色，和设计稿页面的信号黄并排出现。palette.py 只把这一族强调色换成 `#FCEA00`，其他颜色保持原样，重复运行不会再改动文件；import_hud.py 输出时已自动套用。兼容处理包括展开 CSS 网格、固定切角坐标，以及按 AUI 1.3.2 的四倍 SVG 栅格倍率控制画布尺寸。升级 AUI 后应复测连续开关页面的堆内存和纹理回收。
 
 
 
@@ -86,7 +88,7 @@ python season/test/options_draft.py
 
 原稿预览在 ApricityUI 内绘制。使用原稿的 render() 在 1280×720 排版，按元素导入矢量图、文字、计算样式、关键帧和转场。控件绑定使用 AUI 的事件接口。共 57 组页面状态。原稿预览使用示例数据，寻访结果为导入时生成的样例，不能用来结算。页面状态组合、字体、伪元素和 CSS 特效仍受运行时支持范围限制。联机任务和兑换保持独立，防止样稿操作改动真实账本。
 
-如更换原稿，在安装有 playwright-core 的开发环境中用 node season/transfer.cjs MC_Season_UI_Suite.html build/season/ref 重新导出。Chrome 可执行路径可通过环境变量 CHROME 设置。运行原稿时需要能访问 HTML 引用的 Tailwind 脚本。游戏运行时无需 Chrome 或网络字体。将 original.json 放入 season/assets/apricityui/apricity/afterglow，更新 terminal.html 中的转场样式，依次运行 python -B season/filter_waves.py 和 python -B season/import_hud.py 后构建。import_hud.py 已包含实机 HUD 的手调部分（圆形小地图表盘、字体、通讯栏样式和页面 meta），重新生成不会丢失。运行 python -B season/test/ui_assets.py dist/Season/afterglow-ui-0.1.0.jar 检查模组资源。
+如更换原稿，在安装有 playwright-core 的开发环境中用 node season/transfer.cjs MC_Season_UI_Suite.html build/season/ref 重新导出。Chrome 可执行路径可通过环境变量 CHROME 设置。运行原稿时需要能访问 HTML 引用的 Tailwind 脚本。游戏运行时无需 Chrome 或网络字体。将 original.json 放入 season/assets/apricityui/apricity/afterglow，更新 terminal.html 中的转场样式，依次运行 python -B season/filter_waves.py 和 python -B season/import_hud.py 后构建。import_hud.py 只从原稿取十个菜单图标和收起、发送两个图形，HUD 的版式、字体、配色和动效都在脚本模板里，重新生成结果不变。运行 python -B season/test/ui_assets.py dist/Season/afterglow-ui-0.1.0.jar 检查模组资源。
 
 ## 曲线抗锯齿
 
@@ -94,14 +96,14 @@ python season/test/options_draft.py
 
 ## 实机 HUD
 
-进服自动叠加在游戏画面上，不打开菜单。V 切换显示，F1、F3 和打开菜单时隐藏。接管 JourneyMap 小地图时（`/agui jm`），关闭 HUD 会恢复 JourneyMap 自带的小地图，重新打开 HUD 后再隐藏。H 展开 AUI 通讯栏，T 仍打开原版聊天。平时当前频道可见的新消息显示 9 秒。I 打开任务，点击追踪后显示任务和目标进度。F9 与 F10 分别打开讨伐和副本雷达预览。
+进服自动叠加在游戏画面上，不打开菜单。左上是服务器、维度和坐标，下方是小地图表盘与四个快捷键，再下面是追踪任务；右上是菜单图标；左下是频道。角落靠渐变压暗保证可读，没有整块底板。入场动画只在进服或按 V 打开时播放一次，右上的指针提示 9 秒后淡出。V 切换显示，F1、F3 和打开菜单时隐藏。接管 JourneyMap 小地图时（`/agui jm`），关闭 HUD 会恢复 JourneyMap 自带的小地图，重新打开 HUD 后再隐藏。H 展开 AUI 通讯栏，T 仍打开原版聊天。平时当前频道可见的新消息显示 9 秒后淡出，通讯图标显示未读数，打开通讯栏或按 T 后清零。I 打开任务，点击追踪后显示任务类型色条、目标名、完成计数和进度条；目标全部完成时卡片短暂反转并扫过一道黄色掠光，约 3 秒后保留「已完成」标记。没有追踪任务时显示「未追踪任务」和任务键提示。F9 与 F10 分别打开讨伐和副本雷达预览。
 
 游戏中按 Esc 打开终端雷达，`/agui esc` 可关闭此行为。Shift+Esc 和 F3+Esc 仍打开原版暂停。窗口失去焦点时的自动暂停，以及从选项、进度和统计页面返回暂停菜单，都保持原版行为。中枢请求进行中再按 Esc 不会重复发送，每秒最多发送一次 /season，冷却期间按 Esc 打开原版暂停。
 
-小地图只读取客户端已加载的地表区块，北向朝上，箭头跟随玩家朝向。无地表数据的区域留空。客户端每 15 秒通过 season hud 同步节点和任务进度。实机不显示预览导航、样例任务、假消息、模拟快捷栏和模拟世界事件。没有接入实时 Boss 或随机事件来源。
+小地图只读取客户端已加载的地表区块，北向朝上，箭头跟随玩家朝向。未加载的区域画成浅色斜纹，几乎没有地表数据时表盘中间标「无地表数据」。客户端每 15 秒通过 season hud 同步节点和任务进度。实机不显示预览导航、样例任务、假消息、模拟快捷栏和模拟世界事件。没有接入实时 Boss 或随机事件来源。
 
 ### HUD 交互
 
-- 按住指针键（默认左 Alt，可在控制设置中改键）呼出指针，可点原稿的十个图标或左侧追踪任务。松开后恢复视角。点击通讯图标或按 H 进入编辑，Esc 或右上收起按钮退出编辑。正在输入时 H 是普通字符。
-- 通讯栏提供全部、航空学、生电、小队、系统五个筛选项。收起通讯栏或关闭指针后回到「全部」。回车或箭头发送。普通文字在全部和当前服使用原版聊天，是否转发取决于服务器 mirror 配置。选择另一服时走 season chat，最多 180 字符。小队使用本服原版队伍消息，系统频道只读。以 / 开头的内容由当前服务器按命令处理。T 仍可用来打开原版聊天和历史记录。
-- 登录时不会自动打开指针或输入框。只有主动进入交互层时才接收鼠标。交互层和常驻层由同一份原稿生成。关闭游戏后不会保存聊天草稿。
+- 按住指针键（默认左 Alt，可在控制设置中改键）呼出指针，图标旁显示名称，悬停的图标下方亮起黄线；可点十个图标或左侧追踪任务。松开后恢复视角。点击通讯图标或按 H 进入编辑，Esc 或右上收起按钮退出编辑。正在输入时 H 是普通字符。
+- 通讯栏提供全部、航空学、生电、小队、系统五个筛选项。收起通讯栏或关闭指针后回到「全部」。回车或箭头发送。普通文字在全部和当前服使用原版聊天，是否转发取决于服务器 mirror 配置。选择另一服时走 season chat，最多 180 字符。小队使用本服原版队伍消息，系统频道只读。以 / 开头的内容由当前服务器按命令处理。有未读消息的其他筛选项带橙色标记。输入框下方的状态行显示已发送、已提交跨服中继，或频道只读、未加入队伍、超长、频道限流、联通中断等原因。T 仍可用来打开原版聊天和历史记录。
+- 登录时不会自动打开指针或输入框。只有主动进入交互层时才接收鼠标。交互层和常驻层由 import_hud.py 的同一份模板生成。关闭游戏后不会保存聊天草稿。

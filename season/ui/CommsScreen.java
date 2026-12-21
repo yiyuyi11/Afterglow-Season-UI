@@ -6,8 +6,11 @@ import com.sighs.apricityui.screen.ApricityScreen;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 
+/** Mail, channels, direct messages and the cross-server market. Every state change repaints #liveRoot; the look lives in
+ *  comms.html (design/panels/comms.html: dark rows, angled unread banners, paper capsule actions, grey and white bubbles),
+ *  and the page wrapper's class picks the motion: intro on the first paint, swap when the view changes, pick when the
+ *  selection changes, none for data refreshes, so a poll never replays an entrance. */
 final class CommsScreen extends ApricityScreen {
-    private static final String INK="#191919",WHITE="#fafafa",Y="#fcea00",GRAY="#a3a3a3",CARD="#282828";
     private final StringBuilder html=new StringBuilder();
     private final Map<String,Runnable> clicks=new LinkedHashMap<>();
     private final Map<String,Boolean> assets=new HashMap<>();
@@ -31,68 +34,81 @@ final class CommsScreen extends ApricityScreen {
     }
     private void exchange(){
         var orders=data.getAsJsonArray("orders");
-        if(orders==null){small(642,154,660,"正在同步跨服市场…",GRAY);return;}
+        if(orders==null){txt("f-h3 c2",640,196,780,40,"正在同步跨服市场…");return;}
+        open("grp sd");
         if(!resource.isEmpty()){
             JsonArray filtered=new JsonArray();
             for(var e:orders)if(resource.equals(t(e.getAsJsonObject().getAsJsonObject("item"),"item")))filtered.add(e);
             orders=filtered;
-            button("clearResource",386,198,174,42,"全部商品",CARD,()->{resource="";paint();});
+            button("clearResource",400,190,160,40,"全部商品","",()->{resource="";paint();});
         }
-        title(32,205,346,"跨服挂单    /    "+orders.size(),24,WHITE);
+        raw("f-label c3",32,198,346,24,"<span class='sl'>//</span>ORDERS<b class='c1'>&#160;&#160;"+orders.size()+"</b>&#160;&#160;跨服挂单");
         top=Math.clamp(top,0,Math.max(0,orders.size()-7));
         JsonObject active=null;
         for(int j=0;j<orders.size();j++){
             var row=orders.get(j).getAsJsonObject();String id=t(row,"id");
             if(offer.equals(id))active=row;
             if(j<top||j>=top+7)continue;
-            var item=row.getAsJsonObject("item");int y=260+(j-top)*96;boolean on=offer.equals(id);
-            fill(32,y,528,88,on?WHITE:CARD);fill(32,y,5,88,yes(row,"mine")?Y:"#57c5df");
-            title(54,y+11,323,t(item,"name")+" ×"+t(item,"count"),21,on?INK:WHITE);
-            small(54,y+47,390,t(row,"seller")+"    /    "+t(row,"source"),on?INK:GRAY);
-            title(403,y+21,148,t(row,"price"),24,on?INK:Y);
-            hot("order"+j,32,y,528,88,()->{offer=id;orderConfirm="";paint();});
+            var item=row.getAsJsonObject("item");int y=244+(j-top)*94;boolean on=offer.equals(id);
+            open("rw d"+(3+j-top));
+            hotBlock("order"+j,"crow"+(on?" on":""),32,y,528,86,()->{offer=id;orderConfirm="";paint();});
+            block(yes(row,"mine")?"bar own":"bar",32,y,4,86);
+            txt("f-t "+(on?"ci":"c1"),56,y+14,330,26,t(item,"name")+" ×"+t(item,"count"));
+            txt("f-xs "+(on?"ci2":"c3"),56,y+50,330,20,t(row,"seller")+"  ·  "+t(row,"source"));
+            txt("f-tech big r "+(on?"ci":"cy"),392,y+24,150,36,t(row,"price"));
+            end();
         }
-        small(640,128,786,"//    CROSS-SERVER MARKET      /      跨服市场",Y);
-        title(640,195,770,"协议积分     "+t(data,"balance"),40,WHITE);
-        fill(640,295,795,1,"#454545");
-        if(active==null)title(640,398,750,orders.isEmpty()?"暂无上架商品":"从左侧选择一件商品",30,GRAY);
+        if(orders.isEmpty())txt("f-s c3",32,262,528,40,"暂无上架商品 · 手持物品在右侧整组上架");
+        end();
+        open("grp dt");
+        raw("meta",640,128,800,22,"<span class='reg'><i></i><i></i><i></i></span><span class='crumb'><span class='sl'>//</span>CROSS-SERVER <b>MARKET</b></span>");
+        raw("f-h2 c1",640,170,800,48,"协议积分&#160;&#160;<span class='f-tech big2'>"+safe(t(data,"balance"))+"</span>");
+        block("hair",640,240,800,1);
+        if(active==null)txt("f-h3 c3",640,330,760,40,orders.isEmpty()?"暂无上架商品":"从左侧选择一件商品");
         else{
             var it=active.getAsJsonObject("item");
-            title(640,348,755,t(it,"name")+"   × "+t(it,"count"),44,WHITE);
-            small(640,440,750,t(it,"item")+"    /    "+t(active,"seller"),GRAY);
-            label(640,495,760,76,t(it,"detail"),21,WHITE,"");
-            small(640,639,340,"挂牌价   /   ASK",GRAY);small(1040,639,350,"系统参考价   /   GUIDE",GRAY);
-            title(640,682,375,t(active,"price"),48,Y);title(1040,682,370,t(it,"value").equals("0")?"未定价":t(it,"value"),42,WHITE);
+            raw("rv f-h1 c1",640,266,780,60,"<span class='rvi'><b></b><span>"+safe(t(it,"name")+"   × "+t(it,"count"))+"</span></span>");
+            txt("f-tech c3",640,340,760,22,t(it,"item")+"  ·  "+t(active,"seller"));
+            txt("f-b c2 wrap top",640,382,760,120,t(it,"detail"));
+            txt("f-label c3",640,560,340,20,"ASK  ·  挂牌价");txt("f-label c3",1040,560,340,20,"GUIDE  ·  系统参考价");
+            txt("f-tech huge c1",640,590,380,64,t(active,"price"));
+            txt("f-tech huge c2",1040,590,380,64,t(it,"value").equals("0")?"未定价":t(it,"value"));
             String op=yes(active,"mine")?"cancel":"buy";
             String text=op.equals("buy")?"购买并扣款":"撤单退回邮箱";
             String id=offer;
-            if(!t(active,"blocked").isEmpty()&&op.equals("buy"))small(640,867,765,t(active,"blocked")+"，请前往兼容服交易",Y);
-            else button("trade",640,851,430,76,orderConfirm.equals(op+" "+id)?"确认"+text:text,Y,()->trade(op,id));
-            if(!orderConfirm.isEmpty())button("decline",1100,851,170,76,"取消",CARD,()->{orderConfirm="";paint();});
+            if(!t(active,"blocked").isEmpty()&&op.equals("buy"))txt("f-s cn",640,860,780,40,t(active,"blocked")+"，请前往兼容服交易");
+            else action("trade",640,852,400,64,orderConfirm.equals(op+" "+id)?"确认"+text:text,"",orderConfirm.equals(op+" "+id)?"warn":"",()->trade(op,id));
+            if(!orderConfirm.isEmpty())button("decline",1060,856,170,56,"取消","",()->{orderConfirm="";paint();});
         }
-        title(1520,128,358,"出售主手物品",29,WHITE);
-        small(1520,192,352,"//    LIST ITEM",GRAY);
+        end();
+        open("grp rl");
+        sec(1520,128,"LIST ITEM","出售主手物品");
         var held=data.getAsJsonObject("held");
-        if(held==null){label(1520,278,355,150,"请手持可交易物品。未开放的物品和内含物不能上架。",20,GRAY,"");return;}
-        title(1520,273,360,t(held,"name")+" ×"+t(held,"count"),27,WHITE);
-        label(1520,338,350,104,t(held,"detail"),18,GRAY,"");
-        small(1520,479,360,"参考价    "+(t(held,"value").equals("0")?"未定价":t(held,"value")+"  协议积分"),Y);
-        small(1520,552,358,"整组售价  /  协议积分",WHITE);
+        if(held==null){txt("f-s c3 wrap top",1520,214,356,120,"请手持可交易物品。未开放的物品和内含物不能上架。");end();return;}
+        txt("f-h3 c1",1520,214,360,32,t(held,"name")+" ×"+t(held,"count"));
+        txt("f-s c3 wrap top",1520,256,356,100,t(held,"detail"));
+        lim(1520,380,"参考价",t(held,"value").equals("0")?"未定价":t(held,"value")+"  协议积分");
+        lim(1520,550,"整组售价","协议积分");
         String args=t(held,"item")+" "+t(held,"count");
         String proposed=t(held,"value");
-        button("suggest",1520,679,350,50,"填入参考价",CARD,()->{if(proposed.equals("0"))note("尚未设定参考价");else doc.getElementById("price").setValue(proposed);});
-        button("list",1520,851,350,76,orderConfirm.startsWith("list ")?"确认上架":"上架整组",Y,()->{
+        button("suggest",1520,679,350,48,"填入参考价","",()->{if(proposed.equals("0"))warn("尚未设定参考价");else doc.getElementById("price").setValue(proposed);});
+        action("list",1520,852,356,64,orderConfirm.startsWith("list ")?"确认上架":"上架整组","",orderConfirm.startsWith("list ")?"warn":"",()->{
             String price=doc.getElementById("price").getValue().strip();
-            if(!price.matches("[1-9][0-9]{0,7}")){note("价格需为 1 至 99999999 的整数");return;}
+            if(!price.matches("[1-9][0-9]{0,7}")){warn("价格需为 1 至 99999999 的整数");return;}
             trade("list",price+" "+args);
         });
+        end();
     }
     private boolean chat,confirm,direct,checkout;
     private String peer="",item="",itemName="";
     private int quantity=1,contactOffset;
     private long noteEnd;
-    void note(String text){
-        hint=text;noteEnd=System.currentTimeMillis()+3800;sent=0;checkout=false;
+    /** Notes from the server (receipts, refusals) read neutral; the client's own refusals and timeouts read as warnings. */
+    private boolean alarm;
+    void note(String text){show(text,false);}
+    private void warn(String text){show(text,true);}
+    private void show(String text,boolean warning){
+        hint=text;alarm=warning;noteEnd=System.currentTimeMillis()+3800;sent=0;checkout=false;
         if(doc!=null&&text.startsWith("寄件成功"))doc.getElementById("draft").setValue("");
         paint();
     }
@@ -108,21 +124,21 @@ final class CommsScreen extends ApricityScreen {
     }
     private void lookup(){
         String name=doc.getElementById("recipient").getValue().strip();
-        if(!name.matches("[A-Za-z0-9_]{1,16}")){note("请输入完整玩家名");return;}
+        if(!name.matches("[A-Za-z0-9_]{1,16}")){warn("请输入完整玩家名");return;}
         checkout=false;peer="";doc.getElementById("draft").setValue("");ask("lookup",name);paint();
     }
     private void post(){
         var hand=minecraft.player.getMainHandItem();
         if(!checkout){
-            if(hand.isEmpty()){note("请手持可寄送物品");return;}
+            if(hand.isEmpty()){warn("请手持可寄送物品");return;}
             quantity=Math.min(quantity,hand.getCount());
             item=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
             itemName=hand.getHoverName().getString();checkout=true;paint();return;
         }
         String letter=doc.getElementById("draft").getValue().strip();
-        if(letter.length()>90||letter.contains("§")){note("寄件留言最多 90 字");return;}
+        if(letter.length()>90||letter.contains("§")){warn("寄件留言最多 90 字");return;}
         ask("prepare",peer+" "+item+" "+quantity+(letter.isEmpty()?"":" "+letter));
-        checkout=false;hint="正在核对寄件…";paint();
+        checkout=false;hint="正在核对寄件…";alarm=false;paint();
     }
     private void poll(){if(market)ask("market","");else if(direct&&!peer.isEmpty())ask("thread",peer);else ask("sync","");}
 
@@ -160,7 +176,7 @@ final class CommsScreen extends ApricityScreen {
     }
     void refresh(JsonObject next){
         if(market&&next.has("contacts")&&!next.has("orders"))return;
-        if(next.has("receipt")){hint=t(next,"receipt");noteEnd=System.currentTimeMillis()+3700;}
+        if(next.has("receipt")){hint=t(next,"receipt");alarm=false;noteEnd=System.currentTimeMillis()+3700;}
         if(direct&&next.has("contacts")&&!t(next,"peer").equals(peer)&&!peer.isEmpty())return;
         if(direct&&peer.isEmpty())peer=t(next,"peer");
         sent=0;
@@ -168,13 +184,15 @@ final class CommsScreen extends ApricityScreen {
         if(System.currentTimeMillis()>noteEnd)hint="";data=next;channel=t(next,"channel");focusParcel();paint();
     }
     void pulse(){
-        if(sent!=0&&System.currentTimeMillis()-sent>4500){sent=0;hint="未收到回执，请同步核对";paint();}
+        if(sent!=0&&System.currentTimeMillis()-sent>4500){sent=0;hint="未收到回执，请同步核对";alarm=true;paint();}
         if(++ticks%(chat?40:80)==0&&sent==0)poll();
     }
     private void say(){
         var input=doc.getElementById("draft");String body=input.getValue().strip();
-        if(body.isBlank()||body.startsWith("/")||body.length()>150||body.contains("§")){hint="仅可发送 1–150 字的普通消息";paint();return;}
+        if(body.isBlank()||body.startsWith("/")||body.length()>150||body.contains("§")){hint="仅可发送 1–150 字的普通消息";alarm=true;paint();return;}
         if(direct){if(peer.isEmpty()||!peer.equals(t(data,"peer"))||checkout)return;ask("whisper",peer+" "+body);}else ask("say",body);input.setValue("");scroll=0;
+        // Until the relay answers (or 4.5 s pass, see pulse) the line reads as sending; the refreshed history clears it.
+        hint="发送中…";alarm=false;noteEnd=0;paint();
     }
     private void mode(boolean value){
         market=false;orderConfirm="";
@@ -203,7 +221,10 @@ final class CommsScreen extends ApricityScreen {
         }
     }
     private void choose(JsonObject o){focusDelivery=false;selected=t(o,"id");confirm=false;paint();if(!yes(o,"read"))ask("read",selected);}
-    private void claim(){var o=current();if(o!=null&&available(o)&&t(o,"blocked").isEmpty())ask("claim",selected);}
+    private void claim(){
+        var o=current();
+        if(o!=null&&available(o)&&t(o,"blocked").isEmpty()){ask("claim",selected);hint="正在领取附件…";alarm=false;noteEnd=0;paint();}
+    }
     private void remove(){
         var o=current();if(o==null||available(o)||yes(o,"pending"))return;
         if(confirm)ask("delete",selected);confirm=!confirm;paint();
@@ -234,65 +255,117 @@ final class CommsScreen extends ApricityScreen {
         else offset=Math.clamp(offset+(dy>0?-1:1),0,Math.max(0,rows().size()-7));
         paint();return true;
     }
-        private String asset(String key,String fallback){
+    private String asset(String key,String fallback){
         if(key.length()>128||!key.matches("(?:[a-z0-9_-]+/)*[a-z0-9_-]+[.](png|jpg|jpeg)"))return fallback;
         return assets.computeIfAbsent(key,k->Minecraft.getInstance().getResourceManager().getResource(net.minecraft.resources.ResourceLocation.parse("apricityui:apricity/afterglow/"+k)).isPresent())?key:fallback;
     }
-    private String rect(int x,int y,int w,int h){return "position:absolute;left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px;";}
-    private void box(int x,int y,int w,int h,String style){
-        html.append("<div style='"+rect(x,y,w,h)+style+";pointer-events:none'></div>");
-    }
-    private void fill(int x,int y,int w,int h,String col){box(x,y,w,h,"background-color:"+col);}
-    private void label(int x,int y,int w,int h,String s,int size,String col,String css){
-        html.append("<div class='agText' style='"+rect(x,y,w,h)+"font-size:"+size+"px;line-height:"+(int)(size*1.34)+"px;color:"+col+";"+css+"'>"+safe(s)+"</div>");
-    }
-    private void title(int x,int y,int w,String s,int size,String col){label(x,y,w,(int)(size*1.5),s,size,col,"font-weight:bold;");}
-    private void small(int x,int y,int w,String s,String col){label(x,y,w,30,s,16,col,"font-family:AGTech;letter-spacing:1px;");}
-    private void image(int x,int y,int w,int h,String path,String css){
-        html.append("<img src='"+path+"' style='"+rect(x,y,w,h)+"pointer-events:none;"+css+"'>");
-    }
-    private void art(int x,int y,int size,JsonObject o){image(x,y,size,size,asset(t(o,"icon"),"event-icon-2.png"),"object-fit:contain;animation:softFocus 200ms ease-out both;");}
-    private void hot(String id,int x,int y,int w,int h,Runnable task){
-        clicks.put(id,task);
-        html.append("<div class='hot' id='live-"+id+"' style='"+rect(x,y,w,h)+"'></div>");
-    }
-    private void panel(int delay){html.append("<div class='stagger' style='animation-delay:"+delay+"ms'>");}
-    private void end(){html.append("</div>");}
-    private static String safe(String raw){return raw.replace("&","&amp;").replace("'","&#39;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}
 
-    private void button(String id,int x,int y,int w,int h,String s,String bg,Runnable fn){
-        box(x,y,w,h,"border-radius:4px;background-color:"+bg);
-        label(x,y,w,h,s,19,bg.equals(WHITE)||bg.equals(Y)?INK:WHITE,"justify-content:center;font-weight:bold;");
-        if(fn!=null)hot(id,x,y,w,h,fn);
+    // ── markup: the class carries the look (comms.html), the rectangle the place on the 1920 × 1080 canvas ──
+    private String rect(int x,int y,int w,int h){return "position:absolute;left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px;";}
+    private void block(String cls,int x,int y,int w,int h){html.append("<div class='"+cls+"' style='"+rect(x,y,w,h)+"'></div>");}
+    private void txt(String cls,int x,int y,int w,int h,String s){raw(cls,x,y,w,h,safe(s));}
+    /** Text whose dynamic parts the caller has escaped (crumbs, key caps, counts). */
+    private void raw(String cls,int x,int y,int w,int h,String inner){html.append("<div class='agText "+cls+"' style='"+rect(x,y,w,h)+"'>"+inner+"</div>");}
+    private void image(int x,int y,int w,int h,String path,String cls){html.append("<img class='"+cls+"' src='"+path+"' style='"+rect(x,y,w,h)+"'>");}
+    /** An interactive block: it is its own hover state (state grammar: colour only, 200 ms) and click target. */
+    private void hotBlock(String id,String cls,int x,int y,int w,int h,Runnable task){hotRaw(id,cls,x,y,w,h,"",task);}
+    private void hotRaw(String id,String cls,int x,int y,int w,int h,String inner,Runnable task){
+        clicks.put(id,task);
+        html.append("<div class='"+cls+" hot' id='live-"+id+"' style='"+rect(x,y,w,h)+"'>"+inner+"</div>");
     }
+    private void open(String cls){html.append("<div class='"+cls+"'>");}
+    private void end(){html.append("</div>");}
+    private static String key(String k){return "<span class='key'>"+safe(k)+"</span>";}
+    private static String safe(String raw){return raw.replace("&","&amp;").replace("'","&#39;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}
+    /** Neutral button; kind "on" is the current mode, "warn" the second step of a two-step action. */
+    private void button(String id,int x,int y,int w,int h,String s,String kind,Runnable fn){
+        if(fn==null)raw("btn "+kind,x,y,w,h,safe(s));
+        else hotRaw(id,"btn "+kind,x,y,w,h,safe(s),fn);
+    }
+    /** Primary action: paper capsule with a round stamp; "dark" is the secondary capsule, "warn" a confirm step, "on" done. */
+    private void action(String id,int x,int y,int w,int h,String s,String keyCap,String kind,Runnable fn){
+        String inner=(keyCap.isEmpty()?"":key(keyCap))+"<span class='al'>"+safe(s)+"</span><i class='stamp'></i>";
+        if(fn==null)raw("act "+kind,x,y,w,h,inner);else hotRaw(id,"act "+kind,x,y,w,h,inner,fn);
+    }
+    /** Section head: signal bar, English label above, Chinese title below. */
+    private void sec(int x,int y,String en,String cn){
+        block("sbar",x,y+2,4,46);
+        txt("f-label c3",x+16,y,340,16,en);txt("f-h3 c1",x+16,y+20,340,30,cn);
+    }
+    /** Name / value row of a rail list, hairline above. */
+    private void lim(int x,int y,String k,String v){
+        block("hair",x,y,356,1);txt("f-s c3",x,y+1,170,42,k);txt("f-s c1 b r",x+170,y+1,186,42,v);
+    }
+    private void avatar(int x,int y,int d,String name,boolean me){
+        String first=name.isEmpty()?"?":name.substring(0,Character.charCount(name.codePointAt(0)));
+        raw("av"+(me?" me":"")+(d>=56?" lg":""),x,y,d,d,safe(first));
+    }
+    private String phase="",lastView="",lastFocus="",lastNewest="";
+    private long phaseAt;
     private void paint(){
         if(doc==null)return;
-        html.setLength(0);clicks.clear();fill(0,0,1920,1080,"#141414");
-        for(int i=0;i<24;i++)fill(80*i,0,1,1080,"#191919");
-        fill(0,0,1920,86,INK);fill(0,86,1920,1,"#414141");
-        button("back",32,20,48,48,"‹",WHITE,this::onClose);
-        title(102,19,160,"通讯",32,WHITE);small(232,31,600,"//    TERMINAL   /   COMMS",GRAY);
-        small(1498,30,234,t(data,"node").equals("LOCAL")?"本地网络   /   LOCAL":t(data,"node"),WHITE);
-        button("refresh",1752,21,128,44,"同步",CARD,this::poll);
+        html.setLength(0);clicks.clear();
         boolean ready=data.has("mail");
+        String view=(ready?"":"wait ")+(market?"market":direct?"direct":chat?"chat":"mail");
+        String focus=market?offer:direct?peer:chat?channel:selected;
+        long now=System.currentTimeMillis();
+        String next=lastView.isEmpty()?"intro":!view.equals(lastView)?"swap":!focus.equals(lastFocus)?"pick":"";
+        // Several paints in one action (mode, then focus) keep the motion the first one started.
+        if(next.isEmpty()&&now-phaseAt<150)next=phase;
+        if(!next.isEmpty()&&!next.equals(phase)||!next.isEmpty()&&now-phaseAt>=150)phaseAt=now;
+        phase=next;lastView=view;lastFocus=focus;
+        html.append("<div class='page ").append(phase).append("'>");
+        txt("ghost",1060,770,900,240,market?"MARKET":direct?"DIRECT":chat?"RELAY":"INBOX");
+        open("grp sh");
+        hotRaw("back",
+            "back",32,20,48,48,"<svg viewBox='0 0 20 20' fill='none'><path d='M12.5 3.5L6 10L12.5 16.5' stroke='#fafafa' stroke-width='2'></path></svg>",this::onClose);
+        txt("f-h2 c1",100,22,90,44,"通讯");
+        raw("crumb",186,36,360,18,"<span class='sl'>//</span><span>TERMINAL /&#160;<b>COMMS</b></span>");
+        String node=t(data,"node");
+        boolean waiting=sent!=0;
+        raw("net",1300,32,240,24,"<i class='"+(!ready?"warn":waiting?"busy":"ok")+"'></i>"+(!ready?"CONNECTING":waiting?"SYNCING":"ONLINE")
+            +"<b>"+safe(node.equals("LOCAL")?"LOCAL":node.toUpperCase(Locale.ROOT))+"</b>");
+        if(ready&&data.has("contacts"))button("market",1556,21,176,46,"跨服市场",market?"on":"",this::enterMarket);
+        button("refresh",1752,21,128,46,"同步","",this::poll);
+        block("hair top",32,87,1856,1);
+        end();
         doc.getElementById("recipient").setInlineStyleProperty("display",direct&&ready?"flex":"none");
         doc.getElementById("draft").setAttribute("placeholder",direct?"私信或包裹留言":"输入频道消息…");
         doc.getElementById("price").setInlineStyleProperty("display",market&&data.has("held")?"flex":"none");
         doc.getElementById("draft").setInlineStyleProperty("display",!market&&chat&&ready&&(!direct||!peer.isEmpty())?"flex":"none");
-        if(!ready)title(640,330,880,"通讯服务未开放或正在连接",32,GRAY);
-        else{
-            button("mail",32,112,165,54,"邮件   "+unread(data),chat?CARD:Y,()->mode(false));
-            button("chat",204,112,162,54,"频道    E",chat&&!direct&&!market?Y:CARD,()->{mode(true);poll();});
-            if(data.has("contacts"))button("direct",373,112,187,54,"私信   "+t(data,"unreadDM")+"   P",direct?Y:CARD,this::personal);
-            fill(598,112,1,870,"#363636");fill(1480,112,1,870,"#363636");
-            if(data.has("contacts"))button("market",1190,20,245,46,"跨服市场",market?Y:CARD,this::enterMarket);
+        if(!ready){
+            open("grp dt");
+            raw("meta",640,330,800,22,"<span class='reg'><i></i><i></i><i></i></span><span class='crumb'><span class='sl'>//</span>COMMS <b>OFFLINE</b></span>");
+            txt("f-h2 c1",640,366,880,48,"通讯服务未开放或正在连接");
+            txt("f-b c2 wrap top",640,426,760,96,"邮件、频道与私信由当前服务器的通讯组件提供。连接后自动载入；也可点右上「同步」重新查询。");
+            end();
+        }else{
+            open("grp sd");
+            int x=32;
+            x=tab("mail",x,"Q","邮件",String.valueOf(unread(data)),!chat,()->mode(false));
+            x=tab("chat",x,"E","频道","",chat&&!direct&&!market,()->{mode(true);poll();});
+            if(data.has("contacts"))tab("direct",x,"P","私信",t(data,"unreadDM"),direct,this::personal);
+            end();
+            block("vhair",598,112,1,870);block("vhair",1480,112,1,870);
             if(market)exchange();else if(chat)conversation();else mailbox();
         }
-        fill(0,1010,1920,70,INK);small(32,1030,1100,chat?"Esc   返回     /     Ctrl + Q   邮件     /     滚轮查看历史":"Esc   返回     /     ↑ ↓   阅读     /     Enter   领取     /     A   全部领取     /     Del   删除",GRAY);
-        small(1150,1030,700,hint,Y);
+        open("grp ft");
+        block("hair",32,1022,1856,1);
+        raw("foot",32,1023,1120,57,!ready?key("Esc")+"返回终端":chat?key("Esc")+"返回"+key("Ctrl")+key("Q")+"邮件"+key("Enter")+"发送"+key("滚轮")+"回看历史"
+            :key("Esc")+"返回"+key("↑")+key("↓")+"阅读"+key("Enter")+"领取"+key("A")+"全部领取"+key("Del")+"删除"+key("E")+"频道"+(data.has("contacts")?key("P")+"私信":""));
+        if(hint.isEmpty())raw("sys r",1160,1023,728,57,"NODE&#160;<b>"+safe(node.toUpperCase(Locale.ROOT))+"</b>&#160;&#160;·&#160;&#160;MAIL&#160;<b>"+(ready?data.getAsJsonArray("mail").size():0)+"</b>&#160;&#160;·&#160;&#160;UNREAD&#160;<b>"+unread(data)+"</b>");
+        else raw("note r"+(alarm?" warn":""),1160,1023,728,57,"<i></i>"+safe(hint));
+        end();
+        html.append("</div>");
         doc.getElementById("liveRoot").setInnerHTML(html.toString().replace((char)39,(char)34));
         clicks.forEach((k,v)->doc.getElementById("live-"+k).addEventListener("click",e->{e.stopPropagation();if(minecraft.screen==this)v.run();}));
         doc.markDirty(7);
+    }
+    /** View tab: key cap, label, count; the current view is the signal fill. Returns the next tab's left edge. */
+    private int tab(String id,int x,String keyCap,String label,String count,boolean on,Runnable fn){
+        int w=keyCap.length()*12+label.length()*17+(count.isEmpty()?0:count.length()*9+10)+60;
+        hotRaw(id,"tab"+(on?" on":""),x,112,w,48,key(keyCap)+"<span>"+safe(label)+"</span>"+(count.isEmpty()?"":"<span class='n'>"+safe(count)+"</span>"),fn);
+        return x+w+4;
     }
     private void mailbox(){
         List<String> groups=new ArrayList<>();groups.add("");int pending=0;
@@ -300,123 +373,193 @@ final class CommsScreen extends ApricityScreen {
             var o=el.getAsJsonObject();String group=t(o,"group");if(!groups.contains(group))groups.add(group);if(available(o))pending++;
         }
         if(!groups.contains(filter))filter="";
+        open("grp sd");
         int w=528/groups.size();
         for(int i=0;i<groups.size();i++){
-            String g=groups.get(i);button("filter"+i,32+i*w,182,w-7,36,i==0?"全部":g,filter.equals(g)?WHITE:CARD,()->{focusDelivery=false;filter=g;offset=0;paint();});
+            String g=groups.get(i);
+            hotRaw("filter"+i,"chip"+(filter.equals(g)?" on":""),32+i*w,176,w-8,36,safe(i==0?"全部":g),()->{focusDelivery=false;filter=g;offset=0;paint();});
         }
         var list=rows();var active=current();offset=Math.min(offset,Math.max(0,list.size()-7));
         for(int i=offset;i<Math.min(offset+7,list.size());i++){
             var o=list.get(i);boolean on=t(o,"id").equals(selected);int y=236+94*(i-offset);
-            box(32,y,528,86,"border-radius:4px;background-color:"+(on?WHITE:CARD));
-            if(!yes(o,"read")&&!yes(o,"expired"))box(32,y,26,26,"background-color:"+Y+";clip-path:polygon(0 0,26px 0,0 26px)");
-            fill(50,y+21,45,45,INK);image(58,y+29,29,29,yes(o,"expired")?"comm-2.png":available(o)?"comm-1.png":"comm-0.png","");
-            title(114,y+11,430,t(o,"title"),21,on?INK:yes(o,"read")?GRAY:WHITE);
-            small(114,y+46,410,t(o,"sender")+"    /    "+(yes(o,"expired")?"已过期":yes(o,"claimed")?"附件已领取":available(o)?"附件待领":t(o,"date")),on?"#606060":GRAY);
-            hot("row"+i,32,y,528,86,()->choose(o));
+            boolean fresh=!yes(o,"read")&&!yes(o,"expired");
+            open("rw d"+(3+i-offset));
+            hotBlock("row"+i,"crow"+(on?" on":""),32,y,528,86,()->choose(o));
+            block("ic"+(on?" on":""),48,y+21,44,44);
+            image(58,y+31,24,24,yes(o,"expired")?"comm-2.png":available(o)?"comm-1.png":"comm-0.png","icon");
+            txt("f-t "+(on?"ci":fresh?"c1":"c2"),108,y+14,330,26,t(o,"title"));
+            txt("f-xs "+(on?"ci2":"c3"),108,y+48,330,22,t(o,"sender")+"  ·  "+t(o,"date"));
+            txt("f-xs r "+(on?"ci2":yes(o,"expired")?"c3":available(o)?"c2":"c3"),440,y+48,104,22,
+                yes(o,"expired")?"已过期":yes(o,"claimed")?"已领取":yes(o,"pending")?"发放中":available(o)?"附件 "+o.getAsJsonArray("items").size():"无附件");
+            if(fresh)raw("ub",502,y,58,20,"NEW");
+            end();
         }
-        small(32,936,530,"共 "+list.size()+" 封      未读 "+unread(data)+"      附件待领 "+pending,GRAY);
-        if(pending>0)button("all",1520,895,360,66,"一键领取    /    "+pending,Y,()->ask("all",""));
-        title(1520,128,358,"收件规则",26,WHITE);small(1520,176,360,"//    DELIVERY POLICY",GRAY);
-        String[] notes={"领取范围     /     当前角色","发放位置     /     当前服务器","背包已满     /     附件保留原处","到期后不可领取附件"};
-        for(int i=0;i<notes.length;i++){fill(1520,243+i*66,356,1,"#373737");small(1520,257+i*66,356,notes[i],GRAY);}
-        if(active==null){title(640,230,700,"暂无邮件",40,WHITE);return;}
-        var o=active;panel(0);
-        fill(640,130,11,20,Y);small(668,125,700,"//   INBOX     /     "+t(o,"group"),GRAY);
-        small(640,176,800,t(o,"subtitle"),Y);title(640,210,800,t(o,"title"),46,WHITE);
-        box(640,298,46,46,"border-radius:23px;background-color:#fafafa");image(647,305,32,32,"comm-3.png","");title(702,305,460,t(o,"sender"),23,WHITE);small(1182,306,270,t(o,"date"),GRAY);
-        fill(640,362,800,1,"#414141");
-        label(640,380,780,202,t(o,"body"),22,"#dedede","line-height:34px;white-space:pre-wrap;align-items:flex-start;");
+        if(list.isEmpty())txt("f-s c3",32,252,528,40,filter.isEmpty()?"邮箱是空的 · 新邮件会在这里出现":"这个分组没有邮件");
+        raw("lfoot",32,944,528,24,"<span>共&#160;<b>"+list.size()+"</b>&#160;封</span><span>未读&#160;<b>"+unread(data)+"</b></span><span>附件待领&#160;<b>"+pending+"</b></span>");
+        end();
+        open("grp rl");
+        sec(1520,128,"MAILBOX","邮箱");
+        raw("capn",1520,200,356,52,"<span class='big'>"+data.getAsJsonArray("mail").size()+"</span><span class='f-tech c3'>&#160;封</span>");
+        String[][] notes={{"领取范围","当前角色"},{"发放位置","当前服务器"},{"背包已满","附件保留原处"},{"到期后","不可领取附件"}};
+        for(int i=0;i<notes.length;i++)lim(1520,270+i*44,notes[i][0],notes[i][1]);
+        if(pending>0)action("all",1520,895,360,64,"一键领取（"+pending+" 封）","A","dark",()->ask("all",""));
+        end();
+        if(active==null){
+            open("grp dt");
+            raw("meta",640,128,800,22,"<span class='reg'><i></i><i></i><i></i></span><span class='crumb'><span class='sl'>//</span>MAIL <b>EMPTY</b></span>");
+            txt("f-h1 c1",640,170,800,60,"暂无邮件");
+            txt("f-b c2 wrap top",640,246,760,64,"赛季补给、跨服包裹和市场成交都会投递到这里。");
+            end();return;
+        }
+        var o=active;
+        open("grp dt");
+        boolean fresh=!yes(o,"read")&&!yes(o,"expired");
+        raw("meta",640,128,800,22,"<span class='reg'><i></i><i></i><i></i></span><span class='crumb'><span class='sl'>//</span>MAIL · <b>"+safe(t(o,"group"))+"</b></span>"
+            +(fresh?"<span class='tag new'>NEW</span>":yes(o,"expired")?"<span class='tag line'>已过期</span>":""));
+        txt("f-label c2",640,168,800,20,t(o,"subtitle"));
+        raw("rv f-h1 c1",640,194,800,62,"<span class='rvi'><b></b><span>"+safe(t(o,"title"))+"</span></span>");
+        raw("av paper",640,280,44,44,"<img src='comm-3.png' style='width:26px;height:26px'>");
+        txt("f-t c1",698,280,520,24,t(o,"sender"));
+        txt("f-xs c3",698,306,520,20,"发给 你"+(t(o,"source").isEmpty()?"":"  ·  来源 "+t(o,"source").toUpperCase(Locale.ROOT)));
+        txt("f-tech c2 r",1180,288,260,22,t(o,"date"));
+        block("hair",640,342,800,1);
+        txt("f-b c2 wrap top",640,362,760,224,t(o,"body"));
         String cover=t(o,"art");
         if(Set.of("gloam.jpg","cinnabar.jpg","verdigris.jpg").contains(cover))cover=cover.replace(".jpg",".png");
-        if(!cover.isEmpty())image(1520,544,360,220,asset(cover,"gloam.png"),"object-fit:cover;");
+        if(!cover.isEmpty())image(1520,470,360,200,asset(cover,"gloam.png"),"cover");
         var items=o.getAsJsonArray("items");
         if(!items.isEmpty()){
-            if(items.size()==1)small(850,824,570,t(items.get(0).getAsJsonObject(),"detail"),GRAY);
-            small(640,606,780,"//   ATTACHMENTS    /    附件     "+items.size(),WHITE);
+            raw("ah",640,604,800,24,"<span class='crumb'><span class='sl'>//</span>ATTACHMENTS</span><span class='f-h3 c1'>附件</span><span class='f-tech c3'>"+items.size()+" 件</span>");
             int i=0;for(var el:items){
-                var v=el.getAsJsonObject();int x=640+i++*158;
-                box(x,656,146,146,"background:linear-gradient(0deg,#83c9ed,#fafafa 80%)");
-                art(x+31,668,84,v);fill(x,768,146,36,INK);
-                label(x,768,146,36,t(v,"name")+" ×"+t(v,"count"),16,WHITE,"justify-content:center;");
+                var v=el.getAsJsonObject();int x=640+i++*124;
+                block("cell"+(yes(o,"claimed")?" got":""),x,644,112,132);
+                image(x+24,656,64,64,asset(t(v,"icon"),"event-icon-2.png"),"art");
+                block("rar",x,706,112,40);
+                raw("q",x,745,112,31,"×"+safe(t(v,"count")));
+                txt("f-xs c2 m",x-6,784,124,20,t(v,"name"));
             }
+            if(items.size()==1)txt("f-xs c3",780,700,560,40,t(items.get(0).getAsJsonObject(),"detail"));
         }
         String date=o.has("expires")?java.time.Instant.ofEpochSecond(o.get("expires").getAsLong()).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString():"长期有效";
-        small(640,933,340,"有效期   /   "+date,GRAY);
-        if(yes(o,"claimed"))small(970,927,245,"✓ 已领取",Y);
-        if(available(o)&&!t(o,"blocked").isEmpty())small(963,921,482,t(o,"blocked")+" · 来源 "+t(o,"source"),Y);
-        else if(available(o))button("claim",1190,908,246,62,"领取附件    ↵",Y,this::claim);
-        else if(yes(o,"pending"))small(1140,924,300,"原服发放处理中",Y);
-        else button("delete",1224,912,212,56,confirm?"再次确认删除":"删除邮件",confirm?Y:CARD,this::remove);
-        if(!yes(o,"read")&&!yes(o,"expired"))button("seen",970,912,190,56,"标为已读",CARD,()->choose(o));end();
+        long days=o.has("expires")?Math.max(0,(o.get("expires").getAsLong()-System.currentTimeMillis()/1000)/86400):-1;
+        raw("due",640,932,520,28,"<span class='kv'><span class='k'>有效期</span><span class='v'>"+safe(date)+"</span></span>"
+            +(days<0||yes(o,"expired")?"":"<span class='timer"+(days<=1?" crit":days<=7?" warn":"")+"'><i></i>"+days+" 天</span>"));
+        if(yes(o,"claimed"))action("claimed",1190,904,250,64,"已领取","","on",null);
+        if(available(o)&&!t(o,"blocked").isEmpty())txt("f-s cn wrap",900,904,540,56,t(o,"blocked")+" · 来源 "+t(o,"source"));
+        else if(available(o))action("claim",1190,904,250,64,"领取附件","Enter","",this::claim);
+        else if(yes(o,"pending"))txt("f-s c2 r",1140,918,300,36,"原服发放处理中");
+        else if(!yes(o,"claimed"))button("delete",1228,908,212,56,confirm?"再次确认删除":"删除邮件",confirm?"warn":"",this::remove);
+        if(fresh)button("seen",976,908,190,56,"标为已读","",()->choose(o));
+        end();
     }
     private JsonArray messages(){
         if(!direct)return data.getAsJsonArray("chat");
         return data.has("private")&&peer.equals(t(data,"peer"))?data.getAsJsonArray("private"):new JsonArray();
     }
     private void peers(){
-        button("lookup",448,190,112,48,"查找",WHITE,this::lookup);
+        open("grp sd");
+        button("lookup",448,190,112,48,"查找","",this::lookup);
         var list=data.getAsJsonArray("contacts");
         for(int j=contactOffset;j<Math.min(contactOffset+7,list.size());j++){
-            var o=list.get(j).getAsJsonObject();String id=t(o,"id");boolean on=id.equals(peer);int y=264+(j-contactOffset)*95;
-            fill(32,y,528,87,on?WHITE:CARD);
-            title(56,y+10,400,t(o,"name"),23,on?INK:WHITE);
-            small(56,y+45,440,"//    "+t(o,"node"),on?"#505050":GRAY);
-            if(!t(o,"unread").equals("0"))button("new"+j,467,y+21,68,44,t(o,"unread"),Y,null);
-            hot("peer"+j,32,y,528,87,()->selectPeer(id));
+            var o=list.get(j).getAsJsonObject();String id=t(o,"id");boolean on=id.equals(peer);int y=264+(j-contactOffset)*94;
+            open("rw d"+(3+j-contactOffset));
+            hotBlock("peer"+j,"crow"+(on?" on":""),32,y,528,86,()->selectPeer(id));
+            avatar(48,y+21,44,t(o,"name"),false);
+            txt("f-t "+(on?"ci":"c1"),108,y+14,330,26,t(o,"name"));
+            txt("f-tech "+(on?"ci2":"c3"),108,y+48,330,22,t(o,"node").toUpperCase(Locale.ROOT));
+            if(!t(o,"unread").equals("0"))raw("ub",502,y,58,20,safe(t(o,"unread")));
+            end();
         }
-        if(peer.isEmpty()||!peer.equals(t(data,"peer"))){title(640,128,800,"请选择联系人",34,WHITE);return;}
-        title(640,128,800,t(data,"peerName")+"    /    私信",34,WHITE);
-        small(640,179,800,"DIRECT   //   "+t(data,"peerNode"),GRAY);
-        title(1520,128,360,"跨服寄件",30,WHITE);
-        small(1520,180,360,"//    PERSONAL DELIVERY",GRAY);
-        fill(1520,240,356,1,"#474747");
-        small(1520,265,355,"收件人   /   "+t(data,"peerName"),WHITE);
+        if(list.isEmpty())txt("f-s c3",32,264,528,40,"还没有私信联系人 · 输入完整玩家名查找");
+        end();
+        if(peer.isEmpty()||!peer.equals(t(data,"peer"))){
+            open("grp dt");txt("f-h2 c1",640,128,800,48,"请选择联系人");
+            txt("f-b c2",640,186,760,32,"私信与包裹只发给同一赛季里登记过的玩家。");end();return;
+        }
+        open("grp dt");
+        raw("meta",640,128,800,22,"<span class='reg'><i></i><i></i><i></i></span><span class='crumb'><span class='sl'>//</span>DIRECT <b>"+safe(t(data,"peerNode").toUpperCase(Locale.ROOT))+"</b></span>");
+        raw("rv f-h2 c1",640,164,800,48,"<span class='rvi'><b></b><span>"+safe(t(data,"peerName"))+"</span></span>");
+        block("hair",640,222,800,1);
+        end();
+        open("grp rl");
+        sec(1520,128,"PERSONAL DELIVERY","跨服寄件");
+        lim(1520,196,"收件人",t(data,"peerName"));
         var held=minecraft.player.getMainHandItem();
-        title(1520,346,360,checkout?itemName:held.isEmpty()?"主手为空":held.getHoverName().getString(),29,WHITE);
-        small(1520,400,360,"主手   × "+held.getCount()+"    /    生存模式",GRAY);
+        txt("f-h3 c1",1520,260,360,32,checkout?itemName:held.isEmpty()?"主手为空":held.getHoverName().getString());
+        txt("f-tech c3",1520,298,360,22,"主手  × "+held.getCount()+"  ·  生存模式");
         if(!held.isEmpty()&&!checkout){
             quantity=Math.clamp(quantity,1,held.getCount());
-            button("less",1520,488,55,52,"−",CARD,()->{quantity=Math.max(1,quantity-1);paint();});
-            title(1616,493,120,"× "+quantity,27,WHITE);
-            button("more",1700,488,56,52,"+",CARD,()->{quantity=Math.min(held.getCount(),quantity+1);paint();});
-            button("max",1766,488,110,52,"全部",CARD,()->{quantity=held.getCount();paint();});
+            button("less",1520,344,56,48,"−","",()->{quantity=Math.max(1,quantity-1);paint();});
+            txt("f-tech big m c1",1584,344,104,48,"× "+quantity);
+            button("more",1696,344,56,48,"+","",()->{quantity=Math.min(held.getCount(),quantity+1);paint();});
+            button("max",1764,344,112,48,"全部","",()->{quantity=held.getCount();paint();});
         }
         if(checkout){
-            title(1520,482,360,"确认寄出   × "+quantity,25,Y);
-            button("cancelPost",1520,786,356,54,"取消",CARD,()->{checkout=false;paint();});
+            raw("confirm",1520,344,356,48,"<i></i>确认寄出&#160;&#160;<span class='f-tech'>× "+quantity+"</span>");
+            button("cancelPost",1520,786,356,52,"取消","",()->{checkout=false;paint();});
         }
-        label(1520,574,355,156,"物品与容器内容均须通过白名单。输入框内的文字将作为包裹留言，最多 90 字。",19,GRAY,"line-height:30px;");
-        if(!held.isEmpty()||checkout)button("post",1520,905,356,64,checkout?"确认扣除并寄出":"寄送主手物品",Y,this::post);
+        txt("f-s c3 wrap top",1520,420,356,140,"物品与容器内容均须通过白名单。输入框内的文字将作为包裹留言，最多 90 字。");
+        if(!held.isEmpty()||checkout)action("post",1520,904,356,64,checkout?"确认扣除并寄出":"寄送主手物品","",checkout?"warn":"",this::post);
+        end();
     }
     private void conversation(){
         if(direct){
             peers();if(peer.isEmpty()||!peer.equals(t(data,"peer")))return;
         }else{
-        var names=data.getAsJsonObject("channels");int i=0;
-        small(32,185,500,"//    CHANNELS",GRAY);
-        for(String key:names.keySet()){
-            int y=236+i++*94;boolean on=key.equals(channel);
-            button("ch"+i,32,y,528,86,"#    "+t(names,key),on?WHITE:CARD,()->{channel=key;scroll=0;ask("sync","");});
+            var names=data.getAsJsonObject("channels");int i=0;
+            open("grp sd");
+            raw("f-label c3",32,184,528,20,"<span class='sl'>//</span>CHANNELS&#160;&#160;频道");
+            for(String key:names.keySet()){
+                int y=236+i*94;boolean on=key.equals(channel);i++;
+                open("rw d"+(2+i));
+                hotBlock("ch"+i,"crow"+(on?" on":""),32,y,528,86,()->{channel=key;scroll=0;ask("sync","");});
+                raw("ic"+(on?" on":""),48,y+21,44,44,"#");
+                txt("f-t "+(on?"ci":"c1"),108,y+14,420,26,t(names,key));
+                txt("f-tech "+(on?"ci2":"c3"),108,y+48,420,22,key.toUpperCase(Locale.ROOT)+"  ·  SEASON RELAY");
+                end();
+            }
+            end();
+            open("grp dt");
+            raw("meta",640,128,800,22,"<span class='reg'><i></i><i></i><i></i></span><span class='crumb'><span class='sl'>//</span>CHANNEL <b>"+safe(channel.toUpperCase(Locale.ROOT))+"</b> · CROSS-SERVER</span>");
+            raw("rv f-h2 c1",640,160,800,48,"<span class='rvi'><b></b><span>#&#160;"+safe(t(names,channel))+"</span></span>");
+            raw("chead",640,212,800,22,"<i></i>经赛季中枢转发 · 显示最近 24 条");
+            block("hair",640,246,800,1);
+            end();
         }
-        title(640,128,800,"#  "+t(names,channel),34,WHITE);fill(640,210,800,1,"#414141");
-        }
-        var history=messages();int y=865;scroll=Math.min(scroll,Math.max(0,history.size()-1));
-        if(history.isEmpty())small(640,266,600,"暂无消息",GRAY);
+        var history=messages();int y=870;scroll=Math.min(scroll,Math.max(0,history.size()-1));
+        // A line that arrived since the last paint of this same thread rises in once.
+        String newest=history.isEmpty()?"":lastView+lastFocus+history.get(history.size()-1).toString();
+        boolean arrived=phase.isEmpty()&&!newest.equals(lastNewest)&&lastNewest.startsWith(lastView+lastFocus);
+        lastNewest=newest;
+        open("grp st");
+        if(history.isEmpty())txt("f-b c3",640,300,760,32,direct?"还没有私信 · 在下方输入第一条":"暂无消息 · 界面显示最近 24 条");
         var people=new LinkedHashSet<String>();
         for(int j=history.size()-1;j>=0;j--)people.add(t(history.get(j).getAsJsonObject(),"name"));
+        int shown=0;
         for(int j=history.size()-1-scroll;j>=0;j--){
             var o=history.get(j).getAsJsonObject();boolean mine=yes(o,"own");String body=t(o,"body");
-            int h=30+29*((body.length()+26)/27);y-=h+62;if(y<228)break;
-            int width=Math.clamp(50+body.length()*22,176,658),x=mine?1440-width:640;
+            // 17 px CJK runs about 17 px a glyph; bubbles wrap at 540 px (29 glyphs) like design/panels/comms.html.
+            int lines=Math.max(1,(body.length()+28)/29), h=22+27*lines;y-=h+46;if(y<(direct?236:262))break;
+            int width=Math.clamp(34+body.length()*17,96,540),x=mine?1386-width:694;
             String time=java.time.Instant.ofEpochSecond(o.get("stamp").getAsLong()).atZone(java.time.ZoneId.systemDefault()).toLocalTime().withNano(0).toString();
-            label(640,y,800,32,(direct?(mine?"我":t(data,"peerName")):t(o,"name")+"    /    "+t(o,"node"))+"    "+time,17,GRAY,mine?"justify-content:flex-end;":"");
-            box(x,y+36,width,h,"border-radius:6px;background-color:"+(mine?WHITE:CARD));
-            label(x+16,y+36,width-32,h,body,21,mine?INK:WHITE,"word-break:break-all;");
+            String who=direct?(mine?"我":t(data,"peerName")):t(o,"name");
+            open("msg"+(shown<3?" m"+shown:"")+(shown==0&&scroll==0&&arrived?" new":""));
+            avatar(mine?1400:640,y,40,who,mine);
+            raw("who"+(mine?" r":""),694,y,692,20,"<b>"+safe(who)+"</b>"+(direct?"":"<span class='srv'>"+safe(t(o,"node").toUpperCase(Locale.ROOT))+"</span>")+"<span class='tm'>"+safe(time)+"</span>");
+            txt("bub wrap"+(mine?" me":""),x,y+26,width,h,body);
+            end();shown++;
         }
-        if(!checkout)button("send",1316,907,124,62,"发送",Y,this::say);
+        end();
+        if(!checkout)action("send",1316,907,124,62,"发送","","",this::say);
         if(direct)return;
-        title(1520,128,340,"近期发言    "+people.size(),25,WHITE);
-        int k=0;for(String name:people){if(k>=10)break;small(1520,210+50*k++,360,name,WHITE);}
-        small(1520,824,358,"普通文本   /   最多 150 字",GRAY);small(1520,870,358,"最近 24 条   /   滚轮回看",GRAY);
+        open("grp rl");
+        sec(1520,128,"RECENT SPEAKERS","近期发言  "+people.size());
+        int k=0;for(String name:people){if(k>=10)break;avatar(1520+(k%5)*70,204+(k/5)*70,56,name,false);k++;}
+        sec(1520,370,"LIMITS","频道限制");
+        lim(1520,438,"单条消息","普通文本 · 最多 150 字");
+        lim(1520,482,"历史","最近 24 条 · 滚轮回看");
+        lim(1520,526,"以 / 开头","不会发送");
+        lim(1520,570,"跨服转发","经赛季中枢");
+        end();
     }
 }

@@ -301,8 +301,35 @@ public final class AfterglowUI {
         if(mc.screen!=null || mc.options.hideGui)return;
         toast=Document.create("afterglow/season.html");
         if(toast==null)return;
-        for(String field:new String[]{"title","progress","wallet"})toast.getElementById(field).setTextContent(data.get(field).getAsString());
-        toast.getElementById("offer").setTextContent(data.get("notice").getAsString());
+        // Only three hub outcomes reach this notice (hub.py, Season.Bridge.reply): a finished quest (op event, notice
+        // "已完成 <title>"), an exchange (op buy, "兑换成功") or a refused one (op buy, "积分不足" / "已拥有"). Others stay neutral.
+        String op=SeasonDeck.t(data,"op"), notice=SeasonDeck.t(data,"notice").strip();
+        String kind=op.equals("event")&&notice.startsWith("已完成")?"done":!op.equals("buy")?"note"
+            :notice.equals("兑换成功")?"gain":notice.equals("积分不足")||notice.equals("已拥有")?"warn":"note";
+        java.util.function.UnaryOperator<String> esc=v->v.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+        var finished=new java.util.ArrayList<String>();
+        for(String name:notice.split("已完成"))if(!name.isBlank())finished.add(name.strip());
+        var rows=new StringBuilder();var paid=new java.util.HashSet<String>();int goals=0,reward=0;
+        if(kind.equals("done")&&data.get("rows") instanceof JsonArray all)for(var e:all){
+            var r=e.getAsJsonObject();String quest=SeasonDeck.t(r,"quest");
+            if(!finished.contains(quest))continue;
+            if(paid.add(quest)&&r.has("reward"))reward+=r.get("reward").getAsInt();
+            if(++goals<=4)rows.append("<div class=\"obj\"><i></i><span class=\"l\">").append(esc.apply(SeasonDeck.t(r,"label")))
+                .append("</span><span class=\"n\">").append(SeasonDeck.t(r,"current")).append(" / ").append(SeasonDeck.t(r,"target")).append("</span></div>");
+        }
+        if(kind.equals("gain"))rows.append("<div class=\"obj\"><i></i><span class=\"l\">称号 · ").append(esc.apply(SeasonDeck.t(data,"reward"))).append("</span><span class=\"n\">赛季摘要</span></div>");
+        // A resource pack's older season.html may lack the newer fields; those writes are skipped.
+        var notePage=toast;
+        java.util.function.BiConsumer<String,String> put=(id,v)->{var el=notePage.getElementById(id);if(el!=null)el.setTextContent(v);};
+        var noteRoot=notePage.getElementById("toast");
+        if(noteRoot!=null)noteRoot.setClassName("season "+kind);
+        for(String field:new String[]{"title","code","wallet"})put.accept(field,SeasonDeck.t(data,field));
+        put.accept("offer",kind.equals("done")?String.join("、",finished):kind.equals("gain")?SeasonDeck.t(data,"reward"):notice);
+        put.accept("tally",kind.equals("done")?goals+" / "+goals:kind.equals("gain")?SeasonDeck.t(data,"price"):"");
+        put.accept("gain",kind.equals("done")&&reward>0?"+"+reward:kind.equals("gain")?"−"+SeasonDeck.t(data,"price"):"");
+        var objectives=notePage.getElementById("progress");
+        if(objectives!=null)objectives.setInnerHTML(rows.toString());
+        put.accept("key",key(kind.equals("gain")?purchase:quests).toUpperCase(java.util.Locale.ROOT));
         toast.markDirty(7);expires=System.nanoTime()+8_000_000_000L;
     }
     private void openPanel(JsonObject snapshot,boolean shop,int page,boolean sample){
@@ -382,7 +409,8 @@ public final class AfterglowUI {
             refreshLabels();
         }
         private void refreshLabels(){
-            bound.getElementById("mail").setInlineStyleProperty("border-bottom",CommsScreen.unread(owner.comms)>0?"3px solid #fcea00":"0");
+            // The notice pip and underline show only while mail is unread (styled by #mail.unread in orbit.html).
+            bound.getElementById("mail").setClassName(CommsScreen.unread(owner.comms)>0?"iconbtn unread":"iconbtn");
             var p=minecraft.player;
             if(p==null)return;
             var dim=p.level().dimension().location();
@@ -435,7 +463,9 @@ public final class AfterglowUI {
                 label("wallet",SeasonDeck.t(owner.catalog,"wallet"));
                 label("seasonTitle",SeasonDeck.t(definition,"name"));
                 label("news",SeasonDeck.t(definition,"description"));
-                label("remaining",SeasonDeck.t(definition,"subtitle"));
+                // The timer pill keeps a status; the catalog subtitle replaces the sample English line above the title.
+                label("remaining","赛季进行中");
+                label("seasonEn",SeasonDeck.t(definition,"subtitle"));
                 int claimed=0;
                 for(var row:definition.getAsJsonArray("missions")){
                     String id=SeasonDeck.t(row.getAsJsonObject(),"id");
@@ -471,13 +501,26 @@ public final class AfterglowUI {
         private Document bound;
         private long boundGen;
         private boolean store,sample,confirm,stale;
-        private String sampleTrack="q1";
+        private String sampleTrack="season_protocol:joint";
         private int cat,tab,shelf,selected;
         private long pending;
         private final String[] cats={"ALL","主线","赛季","副本","事件"};
-        private record Quest(String id,String group,String cat,String title,String zone,String desc,
-                             String objective,String timer,String[] rewards){}
-        private final java.util.List<Quest> list=new java.util.ArrayList<>();
+        /** One quest as the mission page draws it; info carries the display fields (a sample.json entry, or a summary of the hub rows). */
+        private record Quest(String id,boolean done,String cat,String title,JsonObject info){}
+        /** roster: every quest, unfinished first. list: the current category. entries: the visible list order, quest
+         *  indexes into list and -1 / -2 for the "进行中" / "已完成" section headers; each entry takes one list slot. */
+        private final java.util.List<Quest> list=new java.util.ArrayList<>(),roster=new java.util.ArrayList<>();
+        private final java.util.List<Integer> entries=new java.util.ArrayList<>();
+        private final int[] counts=new int[5];
+        /** pass: reading column entrance, 0 on open then 1 / 2 per newly shown quest (alternating keyframe names replay it).
+         *  listPass: the same for the list rows (category switch, quests arriving after open); rowsPass: the value last applied.
+         *  tick: 1 / 2 flips when the shown protocol points change. */
+        private int finished,pass=-1,listPass,rowsPass,tick;
+        private boolean painted,listed;
+        private String shown="",objectives="",shownPoints="";
+        private static final int SLOTS=10;
+        private static final java.util.regex.Pattern DAYS=java.util.regex.Pattern.compile("^(\\d+)天");
+        private static final java.time.format.DateTimeFormatter STAMP=java.time.format.DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm").withZone(java.time.ZoneId.systemDefault());
         private final FlightHud playerHud;
         private final AfterglowUI keys;
         private Suite suite;
@@ -829,28 +872,29 @@ public final class AfterglowUI {
             click("refresh",()->{sample=false;reset();request("season");});
             click("shop",()->show(true));click("tasks",()->show(false));
             txt("shop","采购中心  "+key(keys.purchase));txt("tasks","任务  "+key(keys.quests));
+            shown=objectives=shownPoints="";pass=-1;listPass=rowsPass=tick=0;painted=listed=false;
             for(int j=0;j<5;j++){
                 int i=j;
-                click("cat"+i,()->category(i));click("item"+i,()->choose(missions.first()+i));
+                click("cat"+i,()->category(i));
                 click("tab"+i,()->category(i));click("shelf"+i,()->{shelf=i;confirm=false;paint();});
             }
-            click("item5",()->choose(missions.first()+5));
-            click("track",()->{
-                if(list.isEmpty())return;
-                Quest q=list.get(selected);
-                if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
-                else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
-                paint();
-            });
+            for(int j=0;j<SLOTS;j++){int i=j;click("item"+i,()->pickSlot(i));}
+            click("track",this::track);
+            click("sample",()->{if(pending==0&&preview()){sample=true;reset();paint();}});
             click("buy1",()->{
                 if(sample || !store || shelf!=0 || tab!=0 || pending!=0 || stale || !eligible())return;
                 if(!confirm){confirm=true;paint();return;}
                 request("season buy");
             });
         }
-        private final SmoothList missions=new SmoothList(5,154,"missionRows");
+        private final SmoothList missions=new SmoothList(SLOTS-1,102,"missionRows");
         @Override public void render(net.minecraft.client.gui.GuiGraphics g,int x,int y,float delta){
-            if(bound!=null&&design.equals("terminal")&&!store&&suite!=null&&!suite.active())missions.frame(bound,this::paint);
+            if(bound!=null&&design.equals("terminal")&&!store&&suite!=null&&!suite.active()){
+                // The list window's height follows the viewport (window size, aspect ratio, short-screen rules): refit it every frame.
+                var win=bound.getElementById("missionWin");
+                if(win!=null&&missions.fit(win.getClientHeight())){reveal();paint();}
+                missions.frame(bound,this::paint);
+            }
             super.render(g,x,y,delta);
         }
         private boolean missionWheel(double x){
@@ -862,10 +906,48 @@ public final class AfterglowUI {
             }
             return super.mouseScrolled(x,y,dx,dy);
         }
-        private void scrollTasks(double amount){if(list.isEmpty())return;selected=missions.shift(amount,list.size());paint();}
-        private void choose(int i){if(list.isEmpty())return;selected=Math.clamp(i,0,list.size()-1);missions.reveal(selected,list.size());paint();}
+        /** The wheel scrolls by list slots and selects the first quest at the new top; a section header there selects the quest below it. */
+        private void scrollTasks(double amount){
+            if(list.isEmpty())return;
+            int e=Math.min(missions.shift(amount,entries.size()),entries.size()-1);
+            if(entries.get(e)<0&&e+1<entries.size())e++;
+            selected=Math.max(0,entries.get(e));paint();
+        }
+        private void choose(int i){
+            if(list.isEmpty())return;
+            selected=Math.clamp(i,0,list.size()-1);
+            reveal();paint();
+        }
+        /** Keeps the selected quest inside the visible window; the first quest of a section brings its header along. */
+        private void reveal(){
+            int e=entries.indexOf(selected);
+            if(e<0)return;
+            if(e>0&&entries.get(e-1)<0)missions.reveal(e-1,entries.size());
+            missions.reveal(e,entries.size());
+        }
+        private void pickSlot(int slot){
+            int e=missions.first()+slot;
+            if(e<entries.size()&&entries.get(e)>=0)choose(entries.get(e));
+        }
+        /** F / Space and the track button. A finished quest has nothing left to track; a tracked one can still be released. */
+        private void track(){
+            if(store||list.isEmpty())return;
+            Quest q=list.get(selected);
+            if(q.done&&!following(q))return;
+            if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
+            else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
+            paint();
+        }
         private void show(boolean s){if(s){route(true,-1);return;}store=s;confirm=false;paint();}
-        private void category(int i){if(store){tab=Math.floorMod(i,5);shelf=0;}else{cat=Math.floorMod(i,5);selected=0;missions.reset();}confirm=false;paint();}
+        private void category(int i){
+            if(store){tab=Math.floorMod(i,5);shelf=0;}
+            else{
+                int next=Math.floorMod(i,5);
+                if(next!=cat)listPass=listPass==1?2:1;
+                cat=next;selected=0;missions.reset();
+            }
+            confirm=false;paint();
+        }
         private void reset(){cat=tab=shelf=selected=0;missions.reset();confirm=false;}
         @Override public boolean keyPressed(int key,int scan,int mods){
             if(key==256 && (mods & 1)!=0 && !design.equals("settings")){
@@ -904,12 +986,7 @@ public final class AfterglowUI {
                 if(quest||shop){enteredViaSuite=false;suite.leave();show(shop);return true;}
                 return super.keyPressed(key,scan,mods);
             }
-            if((key==70||key==32)&&!store&&!list.isEmpty()){
-                Quest q=list.get(selected);
-                if(sample)sampleTrack=sampleTrack.equals(q.id)?"":q.id;
-                else{tracked=tracked.equals(q.title)?"":q.title;playerHud.sync(data,tracked);}
-                paint();return true;
-            }
+            if((key==70||key==32)&&!store&&!list.isEmpty()){track();return true;}
             if(key==81||key==69){category((store?tab:cat)+(key==81?-1:1));return true;}
             if(key==264||key==265){
                 int d=key==264?1:-1;
@@ -937,63 +1014,203 @@ public final class AfterglowUI {
         private boolean eligible(){return data.get("active").getAsBoolean() && !data.get("owned").getAsBoolean()
             && data.get("points").getAsInt()>=data.get("price").getAsInt();}
         private void load(){
-            list.clear();
+            list.clear();roster.clear();entries.clear();java.util.Arrays.fill(counts,0);finished=0;
             if(sample)for(var el:reference().getAsJsonArray("quests")){
-                var q=el.getAsJsonObject();String[] rewards=new String[4];int at=0;
-                for(var r:q.getAsJsonArray("rewards"))for(var part:r.getAsJsonArray())rewards[at++]=part.getAsString();
-                list.add(new Quest(get(q,"id"),get(q,"group"),get(q,"cat"),get(q,"title"),get(q,"zone"),get(q,"desc"),get(q,"obj"),get(q,"timer"),rewards));
+                var q=el.getAsJsonObject();
+                roster.add(new Quest(get(q,"id"),flag(q,"done"),get(q,"cat"),get(q,"title"),q));
             }else{
                 var groups=new java.util.LinkedHashMap<String,java.util.List<JsonObject>>();
                 for(var el:data.getAsJsonArray("rows")){
                     var o=el.getAsJsonObject();
                     groups.computeIfAbsent(get(o,"quest"),k->new java.util.ArrayList<>()).add(o);
                 }
+                long end=data.has("ends")?data.get("ends").getAsLong():0,left=Math.max(0,end-java.time.Instant.now().getEpochSecond());
                 for(var rows:groups.values()){
-                    var q=rows.getFirst();boolean done=true;
-                    StringJoiner text=new StringJoiner("\n□    ");
+                    var q=rows.getFirst();boolean done=true;int cleared=0;
+                    var objs=new JsonArray();var nodes=new java.util.LinkedHashSet<String>();
                     for(var o:rows){
-                        done&=o.get("current").getAsInt()>=o.get("target").getAsInt();
-                        text.add(get(o,"label")+"  （"+get(o,"current")+" / "+get(o,"target")+"）");
+                        int current=o.get("current").getAsInt(),target=o.get("target").getAsInt();
+                        done&=current>=target;
+                        if(current>=target)cleared++;
+                        var where=new StringJoiner(" / ");
+                        if(o.get("servers") instanceof JsonArray names)for(var n:names){where.add(n.getAsString());nodes.add(n.getAsString());}
+                        var row=new JsonArray();row.add(get(o,"label"));row.add(current);row.add(target);row.add(where.toString());
+                        objs.add(row);
                     }
-                    long left=data.has("ends")?Math.max(0,data.get("ends").getAsLong()-java.time.Instant.now().getEpochSecond()):0;
-                    String clock=done?"":left>=86400?left/86400+"天"+left%86400/3600+"小时":left>=3600?left/3600+"小时":(left+59)/60+"分钟";
-                    list.add(new Quest(get(q,"qid"),done?"已完成":"进行中",get(q,"category"),get(q,"quest"),
-                        get(q,"zone"),get(q,"description"),text.toString(),clock,new String[]{"协议积分",get(q,"reward"),null,null}));
+                    var info=new JsonObject();
+                    info.addProperty("zone",get(q,"zone"));
+                    info.addProperty("desc",get(q,"description"));
+                    info.addProperty("en",get(q,"qid").replace('_',' ').replace(":","  ·  ").toUpperCase(java.util.Locale.ROOT));
+                    info.addProperty("where",String.join(" ⇄ ",nodes));
+                    info.addProperty("tip",(rows.size()>1?"各项目标分别计数，完成顺序不限；":"")+"进度按玩家身份记录在赛季中枢，全部达成后奖励自动计入协议积分。");
+                    info.addProperty("timer",done?"":clock(left));
+                    info.addProperty("dueKey",done?"状态":"截止");
+                    info.addProperty("due",done?"已完成":end>0?STAMP.format(java.time.Instant.ofEpochSecond(end)):"—");
+                    info.addProperty("note",done?"奖励已计入协议积分":"赛季结算后不再计入进度");
+                    var spec=new JsonArray();
+                    spec.add(pair("适用服务器",nodes.isEmpty()?"全部节点":String.join(" + ",nodes)));
+                    spec.add(pair("任务类别",get(q,"category")));
+                    spec.add(pair("目标进度",cleared+" / "+rows.size()+" 项"));
+                    spec.add(pair("可完成次数",done?"赛季内 1 / 1":"赛季内 1 次"));
+                    var rewards=new JsonArray();rewards.add(pair("协议积分",get(q,"reward")));
+                    info.add("objs",objs);info.add("spec",spec);info.add("rewards",rewards);
+                    roster.add(new Quest(get(q,"qid"),done,get(q,"category"),get(q,"quest"),info));
                 }
-                list.sort(java.util.Comparator.comparing(q->q.group.equals("已完成")));
             }
-            if(cat>0)list.removeIf(q->!q.cat.equals(cats[cat]));
+            roster.sort(java.util.Comparator.comparing(Quest::done));
+            for(var q:roster){
+                int k=java.util.Arrays.asList(cats).indexOf(q.cat);
+                counts[0]++;
+                if(k>0)counts[k]++;
+                if(q.done)finished++;
+                if(cat==0||q.cat.equals(cats[cat]))list.add(q);
+            }
+            for(int i=0;i<list.size();i++){
+                if(i==0||list.get(i).done!=list.get(i-1).done)entries.add(list.get(i).done?-2:-1);
+                entries.add(i);
+            }
             if(selected>=list.size()){selected=0;missions.reset();}
         }
         private void quests(){
             load();
-            missions.limit(list.size());
-            String group="";
-            for(int i=0;i<6;i++){
-                if(i<5)cls("cat"+i,cat==i?"cat on":"cat");
-                int j=missions.first()+i;
-                cls("slot"+i,j<list.size()?"slot":"off");
-                if(j>=list.size())continue;
-                var q=list.get(j);
-                cls("group"+i,"group flex");
-                group=q.group;
-                txt("groupname"+i,group);txt("phase"+i,"");
-                cls("item"+i,j==selected?"card flex selected":"card flex");
-                txt("name"+i,q.title);txt("zone"+i,q.zone);
-                cls("limit"+i,q.timer.isEmpty()?"off":"limit flex");
+            missions.limit(entries.size());
+            // Quests that arrive after the page opened (sync answer, category with content again) cascade in like a category switch.
+            if(painted&&!listed&&!entries.isEmpty()&&listPass==rowsPass)listPass=listPass==1?2:1;
+            listed=!entries.isEmpty();painted=true;rowsPass=listPass;
+            int closed=0;
+            for(var q:list)if(q.done)closed++;
+            for(int i=0;i<5;i++){cls("cat"+i,cat==i?"cat on":"cat");txt("count"+i,Integer.toString(counts[i]));}
+            cls("missionRows",listPass==0?"rows":"rows k"+listPass);
+            for(int i=0;i<SLOTS;i++){
+                int e=missions.first()+i;
+                if(e>=entries.size()){cls("slot"+i,"off");continue;}
+                int k=entries.get(e);
+                if(k<0){
+                    cls("slot"+i,"slot head");cls("group"+i,k==-2?"group flex done":"group flex");
+                    txt("groupname"+i,k==-2?"已完成":"进行中");
+                    txt("phase"+i,String.format(java.util.Locale.ROOT,"%02d",k==-2?closed:list.size()-closed));
+                    continue;
+                }
+                var q=list.get(k);
+                String left=get(q.info,"timer");
+                int level=q.done?0:urgency(left);
+                cls("slot"+i,"slot");
+                cls("item"+i,"card flex c-"+kind(q.cat)+" u"+level+(q.done?" done":"")+(following(q)?" tracked":"")+(k==selected?" selected":""));
+                txt("name"+i,q.title);txt("zone"+i,q.cat+" · "+get(q.info,"zone"));
+                txt("limit"+i,left);cls("limit"+i,level==0?"off":"limit u"+level);
             }
-            cls("empty",list.isEmpty()?"group":"off");cls("detail",list.isEmpty()?"off":"detail");
-            if(list.isEmpty())return;
+            season();
+            boolean busy=data.has("loading")||pending!=0;
+            if(list.isEmpty()){
+                cls("detail","off");cls("empty",busy?"busy":"");shown="";
+                String title,why;
+                if(busy){title="正在同步赛季任务";why="正在向跨服赛季中枢请求任务数据，中枢回应后列表会自动出现。";}
+                else if(stale){title="同步超时";why="赛季中枢 6 秒内没有回应。点「同步」重试，已显示的数据可能不是最新。";}
+                else if(!roster.isEmpty()){title="「"+cats[cat]+"」暂无任务";why="按 Q / E 切换分类，或回到「全部」查看其余 "+roster.size()+" 项任务。";}
+                else if(!sample&&!data.has("ends")){title="未连接跨服赛季中枢";why="赛季任务由跨服赛季中枢下发，单人游戏或未连上中枢时这里为空。点「同步」重试"+(preview()?"，或先查看离线样稿。":"。");}
+                else{title="本赛季暂无任务";why="赛季中枢还没有发布任务，稍后点「同步」刷新。";}
+                txt("emptyTitle",title);txt("emptyWhy",why);
+                cls("sample",!sample&&!busy&&roster.isEmpty()&&preview()?"act alt":"off");
+                return;
+            }
+            cls("empty","off");cls("sample","off");
             var q=list.get(selected);
-            txt("qtitle",q.title);txt("zoneName",q.zone);txt("description",q.desc);
-            txt("objective",q.objective);cls("timer",q.timer.isEmpty()?"off":"timer flex");txt("remaining",q.timer);
-            for(int i=0;i<2;i++){
-                cls("prize"+i,q.rewards[2*i]==null?"off":"prize");
-                if(q.rewards[2*i]!=null){txt("pname"+i,q.rewards[2*i]);txt("amount"+i,q.rewards[2*i+1]);}
+            if(!q.id.equals(shown)){shown=q.id;pass=pass<0?0:pass==1?2:1;}
+            boolean on=following(q);
+            String left=get(q.info,"timer"),tip=get(q.info,"tip"),no=String.format(java.util.Locale.ROOT,"M-%02d",roster.indexOf(q)+1);
+            int level=q.done?0:urgency(left);
+            cls("detail","detail p"+pass+" c-"+kind(q.cat)+(q.done?" done":"")+(on?" tracked":""));
+            txt("ghost",no);txt("qno",no);txt("qkind",english(q.cat));
+            cls("qlim",flag(q.info,"limited")&&!q.done?"tag notice":"off");
+            txt("qen",get(q.info,"en"));txt("qtitle",q.title);
+            txt("zoneName",get(q.info,"zone"));txt("qwhere",get(q.info,"where"));txt("description",get(q.info,"desc"));
+            objectives(q);
+            cls("tipBox",tip.isEmpty()?"off":"tipb");txt("qtip",tip);
+            txt("dueKey",q.info.has("dueKey")?get(q.info,"dueKey"):q.done?"状态":"截止");
+            txt("qdue",get(q.info,"due"));txt("qnote",get(q.info,"note"));
+            cls("timer",level==0?"off":"timer u"+level);txt("remaining",left);
+            txt("qid",q.id);
+            var spec=q.info.get("spec") instanceof JsonArray sp?sp:new JsonArray();
+            for(int i=0;i<4;i++){
+                var kv=i<spec.size()?spec.get(i).getAsJsonArray():null;
+                txt("sk"+i,kv==null?"":kv.get(0).getAsString());txt("sv"+i,kv==null?"":kv.get(1).getAsString());
             }
-            boolean on=sample?sampleTrack.equals(q.id):tracked.equals(q.title);
-            txt("trackText",on?"停止追踪":"开始追踪");cls("track",on?"track flex tracked":"track flex");
+            var rewards=q.info.get("rewards") instanceof JsonArray rw?rw:new JsonArray();
+            int gain=0;
+            for(int i=0;i<4;i++){
+                var r=i<rewards.size()?rewards.get(i).getAsJsonArray():null;
+                if(r==null){cls("prize"+i,"off");continue;}
+                String name=r.get(0).getAsString(),amount=r.get(1).getAsString();
+                cls("prize"+i,"cell "+(r.size()>2?r.get(2).getAsString():name.contains("积分")?"r3":"r2")+" i-"+icon(name));
+                txt("pname"+i,name);txt("amount"+i,group(amount));
+                if(name.contains("积分"))gain+=parse(amount);
+            }
+            long points=sample?2400:data.has("points")?data.get("points").getAsLong():0;
+            cls("gains",gain==0?"off":q.done?"gains done":"gains");
+            txt("gainFrom",q.done?"已计入":group(points));txt("gainTo",q.done?"+"+group(gain):group(points+gain));txt("gainPlus","+"+group(gain));
+            txt("trackText",on?"停止追踪":q.done?"奖励已入账":"开始追踪");
+            cls("track",on?"track flex tracked":q.done?"track flex is-dis":"track flex");
         }
+        /** Header pills and the season log: season name and time left, protocol points, completed / total. */
+        private void season(){
+            boolean loading=data.has("loading"),open=!data.has("active")||data.get("active").getAsBoolean();
+            long end=data.has("ends")?data.get("ends").getAsLong():0,left=Math.max(0,end-java.time.Instant.now().getEpochSecond());
+            String code=sample?"S01":get(data,"code"),title=get(data,"title");
+            cls("sCode",code.isEmpty()?"off":"code");txt("sCode",code);
+            txt("sName",sample?"霜穹协议 · 第二阶段":title.isEmpty()?"赛季协议":title);
+            txt("sLeft",sample?"离线样稿":loading?"同步中":end==0?"未连接":!open?"赛季关闭":clock(left));
+            cls("sTimer",sample||end==0||!open?"timer u0":"timer u"+(left<86400?3:left<3*86400?2:1));
+            // A changed balance (sync arrived, quest credited, purchase) flips n1 / n2 so the readout ticks once.
+            String points=sample?"2,400":loading||end==0?"—":group(data.has("points")?data.get("points").getAsLong():0);
+            if(!points.equals(shownPoints)){if(!shownPoints.isEmpty())tick=tick==1?2:1;shownPoints=points;}
+            cls("qpts",tick==0?"val":"val n"+tick);txt("qpts",points);
+            txt("logDone",Integer.toString(finished));txt("logAll","/ "+roster.size());
+            bound.getElementById("logFill").setInlineStyleProperty("width",(roster.isEmpty()?0:Math.round(1000f*finished/roster.size())/10f)+"%");
+            txt("logNote",sample?"离线样稿 · 进度与奖励不结算":end>0?"赛季结算 "+STAMP.format(java.time.Instant.ofEpochSecond(end))+" · 结算后不再计入进度":"连接跨服赛季中枢后显示本赛季进度");
+        }
+        /** Objective rows with progress bars. The markup is replaced only when it changes, so the bars draw in again
+         *  exactly when the selection or the progress changes. */
+        private void objectives(Quest q){
+            var html=new StringBuilder();int cleared=0,total=0;
+            if(q.info.get("objs") instanceof JsonArray objs)for(var el:objs){
+                var o=el.getAsJsonArray();
+                int current=o.get(1).getAsInt(),target=Math.max(1,o.get(2).getAsInt());
+                boolean ok=current>=target,lock=!ok&&o.size()>4&&o.get(4).getAsBoolean();
+                String tag=o.size()>3?o.get(3).getAsString():"";
+                total++;if(ok)cleared++;
+                html.append("<div class=\"obj").append(ok?" done":lock?" lock":"").append("\"><i class=\"box\"><i></i></i><div class=\"ob\"><div class=\"ol\"><span class=\"lb\">")
+                    .append(escape(o.get(0).getAsString()));
+                if(!tag.isEmpty())html.append("<span class=\"tg\">").append(escape(tag)).append("</span>");
+                html.append("</span><span class=\"num\"><b>").append(current).append("</b> / ").append(target)
+                    .append("</span></div><div class=\"prog\"><i style=\"width:").append(Math.min(100f,Math.round(1000f*current/target)/10f))
+                    .append("%\"><b></b></i></div></div></div>");
+            }
+            txt("objDone",Integer.toString(cleared));txt("objAll",Integer.toString(total));
+            String markup=html.toString();
+            if(!markup.equals(objectives)){objectives=markup;bound.getElementById("objective").setInnerHTML(markup);}
+        }
+        private boolean following(Quest q){return sample?sampleTrack.equals(q.id):tracked.equals(q.title);}
+        private static String kind(String cat){return switch(cat){case "主线"->"main";case "赛季"->"season";case "副本"->"dungeon";case "事件"->"event";default->"other";};}
+        private static String english(String cat){return switch(cat){case "主线"->"MAIN";case "赛季"->"SEASON";case "副本"->"DUNGEON";case "事件"->"EVENT";default->"FIELD";};}
+        private static String icon(String name){
+            return name.contains("积分")?"pt":name.contains("源石")?"ingot":name.contains("密钥")?"key":name.contains("芯片")?"chip"
+                :name.contains("核心")?"core":name.contains("残片")||name.contains("碎片")?"shard":"item";
+        }
+        /** Countdown tier of the timer pills: 0 no time limit, 1 ample, 2 under three days, 3 under a day. */
+        private static int urgency(String left){
+            if(left.isEmpty())return 0;
+            var days=DAYS.matcher(left);
+            return days.find()?(Integer.parseInt(days.group(1))<3?2:1):3;
+        }
+        private static String clock(long left){
+            return left>=86400?left/86400+"天 "+String.format(java.util.Locale.ROOT,"%02d",left%86400/3600)+"小时":left>=3600?left/3600+"小时":(left+59)/60+"分钟";
+        }
+        private static String group(long n){return String.format(java.util.Locale.ROOT,"%,d",n);}
+        private static String group(String s){return s.matches("\\d{1,15}")?group(Long.parseLong(s)):s;}
+        private static int parse(String s){String d=s.replaceAll("[^0-9]","");return d.isEmpty()||d.length()>9?0:Integer.parseInt(d);}
+        private static boolean flag(JsonObject o,String k){return o.has(k)&&o.get(k).isJsonPrimitive()&&o.get(k).getAsBoolean();}
+        private static JsonArray pair(String k,String v){var a=new JsonArray();a.add(k);a.add(v);return a;}
+        private static String escape(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}
         private void shop(){
             txt("pts",sample?"2400":get(data,"points"));cls("ingot",sample?"balance":"off");
             for(int i=0;i<5;i++){
@@ -1021,8 +1238,9 @@ public final class AfterglowUI {
             if(deck!=null)return;
             if(!design.equals("terminal")){paintDesign();return;}
             cls("quests",store?"off":"full");cls("store",store?"full":"off");
-            cls("sample","off");
-            txt("notice",sample?"设计预览 · 数据不结算":pending!=0?"同步中":stale?"同步超时，请重新同步余额":get(data,"notice"));
+            String note=get(data,"notice");
+            txt("notice",sample?"离线样稿 · 数据不结算":pending!=0?"同步中":stale?"同步超时，请重新同步余额":note.isBlank()?"赛季中枢已同步":note);
+            cls("notice",sample?"demo":pending!=0||data.has("loading")?"busy":stale?"fail":data.has("ends")?"ok":"");
             if(store)shop();else quests();
             bound.markDirty(7);
         }

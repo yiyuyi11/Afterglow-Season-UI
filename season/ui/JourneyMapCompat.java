@@ -48,20 +48,21 @@ public final class JourneyMapCompat implements IClientPlugin {
                 hidOnce = false;
             }
         });
-        FullscreenEventRegistry.FULLSCREEN_RENDER_EVENT.subscribe(MOD_ID, JourneyMapCompat::renderEndfieldFrame);
+        FullscreenEventRegistry.FULLSCREEN_RENDER_EVENT.subscribe(MOD_ID, JourneyMapCompat::renderFrame);
     }
 
-    private static void renderEndfieldFrame(FullscreenRenderEvent event) {
+    /** Fullscreen map frame in the HUD's language: corner brackets, an ink label plate with a signal edge, paper key caps. */
+    private static void renderFrame(FullscreenRenderEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         GuiGraphics gg = event.getGraphics();
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         int yellow = 0xFFFCEA00;
-        int dimWhite = 0x88FFFFFF;
-        int panelBg = 0xCC14171C;
+        int dimWhite = 0x8AFAFAFA;
+        int panelBg = 0xD9141414;
 
-        // 4 Endfield industrial L-brackets framing the fullscreen map
+        // Corner brackets framing the fullscreen map; signal on the leading diagonal
         int pad = 10, len = 18;
         gg.fill(pad, pad, pad + len, pad + 2, yellow);
         gg.fill(pad, pad, pad + 2, pad + len, yellow);
@@ -72,24 +73,34 @@ public final class JourneyMapCompat implements IClientPlugin {
         gg.fill(w - pad - len, h - pad - 2, w - pad, h - pad, yellow);
         gg.fill(w - pad - 2, h - pad - len, w - pad, h - pad, yellow);
 
-        // Top-left Endfield Tactical Cartography header badge
+        // Top-left label plate: what this is, then where (ink plate, signal edge, location in paper white)
         String title = "// 战术全息测绘";
         String sub = Suite.location();
-        int boxW = Math.max(mc.font.width(title), mc.font.width(sub)) + 20;
+        int boxW = Math.max(mc.font.width(title), mc.font.width(sub)) + 22;
         int bx = 18, by = 16;
-        gg.fill(bx, by, bx + boxW, by + 28, panelBg);
-        gg.fill(bx, by, bx + 3, by + 28, yellow);
-        gg.drawString(mc.font, title, bx + 9, by + 5, 0xFFF0F2F5, false);
-        gg.drawString(mc.font, sub, bx + 9, by + 16, 0xFFFCEA00, false);
+        gg.fill(bx, by, bx + boxW, by + 30, panelBg);
+        gg.fill(bx, by, bx + 3, by + 30, yellow);
+        gg.drawString(mc.font, title, bx + 10, by + 5, 0xFFB3B3B3, false);
+        gg.drawString(mc.font, sub, bx + 10, by + 17, 0xFFFAFAFA, false);
 
-        // Top-right subtle Endfield hotkey legend (clear of JourneyMap's bottom toolbar), from the player's own bindings
-        String hint = "[" + JourneyMapBridge.keyName(JourneyMapBridge.fullscreenKey(), "J") + "] 关闭地图   ["
-            + JourneyMapBridge.keyName(JourneyMapBridge.waypointKey(), "B") + "] 新建信标   [滚轮] 缩放";
-        int hw = mc.font.width(hint) + 14;
+        // Top-right key legend (clear of JourneyMap's bottom toolbar): paper key caps from the player's own bindings
+        String[][] keys = {
+            {JourneyMapBridge.keyName(JourneyMapBridge.fullscreenKey(), "J"), "关闭地图"},
+            {JourneyMapBridge.keyName(JourneyMapBridge.waypointKey(), "B"), "新建信标"},
+            {"滚轮", "缩放"}};
+        int hw = 8;
+        for (String[] k : keys) hw += mc.font.width(k[0]) + 6 + 4 + mc.font.width(k[1]) + 12;
         int hx = w - hw - 18, hy = 16;
-        gg.fill(hx, hy, hx + hw, hy + 16, panelBg);
-        gg.fill(hx + hw - 2, hy, hx + hw, hy + 16, yellow);
-        gg.drawString(mc.font, hint, hx + 6, hy + 4, 0xFFB8C0CC, false);
+        gg.fill(hx, hy, hx + hw, hy + 18, panelBg);
+        int x = hx + 8;
+        for (String[] k : keys) {
+            int kw = mc.font.width(k[0]) + 6;
+            gg.fill(x, hy + 3, x + kw, hy + 15, 0xFFFAFAFA);
+            gg.drawString(mc.font, k[0], x + 3, hy + 5, 0xFF191919, false);
+            x += kw + 4;
+            gg.drawString(mc.font, k[1], x, hy + 5, 0xFFB3B3B3, false);
+            x += mc.font.width(k[1]) + 12;
+        }
     }
 
     static void applyMinimapMode(boolean takeOver) {

@@ -1,81 +1,150 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"><meta name="aui-preload"></head>
 <body>
-<div class="season">
-  <div class="rail"><span class="tag">S01</span><span class="crumb">//  SEASON PROTOCOL</span><span class="grow"></span><i class="r1"></i><i class="r2"></i><i class="r3"></i></div>
-  <div class="box">
-    <div class="plate"></div>
-    <div class="edge"></div>
-    <div id="title">联合试航</div>
-    <div class="event"><div id="offer"></div><div class="sweep"></div></div>
-    <div class="ruler"></div>
-    <div class="label"><span class="en">OBJECTIVES</span><span class="cn">行动记录</span></div>
-    <div id="progress"></div>
+<div id="toast" class="season">
+  <div class="dim"></div>
+  <div class="band">
+    <div class="ghost"><span class="v-done">COMPLETE</span><span class="v-gain">OBTAINED</span></div>
+    <div class="strip"></div>
+    <div class="cel">
+      <svg class="ico v-done v-gain" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" fill="#191919"></circle><path d="M19 33L28 42L46 22" stroke="#fcea00" stroke-width="5"></path></svg>
+      <svg class="ico v-warn" viewBox="0 0 64 64" fill="none"><polygon points="32,4 60,32 32,60 4,32" fill="#191919"></polygon><path d="M32 18V36M32 41V47" stroke="#fc6c00" stroke-width="5"></path></svg>
+      <svg class="ico v-note" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" fill="#191919"></circle><path d="M32 17V36M32 41V47" stroke="#fafafa" stroke-width="5"></path></svg>
+    </div>
+    <div class="txt">
+      <div class="crumb"><span class="sl">//</span><span class="v-done">MISSION COMPLETE</span><span class="v-gain v-warn">EXCHANGE</span><span class="v-note">SEASON PROTOCOL</span><span class="dot">·</span><span id="title"></span><span id="code"></span></div>
+      <div id="offer"></div>
+      <div class="slot">
+        <div class="pre"><span class="v-done">目标</span><span class="v-gain">兑换</span><small id="tally"></small></div>
+        <div class="post"><span class="v-done">任务完成</span><span class="v-gain">兑换成功</span><span class="v-warn">未能兑换</span><span class="v-note">赛季通知</span></div>
+        <div class="blk"></div>
+      </div>
+    </div>
+    <div class="rw"><span id="gain" class="tag"></span><span class="v-done">协议积分 · 已结算</span><span class="v-gain">协议积分 · 已扣除</span></div>
+    <div class="side">
+      <div class="label"><span class="en v-done">OBJECTIVES</span><span class="en v-gain">UNLOCKED</span><span class="cn v-done">行动记录</span><span class="cn v-gain">已解锁</span></div>
+      <div id="progress"></div>
+    </div>
     <div id="wallet"></div>
+    <div class="go"><span id="key" class="key"></span><span class="v-done">查看任务</span><span class="v-gain">采购中心</span></div>
   </div>
 </div>
 </body>
 <style>
-/* 赛季通知：运行界面家族。烟黑底、纸白字、信号黄只给编号签和完成事件。
-   Java 每次新建页面并在 8 秒后移除，所以入场和 7.6 秒处的退场都由 CSS 动画完成。
-   字体链只写自定义字体，AUI 逐码点回退，中文落到默认字体。 */
+/* 赛季通知：服务端只在三种结果时弹出——任务完成（done）、兑换成功（gain）、兑换未成（warn）；
+   其余回落为中性通知（note）。Java 设置根节点类名并填字段，8 秒后移除页面；入场、停留和退场全由 CSS 完成。
+   done / gain：遮罩渐变 + 横幅从左擦入，信号色块滑入、标题闪动、色块掠过换字、目标逐条点亮，5.6 秒退场。
+   warn / note：右上轻提示，右侧 8px 入场，停留 4 秒，200ms 退场。不做循环动画，不在亮底上写黄字。 */
+@font-face { font-family:"AG Display"; src:url("archivoexpanded-bold.ttf"); }
 @font-face { font-family:"AG Label"; src:url("archivoexpanded-medium.ttf"); }
 @font-face { font-family:"AG Tech"; src:url("spacegrotesk-medium.ttf"); }
-html,body { margin:0; width:100%; height:100%; pointer-events:none; }
-body { font-family:default; font-size:26px; color:#fafafa; }
-.season { position:fixed; right:44px; top:192px; width:740px;
-  animation:depart 300ms ease-in 7600ms forwards; }
+html,body { margin:0; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+/* 跨文档层级：通知盖在常驻 HUD（tracking.html）之上，不依赖创建顺序 */
+body { transform:translateZ(100px); }
+body { font-family:"Microsoft YaHei UI",default,sans-serif; font-size:26px; color:#fafafa; }
+div,span,svg,small,i,b { pointer-events:none; }
+.season .v-done,.season .v-gain,.season .v-warn,.season .v-note { display:none; }
+.done .v-done,.gain .v-gain,.warn .v-warn,.note .v-note { display:block; }
+.crumb .v-done,.crumb .v-gain,.crumb .v-warn,.crumb .v-note,.pre span,.post span,.rw span { white-space:nowrap; }
 
-.rail { display:flex; flex-direction:row; align-items:center; gap:10px; height:34px; margin-bottom:6px; }
-.tag { font-family:"AG Tech"; font-size:20px; letter-spacing:2px; padding:4px 14px; background-color:#fcea00; color:#141414; }
-.crumb { font-family:"AG Label"; font-size:16px; letter-spacing:3px; color:#d9d9d9; white-space:pre; text-shadow:0 0 4px rgba(0,0,0,0.85); }
-.grow { flex-grow:1; }
-.rail i { width:5px; height:20px; }
-.r1 { background-color:#f62a2a; } .r2 { background-color:#fcea00; } .r3 { background-color:#06a2a2; }
-
-.box { position:relative; padding:22px 28px 24px 30px; }
-.plate { position:absolute; left:0; top:0; right:0; bottom:0; background-color:rgba(20,20,20,0.92); border-bottom:2px solid #383838; }
-.edge { position:absolute; left:0; top:0; width:100%; height:3px; background-color:#fcea00; }
-#title { position:relative; font-size:24px; color:#b3b3b3; letter-spacing:1px; }
-
-/* 完成事件是视觉重心：大字、左缘黄条，入场时一块信号黄从左到右掠过 */
-.event { position:relative; overflow:hidden; margin:12px 0 18px 0; padding-left:18px; border-left:6px solid #fcea00; }
-#offer { font-size:36px; font-weight:bold; line-height:48px; white-space:pre-wrap; word-break:break-all; }
-#offer:empty { display:none; }
-.sweep { position:absolute; left:0; top:0; width:100%; height:100%; background-color:#fcea00; opacity:0; }
-
-.ruler { position:relative; height:8px; border-bottom:2px solid #383838;
-  background-image:
-    repeating-linear-gradient(to right, #8a8a8a 0px, #8a8a8a 2px, transparent 2px, transparent 170px),
-    repeating-linear-gradient(to right, #484848 0px, #484848 2px, transparent 2px, transparent 17px);
-  background-size:100% 6px, 100% 3px; background-position:0px 2px, 0px 5px; background-repeat:no-repeat; }
-.label { position:relative; display:flex; flex-direction:row; align-items:baseline; gap:14px; margin-top:16px; }
-.label .en { font-family:"AG Label"; font-size:16px; letter-spacing:3px; color:#8a8a8a; }
+/* ── 横幅：done / gain ── */
+.dim { position:absolute; left:0; top:12%; width:100%; height:44%;
+  background-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.42) 30%,rgba(0,0,0,0.42) 70%,rgba(0,0,0,0) 100%); }
+.band { position:absolute; left:0; top:22%; width:78%; height:300px; overflow:hidden;
+  background-image:linear-gradient(90deg,rgba(16,16,16,0.96) 0%,rgba(16,16,16,0.94) 70%,rgba(16,16,16,0.6) 88%,rgba(16,16,16,0) 100%); }
+.strip { position:absolute; left:0; top:0; width:760px; height:6px; background-color:#fcea00; }
+.ghost { position:absolute; left:1060px; top:0px; font-family:"AG Display"; font-size:250px; line-height:300px; letter-spacing:-6px; white-space:nowrap;
+  color:rgba(255,255,255,0); text-stroke:1.5px rgba(255,255,255,0.08); -webkit-text-stroke:1.5px rgba(255,255,255,0.08); }
+.cel { position:absolute; left:0; top:0; width:200px; height:100%; background-color:#fcea00; display:flex; align-items:center; justify-content:center; }
+.cel .ico { width:84px; height:84px; }
+.txt { position:absolute; left:280px; top:40px; width:880px; }
+.crumb { display:flex; flex-direction:row; align-items:center; gap:12px; height:22px; font-family:"AG Label"; font-size:17px; letter-spacing:2px; color:#8a8a8a; }
+.crumb .sl { color:#fcea00; }
+#title { font-family:"Microsoft YaHei UI",default,sans-serif; letter-spacing:1px; color:#b3b3b3; white-space:nowrap; }
+#code { font-family:"AG Tech"; color:#b3b3b3; letter-spacing:1px; white-space:nowrap; }
+#offer { margin-top:14px; font-size:30px; line-height:40px; font-weight:bold; color:#b3b3b3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.slot { position:relative; width:640px; height:92px; margin-top:4px; overflow:hidden; }
+.pre,.post { position:absolute; left:0; top:0; height:92px; display:flex; flex-direction:row; align-items:baseline; gap:18px;
+  font-size:76px; line-height:92px; font-weight:bold; white-space:nowrap; }
+.pre { color:#b3b3b3; }
+.pre small { font-family:"AG Tech"; font-size:56px; font-weight:normal; }
+.blk { position:absolute; left:0; top:0; width:100%; height:100%; background-color:#fcea00; transform:translateX(-101%); }
+.rw { position:absolute; left:280px; top:228px; display:flex; flex-direction:row; align-items:center; gap:14px; font-size:21px; color:#b3b3b3; }
+.tag { height:34px; padding:0 12px; font-family:"AG Tech"; font-size:22px; line-height:34px; background-color:#bce41d; color:#191919; border-radius:2px; }
+.tag:empty { display:none; }
+.gain .tag { background-color:#fafafa; }
+.side { position:absolute; left:1240px; top:44px; width:520px; }
+.label { display:flex; flex-direction:row; align-items:baseline; gap:14px; }
+.label .en { font-family:"AG Label"; font-size:15px; letter-spacing:3px; color:#8a8a8a; }
 .label .cn { font-size:19px; color:#b3b3b3; }
-#progress { position:relative; font-family:"AG Tech"; margin:8px 0 14px 0; font-size:24px; line-height:36px; color:#e6e6e6;
-  white-space:pre-wrap; word-break:break-all; }
-#wallet { position:relative; font-family:"AG Tech"; font-size:28px; color:#fcea00; }
+#progress { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.obj { display:flex; flex-direction:row; align-items:center; gap:14px; height:38px; padding:0 14px 0 0; background-image:linear-gradient(90deg,rgba(255,255,255,0.08) 0%,rgba(255,255,255,0) 100%); }
+.obj i { display:block; width:38px; height:38px; background-color:#fcea00; flex-shrink:0; }
+.obj i::after { content:""; display:block; margin:10px 0 0 14px; width:8px; height:14px; border-right:3px solid #191919; border-bottom:3px solid #191919; transform:rotate(45deg); }
+.obj .l { flex-grow:1; font-size:22px; color:#fafafa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.obj .n { font-family:"AG Tech"; font-size:22px; color:#d9d9d9; white-space:nowrap; }
+#wallet { position:absolute; left:1240px; bottom:34px; font-family:"AG Tech"; font-size:22px; color:#d9d9d9; white-space:nowrap; }
+.go { position:absolute; left:1620px; bottom:32px; display:none; flex-direction:row; align-items:center; gap:10px; font-size:19px; color:#b3b3b3; }
+.key { min-width:30px; height:28px; padding:0 8px; background-color:#fafafa; color:#191919; border-radius:2px; font-family:"AG Tech"; font-size:17px; line-height:28px; text-align:center; white-space:nowrap; }
+.done .go,.gain .go { display:flex; }
+.rw { display:none; } .done .rw,.gain .rw { display:flex; }
 
-/* 动效：短、硬、无过冲；小元素快速闪动（25ms × 2），底板 easeOutExpo 擦出 */
+/* ── 轻提示：warn / note ── */
+.warn .dim,.note .dim,.warn .ghost,.note .ghost,.warn .strip,.note .strip,.warn .pre,.note .pre,.warn .blk,.note .blk,
+.warn .side,.note .side,.warn .rw,.note .rw { display:none; }
+.warn .band,.note .band { left:auto; right:40px; top:15%; width:640px; height:auto; min-height:150px; padding:24px 28px 24px 0; box-sizing:border-box;
+  background-image:none; background-color:rgba(25,25,25,0.94); box-shadow:0px 0px 16px rgba(0,0,0,0.35); }
+.warn .cel,.note .cel { width:104px; background-color:#fc6c00; transform-origin:0% 50%; }
+.note .cel { background-color:#484848; }
+.warn .cel .ico,.note .cel .ico { width:52px; height:52px; }
+.warn .txt,.note .txt { position:relative; left:auto; top:auto; width:auto; margin-left:136px; display:flex; flex-direction:column; }
+.warn .slot,.note .slot { order:1; height:46px; width:auto; margin-top:10px; }
+.warn #offer,.note #offer { order:2; margin-top:4px; font-size:22px; line-height:32px; font-weight:normal; color:#d9d9d9; white-space:normal; }
+.warn .post,.note .post { position:relative; height:46px; font-size:34px; line-height:46px; }
+.warn #wallet,.note #wallet { position:relative; left:auto; bottom:auto; margin:10px 0 0 136px; font-size:19px; color:#8a8a8a; }
+
+/* ── 动效：短、硬、无过冲。横幅 600ms easeOutExpo 擦入，小件 flick；退场 200–300ms ── */
+@keyframes fade { from { opacity:0; } to { opacity:1; } }
 @keyframes flick { 0% { opacity:0; } 25% { opacity:1; } 50% { opacity:0; } 75% { opacity:1; } 100% { opacity:1; } }
 @keyframes wipe { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes drawY { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes slide { from { transform:translateX(-101%); } to { transform:translateX(0%); } }
+@keyframes turn { from { opacity:0; transform:rotate(-45deg); } to { opacity:1; transform:rotate(0deg); } }
+@keyframes far { from { opacity:0; transform:translateX(-64px); } to { opacity:1; transform:translateX(0px); } }
 @keyframes left { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0px); } }
-@keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0px); } }
-@keyframes cover { 0% { opacity:1; transform:translateX(-101%); } 45% { opacity:1; transform:translateX(0%); }
-  55% { opacity:1; transform:translateX(0%); } 99% { opacity:1; transform:translateX(101%); } 100% { opacity:0; transform:translateX(101%); } }
+@keyframes right { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0px); } }
+@keyframes cover { 0% { transform:translateX(-101%); } 45% { transform:translateX(0%); } 55% { transform:translateX(0%); } 100% { transform:translateX(101%); } }
+@keyframes hide { 0% { opacity:1; } 49% { opacity:1; } 50% { opacity:0; } 100% { opacity:0; } }
 @keyframes reveal { 0% { opacity:0; } 49% { opacity:0; } 50% { opacity:1; } 100% { opacity:1; } }
-@keyframes depart { from { opacity:1; transform:translateX(0px); } to { opacity:0; transform:translateX(24px); } }
+@keyframes light { 0% { opacity:0; transform:translateX(-8px); } 30% { opacity:1; } 45% { opacity:0.3; } 60% { opacity:1; } 100% { opacity:1; transform:translateX(0px); } }
+@keyframes away { from { opacity:1; transform:translateY(0px); } to { opacity:0; transform:translateY(-12px); } }
+@keyframes awayR { from { opacity:1; transform:translateX(0px); } to { opacity:0; transform:translateX(16px); } }
+@keyframes out { from { opacity:1; } to { opacity:0; } }
 
-.tag { animation:flick 100ms steps(1,end) 0ms both; }
-.crumb { animation:left 300ms ease-out 60ms both; }
-.rail i { animation:flick 100ms steps(1,end) 120ms both; }
-.plate { animation:wipe 400ms cubic-bezier(0.19,1,0.22,1) 40ms both; transform-origin:100% 50%; }
-.edge { animation:wipe 400ms ease-out 140ms both; transform-origin:0% 50%; }
-#title { animation:left 300ms ease-out 160ms both; }
-.sweep { animation:cover 480ms cubic-bezier(1,0,0.7,1) 220ms both; }
-#offer { animation:reveal 480ms linear 220ms both; }
-.ruler { animation:wipe 400ms ease-out 320ms both; transform-origin:0% 50%; }
+.done .dim,.gain .dim { animation:fade 200ms ease-out both, out 300ms ease-in 5700ms forwards; }
+.done .band,.gain .band { transform-origin:0% 50%; animation:wipe 500ms cubic-bezier(0.16,1,0.3,1) both, away 300ms ease-in 5600ms forwards; }
+.strip { transform-origin:0% 50%; animation:wipe 300ms ease-out 200ms both; }
+.cel { animation:slide 300ms ease-out 100ms both; }
+.cel .ico { animation:turn 300ms ease-out 300ms both; }
+.ghost { animation:far 600ms cubic-bezier(0.16,1,0.3,1) 200ms both; }
+.crumb { animation:left 300ms ease-out 200ms both; }
+#offer { animation:flick 100ms steps(1,end) 260ms both; }
+.pre { animation:left 300ms ease-out 300ms both, hide 700ms linear 640ms forwards; }
+.post { animation:reveal 700ms linear 640ms both; }
+.blk { animation:cover 700ms ease-in-out 640ms both; }
+.rw { animation:fade 300ms ease-out 1120ms both; }
+.rw .tag { animation:flick 100ms steps(1,end) 1120ms both; }
 .label { animation:left 300ms ease-out 360ms both; }
-#progress { animation:rise 300ms ease-out 400ms both; }
-#wallet { animation:flick 100ms steps(1,end) 480ms both; }
+.obj { animation:light 360ms linear both; }
+.obj:nth-child(1) { animation-delay:900ms; } .obj:nth-child(2) { animation-delay:1020ms; } .obj:nth-child(3) { animation-delay:1140ms; }
+.obj:nth-child(4) { animation-delay:1260ms; } .obj:nth-child(5) { animation-delay:1380ms; } .obj:nth-child(6) { animation-delay:1500ms; }
+#wallet { animation:fade 300ms ease-out 1300ms both; }
+.go { animation:fade 300ms ease-out 1400ms both; }
+
+.warn .band,.note .band { animation:right 300ms ease-out both, awayR 200ms ease-in 4300ms forwards; }
+.warn .cel,.note .cel { animation:wipe 200ms ease-out 100ms both; }
+.warn .cel .ico,.note .cel .ico { animation:turn 300ms ease-out 200ms both; }
+.warn .post,.note .post { animation:flick 100ms steps(1,end) 120ms both; }
+.warn #offer,.note #offer { animation:fade 200ms ease-out 200ms both; }
+.warn #wallet,.note #wallet { animation:fade 200ms ease-out 260ms both; }
 </style></html>

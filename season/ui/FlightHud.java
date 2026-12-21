@@ -24,7 +24,7 @@ final class FlightHud {
     private Document doc;
     boolean enabled=true;
     private final Map<String,String> cache=new HashMap<>();
-    private record Line(String channel,String message){}
+    private record Line(String channel,String message,long at){}
     private final Deque<Line> lines=new ArrayDeque<>();
     private static final String[] channels={"全部","航空学","生电","小队","系统"};
     private int channel;
@@ -33,21 +33,41 @@ final class FlightHud {
     private Pointer pointer;
     private final java.util.function.IntConsumer navigate;
     private static final String[] actions={"guide","party","quests","chat","shop","pull","events","boss","dungeon","radar"};
+    /** Lines since the compose bar was last open (the chat icon's badge), and filters that have not shown their newest line. */
+    private int unread;
+    private final boolean[] unseen=new boolean[5];
     private void add(String ch,String value){
         if(lines.size()>=80)lines.removeFirst();
-        lines.addLast(new Line(ch,value));
+        long now=System.nanoTime();
+        lines.addLast(new Line(ch,value,now));
+        int k=Math.max(0,Arrays.asList(channels).indexOf(ch));
+        boolean shown=channel==0||channel==k;
+        if(!composing)unread++;
+        if(!composing||!shown)unseen[k]=true;
         // Only a message the active filter shows may open the feed, which also hides vanilla chat.
-        if(channel==0||channels[channel].equals(ch))until=System.nanoTime()+9_000_000_000L;
+        if(shown)until=now+9_000_000_000L;
     }
+    /** The last four lines the filter shows, one element each; the newest enters with an animation once. */
     private String recent(){
         var out=new LinkedList<String>();
+        long fresh=System.nanoTime()-1_000_000_000L;
         for(var it=lines.descendingIterator();it.hasNext()&&out.size()<4;){
             Line l=it.next();
             if(channel!=0&&!channels[channel].equals(l.channel))continue;
             String msg=l.message;
-            out.addFirst("["+l.channel+"] "+(msg.length()>48?msg.substring(0,47)+"…":msg));
+            out.addFirst("<div class=\"ln k"+Math.max(0,Arrays.asList(channels).indexOf(l.channel))+(out.isEmpty()&&l.at>fresh?" new":"")+"\"><b>"
+                +safe(l.channel)+"</b><span>"+safe(msg.length()>48?msg.substring(0,47)+"…":msg)+"</span></div>");
         }
-        return String.join("\n",out);
+        return String.join("",out);
+    }
+    private static String safe(String raw){return raw.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}
+    /** Compose status under the input: what was just sent, or why it was not (4 s). */
+    private String note="";
+    private boolean alarm;
+    private long noteUntil,sentAt;
+    private void status(String s,boolean warning){
+        note=s;alarm=warning;noteUntil=System.nanoTime()+(warning?4_000_000_000L:2_500_000_000L);
+        if(doc!=null)refreshFeed();
     }
     private void openInput(){
         composing=true;
@@ -67,36 +87,41 @@ final class FlightHud {
         if(msg.length()>256||!net.minecraft.util.StringUtil.filterText(msg).equals(msg)){
             warn("消息过长或含不支持的字符");return;
         }
+        String sent;
         if(msg.startsWith("/")){
             if(msg.length()==1)return;
-            con.sendCommand(msg.substring(1));
+            con.sendCommand(msg.substring(1));sent="已提交命令";
         }else if(channel==4){warn("系统频道只读");return;}
         else if(channel==3){
             if(mc.player.getTeam()==null){warn("尚未加入本服队伍");return;}
             if(msg.length()>248){warn("队伍消息过长");return;}
-            con.sendCommand("teammsg "+msg);
+            con.sendCommand("teammsg "+msg);sent="已发送到本服队伍";
         }else if(channel==0||channels[channel].equals(node)){
-            con.sendChat(msg);
+            con.sendChat(msg);sent="已发送 · 本服聊天";
         }else{
             if(node.equals("联机")){warn("正在同步服务器信息");return;}
             if(msg.length()>180){warn("跨服消息最多 180 字符");return;}
-            con.sendCommand("season chat "+msg);
+            con.sendCommand("season chat "+msg);sent="已提交跨服中继 · 每 5 秒最多 3 条";
         }
+        sentAt=System.nanoTime();status(sent,false);
         draft="";input.setValue("");input.focus();
     }
-    private void warn(String s){
-        doc.getElementById("lines").setTextContent(s);
-    }
+    private void warn(String s){status(s,true);}
     private void refreshFeed(){
         boolean allowed=Minecraft.getInstance().options.chatVisibility().get()==net.minecraft.world.entity.player.ChatVisiblity.FULL;
-        feed=allowed&&(composing||(System.nanoTime()<until&&!lines.isEmpty()));
-        show("feed",feed);show("compose",feed&&composing);
+        long now=System.nanoTime();
+        feed=allowed&&(composing||(now<until&&!lines.isEmpty()));
+        if(composing){unread=0;if(channel==0)Arrays.fill(unseen,false);else unseen[channel]=false;}
+        // The passive feed fades out over its last 450 ms (CSS transition on .fading).
+        cls("feed",!feed?"off":composing?"visible open":until-now<450_000_000L?"visible fading":"visible");
+        show("compose",feed&&composing);
         if(feed){
-            for(int i=0;i<5;i++){
-                String cl=i==channel?"tab active":"tab";
-                if(changed("channel"+i,cl))doc.getElementById("channel"+i).setClassName(cl);
-            }
-            text("lines",recent());
+            boolean any=false;
+            for(int i=1;i<5;i++)any|=unseen[i];
+            for(int i=0;i<5;i++)cls("channel"+i,i==channel?"tab active":(i==0?any:unseen[i])?"tab unread":"tab");
+            html("lines",recent());
+            boolean live=now<noteUntil;
+            text("status",live?note:"");cls("status",live?(alarm?"warn":"sent"):"");
             String hint=switch(channel){
                 case 4->"系统频道只读";
                 case 3->"发送到本服队伍";
@@ -208,17 +233,30 @@ final class FlightHud {
         if(pointer==null){doc=null;feed=false;}
         cache.clear();
     }
-    void logout(){lastLevel=null;resumeOverlay=0;close();pointer=null;draft="";composing=false;channel=0;node="联机";title=objective=dim="";lines.clear();next=until=0;}
+    void logout(){
+        lastLevel=null;resumeOverlay=0;close();pointer=null;draft="";composing=false;channel=0;node="联机";title=objective=count=kind=dim="";lines.clear();next=until=0;
+        unread=0;Arrays.fill(unseen,false);noteUntil=sentAt=0;progress=0;complete=false;
+    }
+    /** Tracked card: the first objective still open (or the last one once all are met), its type colour and progress. */
+    private String count="",kind="";
+    private int progress;
+    private boolean complete,bump;
     void sync(JsonObject data,String selected){
         if(data.has("node"))node=data.get("node").getAsString().equals("srv-aero")?"航空学":"生电";
         if(!data.has("rows"))return;
-        title=objective="";
+        title=objective=count=kind="";progress=0;complete=false;
         for(var entry:data.getAsJsonArray("rows")){
             var r=entry.getAsJsonObject();
             if(!r.get("quest").getAsString().equals(selected))continue;
             int now=r.get("current").getAsInt(), goal=r.get("target").getAsInt();
             title=selected;
-            objective=r.get("label").getAsString()+"  ("+now+" / "+goal+")";
+            objective=r.get("label").getAsString();
+            count=now+" / "+goal;
+            progress=goal<=0?100:Math.clamp(100L*now/goal,0,100);
+            kind=switch(r.has("category")?r.get("category").getAsString():""){
+                case "主线"->"c-main";case "赛季"->"c-season";case "副本"->"c-dungeon";case "事件"->"c-event";default->"";
+            };
+            complete=now>=goal;
             if(now<goal)break;
         }
     }
@@ -236,18 +274,31 @@ final class FlightHud {
                 (event.getBoundChatType().chatType().is(net.minecraft.network.chat.ChatType.TEAM_MSG_COMMAND_INCOMING)
                 || event.getBoundChatType().chatType().is(net.minecraft.network.chat.ChatType.TEAM_MSG_COMMAND_OUTGOING)))ch="小队";
         add(ch,line);
+        // The relay answers a refused cross-server line with these system texts (hub.py, Season.Bridge); show why under the input.
+        if(event instanceof ClientChatReceivedEvent.System&&System.nanoTime()-sentAt<6_000_000_000L){
+            if(line.equals("频道限流"))warn("频道限流 · 每 5 秒最多 3 条，稍后再发");
+            else if(line.startsWith("联通中断")||line.equals("赛季联通未配置"))warn("跨服中继未送达 · "+line);
+        }
     }
     void layer(RenderGuiLayerEvent.Pre event){
         if(feed&&doc!=null&&(Minecraft.getInstance().screen==null||pointer!=null)&&event.getName().equals(VanillaGuiLayers.CHAT))event.setCanceled(true);
     }
     private boolean changed(String k,String value){return !value.equals(cache.put(k,value));}
+    // Writes skip elements a resource pack's older page does not have.
     private void text(String id,String value){
-        if(changed(id,value))doc.getElementById(id).setTextContent(value);
+        if(!changed(id,value))return;
+        var e=doc.getElementById(id);if(e!=null)e.setTextContent(value);
     }
-    private void show(String id,boolean visible){
-        String cls=visible?"visible":"off";
-        if(changed(id,cls))doc.getElementById(id).setClassName(cls);
+    private void html(String id,String value){
+        if(!changed(id,value))return;
+        var e=doc.getElementById(id);if(e!=null)e.setInnerHTML(value);
     }
+    private void cls(String id,String value){
+        if(!changed("@"+id,value))return;
+        var e=doc.getElementById(id);if(e!=null)e.setClassName(value);
+    }
+    private void show(String id,boolean visible){cls(id,visible?"visible":"off");}
+    private static String name(KeyMapping k){return k.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);}
     private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> lastLevel;
     private long resumeOverlay;
     void tick(Minecraft mc,String selected){
@@ -265,6 +316,8 @@ final class FlightHud {
             lastLevel=mc.level.dimension();
         }
         boolean passive=mc.screen==null;
+        // Vanilla chat (T) shows the same history, so it counts as read for the chat icon's badge.
+        if(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)unread=0;
         if(passive && System.nanoTime()<resumeOverlay)return;
         // Other screens and F1 only hide the overlay; its document and canvas stay alive for the return.
         if(mc.options.hideGui||!passive&&mc.screen!=pointer){feed=false;return;}
@@ -287,7 +340,9 @@ final class FlightHud {
         if(changed("hidden",debug?"off":""))doc.body.setClassName(debug?"off":"");
         if(debug){feed=false;return;}
         if(first||player.tickCount%20==0){
-            for(int i=0;i<ids.length;i++)text(ids[i],bindings[i].getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT));
+            for(int i=0;i<ids.length;i++)text(ids[i],name(bindings[i]));
+            // Hints beside the channel, the empty mission slot and the pointer follow the same bindings.
+            text("replyKey",name(bindings[3]));text("idleKey",name(bindings[2]));text("ptrKey",name(pointerKey));
         }
         // Vanilla effect icons fill the top-right corner (beneficial row to y 25, harmful row to y 51 GUI px, +15 in demo):
         // move the icon row below them. 2.94551% is the top of the cluster that holds the row.
@@ -311,33 +366,27 @@ final class FlightHud {
             default->world.substring(world.indexOf(':')+1).replace('_',' ');
         });
         text("coords","X "+x+" Z "+z);
-        show("mission",!title.isBlank()&&selected.equals(title));
+        boolean tracking=!title.isBlank()&&selected.equals(title);
+        // Tracking state, type colour, completion; adding "done" plays the card's inversion once in the overlay.
+        cls("mission",tracking?("visible "+kind+(complete?" done":"")).replace("  "," ").strip():"off");
+        show("idle",selected.isBlank());
         text("target",title);text("objective",objective);
+        var c=doc.getElementById("count");
+        if(changed("count",count)&&c!=null){
+            c.setTextContent(count);
+            // A changed count flashes once; two classes so consecutive steps restart the animation.
+            if(!first)c.setClassName((bump=!bump)?"a":"b");
+        }
+        var f=doc.getElementById("fill");
+        if(changed("fill",progress+"%")&&f!=null)f.setInlineStyleProperty("width",progress+"%");
+        cls("go_chat",unread>0?"action unread":"action");
+        text("chatUnread",unread>9?"9+":unread>0?String.valueOf(unread):"");
         refreshFeed();
         if(first||Math.abs(AfterglowUI.minimapScale-prevScale)>0.005f){
             prevScale=AfterglowUI.minimapScale;
             var mm=doc.getElementById("minimapBtn");
-            if(mm!=null){
-                float wPct=32.11268f*prevScale;
-                // aspect-ratio:1 in the page keeps the dial round on any window shape, so only the width is driven.
-                mm.setInlineStyleProperty("width",String.format(Locale.ROOT,"%.3f%%",wPct));
-                // Dynamically push chat icon, quest icon, and mission tracker so enlarged minimap NEVER overlaps
-                float iconTop=Math.max(54f,77.58621f+(prevScale-1.0f)*98.27586f);
-                var goChat=doc.getElementById("go_chat");
-                if(goChat!=null){
-                    goChat.setInlineStyleProperty("left",String.format(Locale.ROOT,"%.3f%%",16.84859f+wPct+3.94f));
-                    goChat.setInlineStyleProperty("top",String.format(Locale.ROOT,"%.3f%%",iconTop));
-                }
-                var goQuests=doc.getElementById("go_quests");
-                if(goQuests!=null){
-                    goQuests.setInlineStyleProperty("top",String.format(Locale.ROOT,"%.3f%%",iconTop));
-                }
-                var mission=doc.getElementById("mission");
-                if(mission!=null){
-                    float missionTop=54.71406f+Math.max(0f,(prevScale-1.0f)*36.5f);
-                    mission.setInlineStyleProperty("top",String.format(Locale.ROOT,"%.3f%%",missionTop));
-                }
-            }
+            // aspect-ratio:1 keeps the dial round; the quick actions and the mission card follow it in the page's flow.
+            if(mm!=null)mm.setInlineStyleProperty("width",String.format(Locale.ROOT,"%.1fpx",264f*prevScale));
         }
         int yaw=Math.floorMod(Math.round(player.getYRot())+180,360);
         if(first||angle!=yaw){angle=yaw;doc.getElementById("bearing").setInlineStyleProperty("transform","rotate("+yaw+"deg)");}
@@ -353,6 +402,9 @@ final class FlightHud {
     private static final int GRID=96, HALF=48, SLOTS=256;
     private static final int[] FADE=new int[GRID*GRID];
     private static final boolean[] DISC=new boolean[GRID*GRID];
+    /** Faint diagonal hatch for columns with no loaded surface, so unknown ground reads as unknown rather than as a hole. */
+    private static final int[] HATCH=new int[GRID*GRID];
+    private static int discCells;
     private static final java.awt.geom.Path2D.Double ARROW=new java.awt.geom.Path2D.Double();
     static{
         for(int j=0;j<GRID;j++)for(int i=0;i<GRID;i++){
@@ -360,6 +412,8 @@ final class FlightHud {
             double fade=dist<=0.74?1.0:Math.max(0.0,1.0-(dist-0.74)/0.26);
             DISC[j*GRID+i]=dx*dx+dz*dz<=(HALF+1.5)*(HALF+1.5);
             FADE[j*GRID+i]=(int)Math.round(235*fade*fade);
+            if(DISC[j*GRID+i])discCells++;
+            if(DISC[j*GRID+i]&&((i+j)&3)==0)HATCH[j*GRID+i]=(FADE[j*GRID+i]*40/235)<<24|0xD9D9D9;
         }
         ARROW.moveTo(6,0);ARROW.lineTo(-4,-4.5);ARROW.lineTo(-2,0);ARROW.lineTo(-4,4.5);ARROW.closePath();
     }
@@ -416,7 +470,7 @@ final class FlightHud {
         var image=canvas.getSurface();
         if(image==null)return;
         if("rocketnautics:deep_space".equals(dim) && SpaceRadar.paint(canvas,image,AfterglowUI.minimapZoom)){
-            drawnSig=Long.MIN_VALUE;
+            drawnSig=Long.MIN_VALUE;cls("minimapBtn","space");
             return;
         }
         int level=System.identityHashCode(mc.level);
@@ -425,14 +479,18 @@ final class FlightHud {
         // Real-time tactical cartography: sub-block smooth scroll over the loaded surface
         double blocksRadius=Math.max(18.0,Math.min(96.0,46.0/AfterglowUI.minimapZoom));
         double bPerCell=(blocksRadius*2.0)/GRID;
+        int known=0;
         for(int j=0;j<GRID;j++)for(int i=0;i<GRID;i++){
             int c=j*GRID+i, slot=DISC[c]?column(mc,(int)Math.floor(cxW+(i-HALF+0.5)*bPerCell),(int)Math.floor(czW+(j-HALF+0.5)*bPerCell)):-1;
             cellRgb[c]=slot<0?0:colRgb[slot];cellY[c]=slot<0?0:colY[slot];
+            if(cellRgb[c]!=0)known++;
         }
+        // Under an eighth of the dial has surface (void, unloaded chunks): the page labels the dial.
+        cls("minimapBtn",known*8<discCells?"nodata":"");
         int playerY=mc.player!=null?mc.player.getBlockY():64;
         for(int j=0;j<GRID;j++)for(int i=0;i<GRID;i++){
             int c=j*GRID+i, rgb=cellRgb[c];
-            if(rgb==0){lowPx[c]=0;continue;}
+            if(rgb==0){lowPx[c]=HATCH[c];continue;}
             int y=cellY[c], nr, ng, nb;
             if((rgb&1<<24)!=0){
                 boolean shore=(i>0&&land(c-1))||(j>0&&land(c-GRID))||(i+1<GRID&&land(c+1))||(j+1<GRID&&land(c+GRID));

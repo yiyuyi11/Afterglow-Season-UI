@@ -1,6 +1,6 @@
 # AFTERGLOW PROTOCOL UI · 设计稿
 
-2026-12-19 · 版本 0.2.0 · 画布 1920 × 1080
+2026-12-21 · 版本 0.3.0 · 画布 1920 × 1080
 
 一整套二次元游戏式的终端面板设计稿，参考鹰角网络（《明日方舟》《明日方舟：终末地》）公开界面的设计语言，为余晖的赛季协议、航行与舰队系统原创。这里是设计稿和可交互原型，**还没有接进游戏**；没有在 Minecraft 和 ApricityUI 里实际渲染过，只在浏览器里验证过。
 
@@ -10,6 +10,7 @@
 | **动效设计稿**：原语、状态语法、每个面板的时间轴与分镜、转场规则 | [motion.html](motion.html) |
 | 12 个面板的可交互原型 | [panels/](panels) |
 | 设计系统（令牌、组件、关键帧） | [system/afterglow.css](system/afterglow.css) |
+| 数据页组件（游戏里的采购中心、协议通行证、寻访） | [system/deck.css](system/deck.css) |
 | 调研依据与出处 | [RESEARCH.md](RESEARCH.md) |
 
 ## 怎么打开
@@ -76,7 +77,18 @@
 
 容易混的两组：进度归黄、图表归蓝；橙是"注意"、红是"危险"，倒计时充裕时是绿。
 
-`.theme-dark` 与 `.theme-light` 各给一组语义色：`--surface` `--raised` `--sunken` `--muted` `--inverse`、`--ink` `--ink2` `--ink3`、`--line` `--line2`、`--btn` 系列。
+`.theme-dark` 与 `.theme-light` 各给一组语义色：`--surface` `--raised` `--sunken` `--muted` `--inverse`、`--ink` `--ink2` `--ink3`、`--line` `--line2`、`--btn` 系列；还有状态与受光用的 `--plate-hi` `--plate-lo`（底板上亮下暗）、`--hover` `--press`（悬停与按下的叠色）、`--lock-ink`（锁形颜色）、`--hatch`（锁定斜纹）。
+
+**光**
+
+| 令牌 | 值 | 用途 |
+| --- | --- | --- |
+| `--sheen` / `--sheen-0` | 白 60% / 白 0 | 掠光：主行动悬停时扫过一次的纸白斜光 |
+| `--shade` / `--shade-mid` / `--shade-0` | 烟黑 92% / 55% / 0 | 场景暗角与底部压暗（不用纯黑） |
+| `--glow-signal` / `--glow-signal-0` | 信号黄 55% / 0 | 获得反馈的外环 |
+| `--rc` `--rc-glow` `--rc-0` | 随 `.r1` – `.r4` | 稀有度色、底部消散用的半透明色、透明端；任意组件挂 `r1`–`r4` 就有 |
+
+渐变只用来建立层次与可读性：底板上亮下暗、场景暗角、稀有度自下而上消散加顶缘细高光、进度填充的高光头、分隔线两端渐隐。没有径向渐变，暗角用三层线性渐变叠出。
 
 **字体**
 
@@ -98,7 +110,12 @@
 | `--d-base` | 300ms | 位移、展开。默认档 |
 | `--d-slow` | 400ms | 画线、整屏黄块退出 |
 | `--d-enter` | 600ms | 大面积入场、闪烁点亮、整屏铺满 |
-| 错开 | 40ms / 项 | `.d-1` … `.d-20` |
+| `--d-stagger` | 40ms | 错开一项；一组最多错开 12 项，`.d-1` … `.d-20` |
+| `--d-exit` | 200ms | 退场 |
+| `--d-sweep` | 600ms | 掠光 |
+| `--d-gain` | 900ms | 获得反馈的外环 |
+
+新增关键帧：`ag-sweep`（掠光）、`ag-lit`（可点命中面的点亮入场）、`ag-veil`（暗角压上）、`ag-roll`（数值滚动）、`ag-tick`（读数刷新）、`ag-gain` 与 `ag-stamp`（获得的外环与勾章）、`ag-float`（增量标签）、`ag-swap`（详情换内容）。对应工具类 `.a-lit` `.a-veil` `.a-tick` `.a-swap` `.a-gain`。
 
 缓动：`ease`（默认）、`ease-out`（入场）、`ease-in-out`（往返）、`cubic-bezier(.16,1,.3,1)`（大面积入场）、`cubic-bezier(1,0,.7,1)`（整屏铺满，只此一处）。没有带过冲的曲线。
 
@@ -124,8 +141,38 @@
 | 表单 | `.switch` `.seg` `.slider` | 开关、分段、滑块 |
 | 浮层 | `.scrim` `.dialog` `.toast` | 遮罩模糊背景；零偏移环境阴影 |
 | 装饰 | `.ghost` `.reg` `.ticks` `.cross` `.tex-*` | 镂空巨字、注册色条、刻度、准星、纹理 |
+| 掠光 | `.act` `.launch` 自带，其他元素加 `.sweep` | 悬停开始时扫过一次；禁用态没有 |
+| 受光与暗角 | `.lit` `.vignette`（`.r` `.lo`） | 底板上亮下暗；场景暗角三层线性渐变 |
+| 分隔线 | `.divider` + `.mask-x` / `.mask-r` | 两端（或右端）遮罩渐隐 |
+| 稀有度层 | `.r1`–`.r4` + `.rar-fill` `.rar-top` | 底部向上消散 + 顶缘两端渐隐的细高光；`.cell` 已内置 |
+| 数值反馈 | `.roll` `.delta` `.fx-gain` | 余额滚动、增量标签、获得外环 |
+| 状态记号 | `.ico-lock` `.ico-check`（`.pop`） `.spin` | 锁、勾（落下一次）、同步中加载环 |
+| 空状态 | `.empty-state`（`.mark` `.t` `.d`） | 准星占位 + 为什么空 + 下一步 |
+| 数据页 | `deck.css` 的 `.dk-*` | 游戏里的采购中心、通行证、寻访；`SeasonDeck.java` 拼结构，见下文 |
 
 状态的表达：选中用填充反转、边条、角括号、选中环、位移里的至少一种；禁用降低强调但保持可读；未获得用锁或准星占位，不靠整体变灰；空状态要说明为什么空。
+
+所有组件用同一套状态语法：
+
+| 状态 | 怎么表达 | 时长 |
+| --- | --- | --- |
+| 悬停 | 换底色一档；黄色边条或外环表示"可以点"；主行动再扫一道掠光。不放大、不上浮 | 200ms，掠光 600ms |
+| 按下 | 底色再深一档 | 50ms |
+| 选中 | 填充反转、边条、角括号或选中环 | 200ms，括号伸出 200ms |
+| 禁用 | 降一档强调但读得清，不响应悬停、没有掠光；旁边写明原因 | — |
+| 锁定 / 未获得 | 斜纹压暗 + 锁 + 解锁条件；物品格用准星占位 | — |
+| 新内容 | 黄色标签或角标，出现时快闪一次 | 100ms |
+| 完成 | 勾 + 降一档 | 勾落下 260ms |
+| 同步中 / 失败 | 加载环；橙色角标并写明下一步 | — |
+
+## 游戏里的数据页
+
+采购中心、协议通行证、寻访在游戏里不加载 `panels/store.html` 这些预览页，而是 `live.html`：`SeasonDeck.java` 按赛季目录把结构写进 `#liveRoot`，样式来自 `live.html` 里内联的 `afterglow.css` + `deck.css`（由 `season/import_panels.py` 生成）。坐标与目录里的强调色由 Java 写进内联样式，外观与状态全部在样式表里。
+
+- 入场只在刚打开、换页签、刚同步到目录时播（根上的 `.dk-enter`）；换选中、改提示时不重播，只有详情区 `ag-swap`。
+- 可点的命中面不位移、不先藏起来：货架和卡池条用 `ag-lit` 点亮；成组卡片放进 `.dk-set`，只动卡里的 `.in`，30ms 错开，第 12 项起同批到。
+- 服务器确认后的那一次重绘带反馈：余额 `.roll` + `.delta`，被领取 / 被兑换的格子 `.fx-gain` + 勾章，通行证经验条新增的一段用增益色画出；寻访结果弹出逐格升起的结果浮层。
+- 目录未到时显示"正在同步赛季目录"，服务器没有目录时说明原因与管理员要做的事，两者都带同步按钮。
 
 ## 落到 ApricityUI 的约束
 
@@ -133,8 +180,10 @@
 
 - 可以用：flex、grid、绝对定位、线性渐变、`clip-path: polygon()`（静态）、圆角、零偏移阴影、`transform` 的平移 / 旋转 / 缩放、CSS 变量、`::before` / `::after`、`backdrop-filter`。
 - 不用：径向渐变、skew、`currentColor`、虚线边框、`calc` 乘除、`:has`、`overflow-wrap`、SVG 的 `g` / `defs` / `text` / 渐变。
-- 关键帧只动 `transform`、`opacity`、颜色、宽高；擦入用 `scaleX` 或 `translateX`，不动 `clip-path`。
-- 过渡只用白名单里的属性：opacity、宽高、transform、color、background-color、四边位置、margin / padding、border-width、border-radius、box-shadow、gap。
+- 关键帧只动 `transform`、`opacity`、颜色、阴影、宽高；擦入用 `scaleX` 或 `translateX`，不动 `clip-path`。同一个关键帧里动到的属性每一帧都写明值。
+- 过渡只用白名单里的属性：opacity、宽高、transform、filter、color、background-color、四边位置、margin / padding、border-width、border-radius、box-shadow、gap。`border-color` 不在名单里：要过渡的分隔线改用内阴影（`box-shadow: inset`）。
+- 入场关键帧 fill 为 `both` 时会一直压住它动过的属性：动背景色或阴影的入场用 `backwards`，卡片入场只动内层。
+- 分隔线渐隐用 `mask-image: linear-gradient()`。
 - 点阵是 `system/tex/` 里的平铺小图，因为没有径向渐变。
 - 面板自己的 `animation` 简写会把延迟清零，所以 `.d-*` 带 `!important`。
 
@@ -142,8 +191,9 @@
 
 1. `<link>` 引用外部样式表、`@font-face` 加载 `fonts/*.ttf` 的相对路径解析。
 2. `clip-path` 里写 `calc()`、`text-stroke` 镂空字、`backdrop-filter` 的实际效果。
-3. 伪元素上的过渡，以及 Java 重设类名时动画是否重播。
+3. 伪元素上的过渡与动画（掠光 `ag-sweep` 挂在 `::after` 上），以及 Java 重设类名时动画是否重播。
 4. 现有 `terminal.html` 由 Java 按元素 id 写入文字和类名；接入时要把这些 id 和类名（`card flex selected`、`cat on` 等）映射到新结构，或改 `AfterglowUI.java` 的 `cls` / `txt` 调用。
+5. `mask-image` 渐隐分隔线、内阴影点亮 `ag-lit`、内联样式里的 `linear-gradient` 稀有度层、`:nth-child(n+12)` 错开选择器。
 
 ## 文件
 
@@ -154,7 +204,8 @@ design/
 ├── README.md             本页
 ├── RESEARCH.md           调研笔记与出处
 ├── system/
-│   ├── afterglow.css     令牌、组件、关键帧
+│   ├── afterglow.css     令牌、组件、光与层次、状态语法、关键帧
+│   ├── deck.css          数据页组件（游戏里的采购中心、协议通行证、寻访）
 │   ├── proto.js          原型脚本：缩放、转场、互斥选中、重播与慢放
 │   ├── fonts/            Archivo Expanded、Space Grotesk（SIL OFL 1.1，附许可文本）
 │   └── tex/              点阵平铺图

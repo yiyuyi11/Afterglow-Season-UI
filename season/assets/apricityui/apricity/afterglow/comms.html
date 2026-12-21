@@ -1,16 +1,193 @@
 <html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false"><meta name="aui-mouse-events" content="intercept">
 <style>
-@font-face{font-family:AGTech;src:url("spacegrotesk-medium.ttf")}
+/* 通讯 COMMS（design/panels/comms.html）。CommsScreen 每次状态变化重绘 #liveRoot：类名决定外观，行内只给位置。
+   左缘列表是深色圆角行，未读是黄色角形横幅，选中整行反转为纸白；中央阅读列是主角；右缘窄栏放规则与限制。
+   动效挂在 .page 的阶段类上：intro 首次打开（外壳 → 列表逐行 → 阅读列 → 窄栏 → 页脚），swap 换视图，pick 换选中项
+   （标题由信号色块揭示），数据刷新不带阶段类，所以轮询不会重播入场。只有同步中的状态点循环呼吸。 */
+@font-face{font-family:"AG Display";src:url("archivoexpanded-bold.ttf")}
+@font-face{font-family:"AG Label";src:url("archivoexpanded-medium.ttf")}
+@font-face{font-family:"AG Tech";src:url("spacegrotesk-medium.ttf")}
 html,body,#liveRoot{position:absolute;left:0;top:0;margin:0;width:100%;height:100%;overflow:hidden}
-body{background-color:#191919;font-family:"Microsoft YaHei",sans-serif}
-.agText{display:flex;align-items:center;overflow:hidden;pointer-events:none}
-.hot{cursor:pointer;transition:background-color 140ms ease-out}
-.hot:hover{background-color:rgba(250,220,0,.13);border-bottom:4px solid #fcea00}
-.hot:active{background-color:rgba(250,220,0,.3)}
-.stagger{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;animation:liftIn 225ms ease-out both}
-.stagger .hot{pointer-events:auto}
-@keyframes liftIn{from{transform:translateY(10px);opacity:.6}to{transform:translateY(0);opacity:1}}
-@keyframes softFocus{from{transform:scale(.95);opacity:.6}to{transform:scale(1);opacity:1}}
-@keyframes fadeArt{from{opacity:.7}to{opacity:1}}
-@keyframes growRail{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-</style></head><body><div id="liveRoot"></div><input type="text" maxlength="150" id="draft" placeholder="输入频道消息…" style="position:absolute;left:640px;top:907px;width:652px;height:62px;padding:0 12px;background-color:#282828;color:#fafafa;font-size:22px;pointer-events:auto;cursor:text;border:0" /><input type="text" maxlength="16" id="recipient" placeholder="输入完整玩家名" style="position:absolute;left:32px;top:190px;width:395px;height:48px;background-color:#282828;color:#fafafa;font-size:21px;pointer-events:auto;cursor:text;border:0" /><input id="price" type="text" maxlength="8" placeholder="输入整组价格" style="position:absolute;left:1520px;top:600px;width:350px;height:58px;font-size:24px;background-color:#282828;color:#fafafa;pointer-events:auto;cursor:text;border:0" /></body></html>
+body{background-color:#141414;font-family:"Microsoft YaHei UI",default,sans-serif;color:#fafafa}
+.page,.grp,.rw,.msg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.agText{display:flex;flex-direction:row;align-items:center;overflow:hidden;white-space:nowrap;pointer-events:none}
+img{pointer-events:none}
+.hot{pointer-events:auto;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
+
+/* 字与色 */
+.f-h1{font-size:46px;line-height:60px;font-weight:bold}
+.f-h2{font-size:32px;line-height:44px;font-weight:bold}
+.f-h3{font-size:22px;line-height:30px;font-weight:bold}
+.f-t{font-size:18px;line-height:26px;font-weight:bold}
+.f-b{font-size:18px;line-height:32px}
+.f-s{font-size:15px;line-height:22px}
+.f-xs{font-size:13px;line-height:20px}
+.f-tech{font-family:"AG Tech";font-size:14px;letter-spacing:1px}
+.f-tech.big{font-size:24px}
+.f-tech.big2{font-size:40px}
+.f-tech.huge{font-size:48px;line-height:64px}
+.f-label{font-family:"AG Label";font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.c1{color:#fafafa} .c2{color:#b3b3b3} .c3{color:#8a8a8a} .ci{color:#191919} .ci2{color:#626262} .cy{color:#fcea00} .cn{color:#fc8a3a}
+.b{font-weight:bold} .r{justify-content:flex-end;text-align:right} .m{justify-content:center;text-align:center}
+.wrap{white-space:pre-wrap;word-break:break-all} .top{align-items:flex-start}
+.sl{color:#fcea00;margin-right:8px}
+
+/* 背景巨字与发丝线 */
+.ghost{font-family:"AG Display";font-size:230px;line-height:240px;letter-spacing:-8px;overflow:visible;color:rgba(255,255,255,0);
+  text-stroke:1.5px rgba(255,255,255,0.08);-webkit-text-stroke:1.5px rgba(255,255,255,0.08)}
+.hair{background-color:#383838;transform-origin:0% 50%;pointer-events:none}
+.vhair{background-color:#2a2a2a;pointer-events:none}
+
+/* 外壳 */
+.back{border-radius:48px;background-color:#1f1f1f;box-shadow:0px 0px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center}
+.back svg{width:20px;height:20px}
+.back.hot:hover{background-color:#383838}
+.crumb{font-family:"AG Label";font-size:13px;letter-spacing:1px;color:#8a8a8a}
+.crumb b{color:#fafafa;font-weight:normal}
+.net{gap:8px;font-family:"AG Label";font-size:12px;letter-spacing:1px;color:#b3b3b3;justify-content:flex-end}
+.net i{display:block;width:8px;height:8px;border-radius:8px;background-color:#00d872}
+.net i.busy{background-color:#fc6c00} .net i.warn{background-color:#f62a2a}
+.net b{font-family:"AG Tech";font-weight:normal;color:#fafafa}
+.btn{display:flex;align-items:center;justify-content:center;border-radius:4px;background-color:rgba(255,255,255,0.16);color:#d9d9d9;font-size:17px;font-weight:bold}
+.btn.hot:hover{background-color:rgba(255,255,255,0.28);color:#ffffff}
+.btn.on,.btn.on.hot:hover{background-color:#fafafa;color:#191919}
+.btn.warn,.btn.warn.hot:hover{background-color:#fc6c00;color:#191919}
+.key{display:block;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;background-color:#fafafa;color:#191919;border-radius:2px;
+  font-family:"AG Tech";font-size:13px;line-height:24px;text-align:center;font-weight:normal}
+
+/* 左缘：视图页签、筛选胶囊、列表行 */
+.tab{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;background-color:#1f1f1f;color:#b3b3b3;font-size:17px}
+.tab .n{font-family:"AG Tech";font-size:13px;color:#8a8a8a}
+.tab.hot:hover{background-color:#282828;color:#fafafa}
+.tab.on,.tab.on.hot:hover{background-color:#fcea00;color:#191919;font-weight:bold}
+.tab.on .n{color:#5c5500}
+.tab.on .key{background-color:#191919;color:#fcea00}
+.chip{display:flex;align-items:center;justify-content:center;border-radius:36px;background-color:#282828;color:#b3b3b3;font-size:15px;white-space:nowrap;overflow:hidden}
+.chip.hot:hover{background-color:#383838;color:#fafafa}
+.chip.on,.chip.on.hot:hover{background-color:#fafafa;color:#191919;font-weight:bold}
+.crow{border-radius:4px;background-color:#1f1f1f}
+.crow.hot:hover{background-color:#282828}
+.crow.on,.crow.on.hot:hover{background-color:#fafafa}
+.bar{background-color:#2a84b4;border-radius:4px 0 0 4px;pointer-events:none} .bar.own{background-color:#fcea00}
+.ic{border-radius:4px;background-color:#282828;color:#fafafa;justify-content:center;font-family:"AG Tech";font-size:18px;pointer-events:none}
+.ic.on{background-color:#191919}
+.ub{justify-content:center;background-color:#fcea00;color:#191919;font-family:"AG Tech";font-size:11px;letter-spacing:1px;padding-left:6px;box-sizing:border-box;
+  clip-path:polygon(8px 0,100% 0,100% 100%,0 100%)}
+.lfoot{gap:16px;font-size:13px;color:#8a8a8a}
+.lfoot b{font-family:"AG Tech";font-weight:normal;color:#fafafa}
+
+/* 中央阅读列 */
+.meta{gap:12px}
+.reg{display:flex;flex-direction:row;gap:2px}
+.reg i{display:block;width:6px;height:14px}
+.reg i:nth-child(1){background-color:#fe1aab} .reg i:nth-child(2){background-color:#3bffb7} .reg i:nth-child(3){background-color:#fefb3c}
+.tag{display:block;height:22px;padding:0 8px;border-radius:2px;font-family:"AG Tech";font-size:12px;line-height:22px;letter-spacing:1px;background-color:#fafafa;color:#191919}
+.tag.new{background-color:#fcea00}
+.tag.line{background-color:transparent;color:#b3b3b3;border:1px solid #626262;line-height:20px}
+.rvi{position:relative;display:block;overflow:hidden;white-space:nowrap}
+.rvi b{position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fcea00;transform:translateX(-101%)}
+.av{justify-content:center;border-radius:999px;background-color:#383838;color:#fafafa;font-size:15px;font-weight:bold}
+.av.lg{font-size:17px} .av.me{background-color:#fafafa;color:#191919} .av.paper{background-color:#fafafa}
+.ah{gap:12px}
+.cell{background-color:#fafafa;pointer-events:none}
+.cell.got{opacity:0.55}
+.art{object-fit:contain}
+.rar{background-image:linear-gradient(0deg,rgba(138,138,138,0.35) 0%,rgba(138,138,138,0) 100%);pointer-events:none}
+.q{justify-content:flex-end;padding-right:8px;box-sizing:border-box;background-color:#191919;color:#fafafa;font-family:"AG Tech";font-size:15px}
+.cover{object-fit:cover;pointer-events:none}
+.due{gap:14px}
+.kv{display:flex;flex-direction:row;height:28px;font-size:14px;line-height:28px}
+.kv .k{padding:0 10px;background-color:#fafafa;color:#191919;font-weight:bold}
+.kv .v{padding:0 10px;background-color:#000000;color:#fafafa;font-family:"AG Tech"}
+.timer{display:flex;flex-direction:row;align-items:center;gap:6px;height:26px;padding:0 12px 0 10px;border-radius:26px;font-family:"AG Tech";font-size:13px;
+  background-color:rgba(0,216,114,0.16);color:#00d872}
+.timer i{display:block;width:6px;height:6px;border-radius:6px;background-color:#00d872}
+.timer.warn{background-color:rgba(252,108,0,0.18);color:#fc6c00} .timer.warn i{background-color:#fc6c00}
+.timer.crit{background-color:rgba(246,42,42,0.18);color:#f74040} .timer.crit i{background-color:#f74040}
+/* 主行动：纸白胶囊 + 圆形图标章；次行动深色胶囊；确认步骤转信号黄；完成态图标章转黄并打勾 */
+.act{display:flex;flex-direction:row;align-items:center;gap:14px;padding:0 8px 0 24px;box-sizing:border-box;border-radius:64px;background-color:#fafafa;color:#191919;
+  font-size:19px;font-weight:bold;box-shadow:0px 0px 12px rgba(0,0,0,0.3)}
+.act .al{flex-grow:1;white-space:nowrap}
+.act .key{background-color:#191919;color:#fafafa}
+.act .stamp{position:relative;display:block;width:48px;height:48px;border-radius:48px;background-color:#191919;flex-shrink:0;transition:transform 300ms ease,background-color 200ms ease}
+.act .stamp::after{content:"";position:absolute;left:15px;top:18px;width:10px;height:10px;border-top:2px solid #fafafa;border-right:2px solid #fafafa;transform:rotate(45deg)}
+.act.hot:hover{background-color:#fcea00}
+.act.hot:hover .stamp{transform:translateX(4px)}
+.act.dark{background-color:rgba(255,255,255,0.16);color:#d9d9d9;box-shadow:none}
+.act.dark .stamp{background-color:rgba(255,255,255,0.16)}
+.act.dark .key{background-color:#fafafa;color:#191919}
+.act.dark.hot:hover{background-color:rgba(255,255,255,0.28);color:#ffffff}
+.act.warn,.act.warn.hot:hover{background-color:#fcea00}
+.act.on{background-color:#fafafa}
+.act.on .stamp{background-color:#fcea00}
+.act.on .stamp::after{left:19px;top:12px;width:8px;height:15px;border-top:0;border-right:3px solid #191919;border-bottom:3px solid #191919}
+.sbar{background-color:#fcea00;pointer-events:none}
+.capn{align-items:flex-end;gap:6px}
+.capn .big{font-family:"AG Display";font-size:44px;line-height:46px}
+.confirm{gap:10px;padding:0 14px;box-sizing:border-box;background-color:rgba(252,234,0,0.12);color:#fcea00;font-size:17px;font-weight:bold}
+.confirm i{display:block;width:4px;height:22px;background-color:#fcea00}
+
+/* 频道：气泡对话，对方深灰、自己纸白 */
+.chead{gap:8px;font-size:14px;color:#b3b3b3}
+.chead i{display:block;width:8px;height:8px;border-radius:8px;background-color:#00d872}
+.who{gap:10px;font-size:14px;color:#b3b3b3}
+.who b{color:#fafafa}
+.who.r{justify-content:flex-end}
+.srv{display:block;height:18px;padding:0 6px;border-radius:18px;font-family:"AG Tech";font-size:10px;line-height:18px;letter-spacing:1px;color:#06a2a2;background-color:rgba(6,162,162,0.14)}
+.tm{font-family:"AG Tech";font-size:12px;color:#8a8a8a}
+.bub{align-items:flex-start;padding:11px 16px;box-sizing:border-box;border-radius:6px;background-color:#2e2e2e;color:#fafafa;font-size:17px;line-height:27px}
+.bub.me{background-color:#fafafa;color:#191919}
+
+/* 页脚：键位提示与运行信息 */
+.foot{gap:8px;font-size:14px;color:#b3b3b3}
+.foot .key + .key{margin-left:-4px}
+.foot .key{margin-left:18px}
+.foot .key:first-child{margin-left:0}
+.sys{font-family:"AG Tech";font-size:12px;letter-spacing:1px;color:#8a8a8a}
+.sys b{color:#b3b3b3;font-weight:normal}
+.note{gap:10px;font-size:15px;color:#fafafa}
+.note i{display:block;width:4px;height:18px;background-color:#fcea00}
+.note.warn{color:#fc8a3a} .note.warn i{background-color:#fc6c00}
+
+/* 输入框：下沉底色 + 纸白下划线 */
+#draft,#recipient,#price{box-sizing:border-box;padding:0 16px;background-color:#000000;color:#fafafa;border:0;box-shadow:inset 0px -2px 0px #fafafa;pointer-events:auto;cursor:text}
+
+/* 动效：外壳 → 列表逐行 → 阅读列 → 窄栏 → 页脚；40ms 错开；退场由 Java 直接撤掉，不等动画 */
+@keyframes agFade{from{opacity:0}to{opacity:1}}
+@keyframes agRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes agDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes agLeft{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes agFar{from{opacity:0;transform:translateX(-64px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes agDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes agFlick{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
+@keyframes agFlash{0%{opacity:0}10%{opacity:0.5}11%{opacity:0}20%{opacity:0.5}21%{opacity:0}40%{opacity:0.5}41%{opacity:0}100%{opacity:1}}
+@keyframes agCover{0%{transform:translateX(-101%)}45%{transform:translateX(0%)}55%{transform:translateX(0%)}100%{transform:translateX(101%)}}
+@keyframes agUncover{0%{opacity:0}49%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes agPulse{0%{opacity:1}50%{opacity:0.4}100%{opacity:1}}
+.intro .ghost,.swap .ghost{animation:agFar 900ms cubic-bezier(0.16,1,0.3,1) 100ms both}
+.intro .sh{animation:agDrop 300ms ease-out both}
+.intro .hair.top{animation:agDraw 400ms ease-out 60ms both}
+.intro .sd,.swap .sd{animation:agFade 300ms ease-out 80ms both}
+.intro .rw,.swap .rw{animation:agLeft 300ms ease-out both}
+.d3{animation-delay:120ms !important} .d4{animation-delay:160ms !important} .d5{animation-delay:200ms !important} .d6{animation-delay:240ms !important}
+.d7{animation-delay:280ms !important} .d8{animation-delay:320ms !important} .d9{animation-delay:360ms !important} .d10{animation-delay:400ms !important}
+.intro .dt,.swap .dt{animation:agRise 300ms ease-out 160ms both}
+.pick .dt{animation:agRise 300ms ease-out both}
+.intro .rvi b,.swap .rvi b{animation:agCover 500ms ease-in-out 200ms both}
+.intro .rvi span,.swap .rvi span{animation:agUncover 500ms linear 200ms both}
+.pick .rvi b{animation:agCover 500ms ease-in-out 40ms both}
+.pick .rvi span{animation:agUncover 500ms linear 40ms both}
+.intro .reg,.swap .reg,.pick .reg{animation:agFlick 100ms steps(1,end) 120ms both}
+.intro .tag.new,.swap .tag.new,.pick .tag.new{animation:agFlick 100ms steps(1,end) 240ms both}
+.intro .ub,.swap .ub{animation:agFlick 100ms steps(1,end) 440ms both}
+.intro .rl,.swap .rl{animation:agFade 300ms ease-out 240ms both}
+.intro .st,.swap .st{animation:agFade 200ms ease-out 200ms both}
+.intro .msg.m2,.swap .msg.m2{animation:agRise 300ms ease-out 240ms both}
+.intro .msg.m1,.swap .msg.m1{animation:agRise 300ms ease-out 280ms both}
+.intro .msg.m0,.swap .msg.m0{animation:agRise 300ms ease-out 320ms both}
+.msg.new{animation:agRise 300ms ease-out both}
+.intro .ft{animation:agFade 300ms ease-out 400ms both}
+.intro .net i.ok{animation:agFlash 600ms linear 400ms both}
+.net i.busy{animation:agPulse 1600ms linear infinite}
+.intro .act,.swap .act{animation:agFade 300ms ease-out 600ms both}
+</style></head><body><div id="liveRoot"></div><input type="text" maxlength="150" id="draft" placeholder="输入频道消息…" style="position:absolute;left:640px;top:907px;width:652px;height:62px;font-size:18px;" /><input type="text" maxlength="16" id="recipient" placeholder="输入完整玩家名" style="position:absolute;left:32px;top:190px;width:400px;height:48px;font-size:17px;" /><input id="price" type="text" maxlength="8" placeholder="输入整组价格" style="position:absolute;left:1520px;top:600px;width:356px;height:56px;font-size:20px;" /></body></html>

@@ -74,7 +74,8 @@ for name in ['pass','headhunt','store','settings']:
         n=one(sel('shell-top')+'/'+ 'div[@class="grow"]')
         n.addnext(html.fragment_fromstring('<div class="tag notice">通行证预览 · 样例进度不结算</div>'))
         for n in page.xpath(sel('sys')):label(n,'PROTOCOL PASS   /   PREVIEW')
-        for n in page.xpath('//*[not(*) and contains(text(),"领取")]'):
+        # Leaf elements only, and never the stylesheet: the design-system comments mention 领取 too.
+        for n in page.xpath('//*[not(*) and not(self::style) and contains(text(),"领取")]'):
             if not n.get('data-go'):label(n,'预览')
     if name=='settings':
         drop(sel('cat')+'/span[contains(@class,"notice")]')
@@ -129,19 +130,37 @@ for name in ['pass','headhunt','store','settings']:
                         if kind:
                             ctl=f'<div class="qSlide" id="slide-{k}"><div class="railLine"><div class="qFill" id="quickFill-{k}"><i></i></div></div></div><div id="dec-{k}" class="stepKey">−</div>'+ctl+f'<div class="stepKey" id="inc-{k}">+</div>'
                         else:ctl+=f'<div id="sw-{k}" class="switch"><i></i></div>'
-                        anchor.append(html.fragment_fromstring(f'<div class="ds off" id="ds-{k}" data-view="row"><div class="crumb"><span class="sl">//</span>0{idx+1}-{chr(65+gi)}　·　<b>{group}</b></div><div class="dt">{t}</div><div class="de">{en} / {cn}</div><div class="db">{h}</div><div class="dk">{"config/afterglow-ui.json" if idx==1 else "Minecraft · options.txt"}</div></div>'))
+                        # Key hints follow Terminal.settingsKey: arrows step a slider, Space toggles, Enter applies the draft.
+                        keys='<span class="key">←</span><span class="key">→</span>调整　拖动滑条连续取值' if kind else '<span class="key">Space</span>切换'
+                        anchor.append(html.fragment_fromstring(f'<div class="ds off" id="ds-{k}" data-view="row"><div class="crumb"><span class="sl">//</span>0{idx+1}-{chr(65+gi)}　·　<b>{group}</b></div><div class="dt">{t}</div><div class="de">{en} / {cn}</div><div class="db">{h}</div><div class="dh">{keys}　<span class="key">Enter</span>应用</div><div class="dk">{"config/afterglow-ui.json" if idx==1 else "Minecraft · options.txt"}</div></div>'))
                     g[-1].append(html.fragment_fromstring(f'<div class="opt" {attrs}><div class="lab"><div class="n">{t}</div><div class="s">{h}</div></div><div class="ctl">{ctl}</div></div>'))
         put(one('//*[text()="1920 × 1080 · GUI AUTO"]'),'resolution')
         one('//*[@id="pend"]').addprevious(html.fragment_fromstring('<div id="catalogLink" data-go="browser" class="hint"><span class="key">A</span>全部选项</div>'))
         for key,title in [('pv-s','HUD'),('pv-a','原版入口'),('pv-m','小地图')]:
             label(one(f'//*[@id="{key}"]/../span[1]'),title)
         anchor.append(html.fragment_fromstring('<div class="ds off" id="systemInfo"><div class="crumb"><span class="sl">//</span>05　·　<b>MINECRAFT</b></div><div class="dt">完整原版设置</div><div class="de">SYSTEM / MINECRAFT</div><div class="db">按 F4 直接打开原版选项。在标题页或暂停菜单按住 Shift 点击选项，也可临时跳过接管。</div></div>'))
+        # Where the sample live preview was: how drafts are saved, and the shortcuts the footer has no room for.
+        anchor.addnext(html.fragment_fromstring('<div class="saveCard a-fade d-8"><div class="sec"><div class="bar"></div><div class="en">DRAFT &amp; SAVE</div><div class="cn">暂存与保存</div></div>'
+            '<div class="sv"><span class="tag line">暂存</span>改动先暂存，左缘黄条标出改过的项；按 Enter 或点应用才写入，点还原撤销全部暂存。</div>'
+            '<div class="sv"><span class="tag line">存档</span>画面、操作、通讯写入 Minecraft options.txt；界面写入 config/afterglow-ui.json。</div>'
+            '<div class="sv"><span class="tag line">快捷</span><span class="key">G</span>图形设置　<span class="key">I</span>光影设置　<span class="key">A</span>全部选项　<span class="key">F4</span>原版设置</div></div>'))
         label(one(sel('hint')+'[span[text()="Esc"]]'),'Esc　返回')
         one('//*[@id="pend"]').addprevious(html.fragment_fromstring('<div id="nativeLink" data-go="native" class="hint"><span class="key">F4</span>原版设置</div>'))
         style.text+="""
-        .screen .opt{height:68px;cursor:pointer;border-left:4px solid transparent;transition:background-color 180ms ease}
-        .screen .opt.on{background-color:#e9e9e6;border-left-color:#191919;padding-left:20px}
-        .screen .opt:hover{background-color:#eeeeed;border-left-color:#fcea00}
+        .screen .opt{height:68px;cursor:pointer}
+        .screen .opt::before{top:0;bottom:0;transition:opacity 200ms ease,background-color 200ms ease}
+        .screen .opt:hover{background-color:#eeeeed}
+        .screen .opt:hover::before{opacity:1}
+        .screen .opt:active{background-color:#e4e4e1;transition:background-color 50ms ease}
+        .screen .opt.on{background-color:#e9e9e6}
+        .screen .opt.on::before{opacity:1;background-color:#191919}
+        .screen .ds .dh{display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:18px;font-size:15px;color:#626262;line-height:1}
+        .screen .saveCard{position:absolute;left:0;top:548px;width:640px;padding:22px 24px;background-color:#fafafa;box-shadow:0 0 12px rgba(0,0,0,.06);background-image:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.03) 100%)}
+        .screen .saveCard .sv{display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:14px;font-size:15px;line-height:1.5;color:#484848}
+        .screen .saveCard .sv .tag{flex-shrink:0}
+        .screen .act#apply:not(.ready){background-color:#e6e6e6;color:#8a8a8a;box-shadow:none;cursor:default}
+        .screen .act#apply:not(.ready) .stamp{background-color:#b3b3b3}
+        .screen .act#apply:not(.ready)::after{display:none}
         .screen .opt .n{font-size:19px;font-weight:bold}
         .screen .opt .s{font-size:14px;color:#666}
         .screen .grp{margin-top:24px}
@@ -159,7 +178,7 @@ for name in ['pass','headhunt','store','settings']:
         #catalogLink:hover{background-color:#eeeeee}
         #nativeLink:hover{color:#777}
         .screen .switch.on i{background-color:#fcea00}
-        .screen .opt.changed{border-left-color:#fcea00}
+        .screen .opt.changed::before{opacity:1;background-color:#fcea00}
         .screen .opt.changed .agVal{color:#925000}
         .screen #apply.ready{background-color:#fcea00}
         """
@@ -251,7 +270,7 @@ for name in ['pass','headhunt','store','settings']:
         .catalog .dt{font-size:47px;font-weight:bold;margin:24px 0 20px 0}
         .catalog .db{font-size:19px;color:#606060;line-height:32px;margin-top:18px}
         .browserList{position:absolute;top:124px;left:604px;width:1236px}
-        .browserRow{position:relative;display:flex;flex-direction:row;align-items:center;height:82px;gap:22px;border-top:1px solid #cdcdcd;padding:0 20px;cursor:pointer;border-left:5px solid transparent}
+        .browserRow{position:relative;display:flex;flex-direction:row;align-items:center;height:82px;gap:22px;border-top:1px solid #cdcdcd;padding:0 20px;cursor:pointer;border-left:5px solid transparent;transition:background-color 200ms ease,color 200ms ease}
         .browserRow .barLine{position:absolute;left:74px;bottom:0;width:846px;height:30px;cursor:pointer}
         .barLine .railLine{top:11px}
         .barLine .qFill i{background-color:white}
@@ -265,13 +284,16 @@ for name in ['pass','headhunt','store','settings']:
         #itemCount{font-family:var(--f-tech);font-size:26px;letter-spacing:3px;margin:34px 0 14px}
         .catalog .line{background-color:#bbb;height:5px;margin:0 0 36px}
         #meter{height:100%;background-color:#191919;border-right:10px solid #fcea00}
-        .browserRow:hover{background-color:#dedede}
-        .browserRow.selected{background-color:#191919;color:#fafafa;border-left-color:#fcea00}
-        .browserRow.muted{opacity:.46}
+        .browserRow:hover{background-color:#dedede;border-left-color:#fcea00}
+        .browserRow:active{background-color:#d2d2d2;transition:background-color 50ms ease}
+        .browserRow.selected,.browserRow.selected:hover{background-color:#191919;color:#fafafa;border-left-color:#fcea00;background-image:linear-gradient(90deg,rgba(252,234,0,.12) 0%,rgba(252,234,0,0) 40%)}
+        .browserRow.muted,.browserRow.muted:hover{opacity:.46;cursor:default;border-left-color:transparent}
+        .browserRow.muted .choice{background-color:#d9d9d9;color:#8a8a8a}
         .serial{font-family:var(--f-tech);font-size:18px;color:#888}
         .rowName{font-size:22px;font-weight:bold;width:886px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-        .choice{font-size:18px;border-radius:22px;padding:9px 18px;min-width:46px;background-color:#e5e5e5;color:#191919;text-align:center}
+        .choice{font-size:18px;border-radius:22px;padding:9px 18px;min-width:46px;background-color:#e5e5e5;color:#191919;text-align:center;transition:background-color 200ms ease}
         .choice:hover,.selected .choice{background-color:#fcea00}
+        .choice:active{background-color:#e9d800;transition:background-color 50ms ease}
         .browserRow .off{display:none}
         .catalog .key{margin-right:8px}
         .navKey{padding:10px 18px;background-color:#191919;color:#fafafa;cursor:pointer;font-size:18px}
@@ -295,3 +317,10 @@ for name in ['pass','headhunt','store','settings']:
         (dest/'browser.html').write_bytes(controls(html.tostring(page,encoding='unicode').replace('viewbox=','viewBox=')).encode())
 
 (dest/'panels.json').write_bytes(json.dumps(meta,ensure_ascii=False).encode())
+
+# SeasonDeck host page (store / pass / headhunt in game): design tokens, shell, keyframes and the deck components.
+# SeasonDeck.java writes the markup into #liveRoot; this page only carries styles.
+deck=(base/'system/deck.css').read_text('utf8')
+(dest/'live.html').write_bytes(('<html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=1920,user-scalable=false">'
+    '<meta name="aui-mouse-events" content="intercept">\n<style>\n'+css+'\n'+deck+
+    '\n#liveRoot{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}\n</style></head><body><div id="liveRoot"></div></body></html>').encode())

@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Offline visual preview for AUI pages. Loads a runtime page in a same-origin frame and replays the calls the
+     Java side makes (setTextContent / setClassName ...) from a fixture, so a page can be checked with real-looking
+     data in a browser. Chrome is not AUI: use it for layout, palette and timing, then confirm in game.
+     index.html?fx=mission.json[&t=450][&step=2]
+       fx    fixture beside this file
+       t     freeze every animation at t ms after the last applied step (storyboard frames)
+       step  apply only the first N steps (state before an interaction)
+     Fixture: {"page": path relative to this file, "bg": image path or CSS colour, "scale": GUI scale for
+               mode=gui pages, "width": canvas width (1920), "steps": [[op, ...], ...]}
+     ops: ["txt",id,text] ["cls",id,class] ["html",id,markup] ["css",id,style] ["attr",id,name,value]
+          ["add",id,class] ["rm",id,class] ["wait",ms] ["js",code] -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101010}
+#bg{position:absolute;inset:0;background-size:cover;background-position:center}
+#frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
+</style></head><body><div id="bg"></div><iframe id="frame" allowtransparency="true"></iframe><script>
+(function(){
+  var q={};location.search.replace(/[?&]([^=&]+)=([^&]*)/g,function(_,k,v){q[k]=decodeURIComponent(v)});
+  function get(path,cb){var x=new XMLHttpRequest();x.open('GET',path);x.onload=function(){cb(x.responseText)};x.send()}
+  get(q.fx,function(raw){
+    var fx=JSON.parse(raw),frame=document.getElementById('frame'),bg=document.getElementById('bg');
+    var w=fx.width||1920,h=Math.round(w*innerHeight/innerWidth),s=innerWidth/w*(fx.scale||1);
+    frame.style.width=w/(fx.scale||1)+'px';frame.style.height=h/(fx.scale||1)+'px';
+    frame.style.transform='scale('+s+')';
+    if(fx.bg)bg.style.background=/^[#a-z]/i.test(fx.bg)&&!/\./.test(fx.bg)?fx.bg:'url('+fx.bg+') center/cover';
+    frame.onload=function(){
+      var doc=frame.contentDocument,steps=(fx.steps||[]).slice(0,q.step?+q.step:undefined),i=0;
+      function el(id){var e=doc.getElementById(id);if(!e)throw new Error('fixture: missing #'+id);return e}
+      function next(){
+        while(i<steps.length){
+          var s=steps[i++],op=s[0];
+          if(op==='wait'){setTimeout(next,s[1]);return}
+          if(op==='txt')el(s[1]).textContent=s[2];
+          else if(op==='cls')el(s[1]).className=s[2];
+          else if(op==='html')el(s[1]).innerHTML=s[2];
+          else if(op==='css')el(s[1]).setAttribute('style',s[2]);
+          else if(op==='attr')el(s[1]).setAttribute(s[2],s[3]);
+          else if(op==='add')el(s[1]).classList.add(s[2]);
+          else if(op==='rm')el(s[1]).classList.remove(s[2]);
+          else if(op==='js')(new frame.contentWindow.Function('doc',s[1]))(doc);
+        }
+        if(q.t!==undefined)setTimeout(function(){
+          doc.getAnimations().forEach(function(a){a.pause();a.currentTime=+q.t});
+          document.title='frozen';
+        },30);
+        else document.title='ready';
+      }
+      next();
+    };
+    frame.src=fx.page;
+  });
+})();
+</script></body></html>

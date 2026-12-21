@@ -1,130 +1,370 @@
-from html.parser import HTMLParser
-import json,pathlib,re,runpy
+"""Build the flight HUD pages, tracking.html (passive overlay) and interaction.html (pointer screen).
+
+Both pages come from one template, so their ids match and FlightHud can write into either. The draft
+(original.json, layout "hud") supplies the ten menu icons and the fold / send glyphs; layout, type,
+colour and motion follow design/README.md, row 12: the centre stays clear and the corners hold groups
+(navigation and minimap top left, tracked mission under it, channel bottom left, menu and status top
+right). Readability comes from corner and edge gradients, not solid plates.
+
+tracking.html plays the entrance once, when FlightHud creates the overlay (joining a world, toggling
+the HUD). interaction.html is created on every pointer press, so the HUD itself appears without motion
+there and only the pointer affordances wipe in. Neither page loops an animation.
+"""
+import json, math, pathlib, re, runpy
+
 # The draft's lime accent becomes the terminal's signal yellow on the way out; other colours stay.
-palette=runpy.run_path(str(pathlib.Path(__file__).with_name('palette.py')))['apply']
-p=pathlib.Path(__file__).resolve().parent/pathlib.Path('assets/apricityui/apricity/afterglow')
-s=json.loads((p/'original.json').read_text(encoding='utf8'))['layouts']['hud']['doc']
-class Parser(HTMLParser):
- def __init__(self):
-  super().__init__(convert_charrefs=False)
-  self.n=[];self.st=[]
- def handle_starttag(self,t,a):
-  if not self.st or self.st[-1][1]!='svg':
-   self.n.append([self.getpos(),t,dict(a),len(self.st),''])
-   self.st.append(self.n[-1])
- def handle_endtag(self,t):
-  if self.st and self.st[-1][1]==t:self.st.pop().append(self.getpos())
- def handle_data(self,d):
-  if self.st:self.st[-1][4]+=d.strip()
-q=Parser();q.feed(s)
-n=q.n
-lines=s.splitlines(True)
-def offset(pos):return sum(map(len,lines[:pos[0]-1]))+pos[1]
-def raw(i):return s[offset(n[i][0]):offset(n[i][5])+len(n[i][1])+3]
+palette = runpy.run_path(str(pathlib.Path(__file__).with_name('palette.py')))['apply']
+p = pathlib.Path(__file__).resolve().parent / 'assets/apricityui/apricity/afterglow'
+s = json.loads((p / 'original.json').read_text(encoding='utf8'))['layouts']['hud']['doc']
+assert '霜穹' in s and '航空学' in s, 'unexpected hud draft'
 
-assert n[23][3]==0 and '霜穹' in raw(65) and '航空学' in raw(30)
-def ident(i,key):
- return re.sub(r' id="ref\d+"','',raw(i)).replace('<div ',f'<div id="{key}" ',1).replace('>'+n[i][4]+'<', '><') if n[i][4] else raw(i).replace('<div ',f'<div id="{key}" ',1)
-hud=raw(25)
-for i in [72,82,98,103]:hud=hud.replace(raw(i),'')
-for i,key in [(30,'node'),(34,'dimension'),(36,'coords'),(65,'target'),(71,'objective'),(40,'guideKey'),(44,'partyKey'),(51,'questKey'),(58,'chatKey'),(92,'shopKey'),(96,'pullKey'),(101,'eventKey'),(106,'bossKey'),(110,'dungeonKey'),(115,'radarKey')]:
- hud=hud.replace(raw(i),ident(i,key))
-# The mockup measured individual glyphs. Reserve the full keycap for live bindings such as F10.
-hud,count=re.subn(r'(id="(?:shop|pull|event|boss|dungeon|radar)Key" style="position:absolute;)left:[^;]+;top:20%;width:[^;]+;',
-                  r'\1left:0%;top:20%;width:100%;text-align:center;',hud)
-assert count==6, count
-hud=hud.replace(raw(59).split('>')[0]+'>','<div id="mission" class="off" '+raw(59)[5:].split('>')[0]+'>',1)
-hud=hud.replace(n[64][2]['style'],n[64][2]['style'].replace('25.35211%','80%'))
-hud=hud.replace(n[35][2]['style'],n[35][2]['style'].replace('35.83174%','44%').replace('59.27342%','55%'))
-hud=hud.replace(n[28][2]['style'],n[28][2]['style'].replace('57.54842%','59.5%').replace('0.75);','0.78);').replace('border-radius:4px;','border-radius:3px;')+'overflow:hidden;')
-# Hand-drawn dial (bezel ring, ticks, view cone) over the terrain canvas that FlightHud repaints; the source bezel art is dropped.
-pad='\n'+' '*16
-dialSvg='<svg viewBox="0 0 140 140" style="image-rendering:high-quality;position:absolute;left:0%;top:0%;width:100%;height:100%;pointer-events:none;">'
-ring=dialSvg+''.join(pad+e for e in (
- '<circle cx="70" cy="70" r="66" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1"></circle>',
- '<circle cx="70" cy="70" r="59" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="2 5"></circle>',
- '<circle cx="70" cy="70" r="34" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="0.9" stroke-dasharray="2 4"></circle>',
- '<path d="M 28 24 A 63 63 0 0 1 46 13" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"></path>',
- '<path d="M 94 13 A 63 63 0 0 1 112 24" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"></path>',
- '<path d="M 112 116 A 63 63 0 0 1 94 127" fill="none" stroke="rgba(252,234,0,0.75)" stroke-width="2"></path>',
- '<path d="M 46 127 A 63 63 0 0 1 28 116" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"></path>',
- '<polygon points="70,3 74.5,11 65.5,11" fill="#FCEA00"></polygon>',
- '<line x1="70" y1="129" x2="70" y2="135" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"></line>',
- '<line x1="5" y1="70" x2="11" y2="70" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"></line>',
- '<line x1="129" y1="70" x2="135" y2="70" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"></line>',
- '</svg>'))
-needle=dialSvg+'<path d="M 70 70 L 45 27 A 48 48 0 0 1 95 27 Z" fill="rgba(252,234,0,0.16)"></path><polygon points="70,56 78,77 70,72 62,77" fill="#FFFFFF" stroke="#FCEA00" stroke-width="1.6"></polygon>\n'+' '*14+'</svg>'
-dial='<canvas id="terrain" width="256" height="256" style="position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:high-quality;"></canvas>'+ring+'<div id="bearing" style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;">'+needle+'</div>'
-hud=hud.replace(raw(53),dial)
-# Bind the original ten icon containers, preserving their exact hit rectangles.
-for i,name in enumerate(('guide','party','quests','chat','shop','pull','events','boss','dungeon','radar'),8):
- token=f'id="ref{i}"'
- assert hud.count(token)==1,token
- hud=hud.replace(token,f'id="go_{name}" class="action"')
-hud=re.sub(r'cursor:pointer;|animation:[^;]+;', '',hud)
-hud=hud.replace('height:47.64359%;z-index:10;', 'height:45%;z-index:10;')
-# Clickable minimap. aspect-ratio keeps it round on any window shape; FlightHud resizes it by width only.
-mm=re.findall(r'<div style="position:absolute;left:16\.84859%;top:1\.72414%;[^"]*">',hud)
-assert len(mm)==1,mm
-hud=hud.replace(mm[0],'<div id="minimapBtn" style="position:absolute;left:16.84859%;top:1.72414%;width:32.11268%;height:auto;aspect-ratio:1;background-color:rgba(16,19,24,0.86);border-radius:19998px;box-shadow:0px 18px 34px -8px rgba(0, 0, 0, 0.45);overflow:hidden;border-top:2px solid rgba(255, 255, 255, 0.32);border-left:2px solid rgba(255, 255, 255, 0.22);border-bottom:2px solid rgba(255, 255, 255, 0.22);border-right:2px solid rgba(255, 255, 255, 0.32);">')
-# Top-right icon row; FlightHud moves it below the vanilla status-effect icons.
-row='<div style="position:absolute;left:81.12903%;top:0%;width:18.87097%;height:13.29212%;">'
-assert hud.count(row)==1
-hud=hud.replace(row,row.replace('<div ','<div id="topRight" ',1))
-tabs=''.join(f'<div id="channel{i}" class="tab">{name}</div>' for i,name in enumerate(('全部','航空学','生电','小队','系统')))
-out="""<!DOCTYPE html><html><head><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"></head><body>"""+hud+"""
-<div id="feed" class="off">
-<div id="channel">"""+tabs+"""<div style="flex-grow:1;"></div><div id="fold" class="action">"""+raw(135).replace('position:absolute;', 'position:relative;').replace('width:100%;height:100%;','width:28px;height:28px;')+"""</div></div>
-<div id="lines"></div>
-<div id="compose" class="off"><input type="text" id="chatInput" maxlength="256" placeholder="输入消息或命令" /><div id="send" class="action">"""+raw(170).replace('position:absolute;','position:relative;').replace('width:100%;height:100%;','width:28px;height:28px;')+"""</div></div></div>
-</body><style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background-color:transparent;font-family:"Microsoft YaHei UI","Bahnschrift",default,sans-serif;color:#f0f2f5;}
-body,div,svg,canvas{pointer-events:none;}
-svg,canvas,img{image-rendering:high-quality;}
-#feed{position:absolute;left:1.56%;bottom:8%;width:26%;padding:14px 18px;background-color:rgba(18,20,25,0.84);border:1px solid rgba(255,255,255,0.20);border-left:3px solid #fcea00;border-radius:3px;}
-#channel,#compose{display:flex;flex-direction:row;align-items:center;gap:8px;}
-#compose{margin-top:12px;background-color:rgba(0,0,0,0.45);}
-#compose.off{display:none;}
-#chatInput{font-size:23px;color:white;flex-grow:1;height:46px;padding:4px 10px;background-color:transparent;border:0;}
-.tab{color:#bfc4c9;padding:6px 11px;}
-.tab.active,#send{color:#14171a;background-color:#fcea00;}
-#send,#fold{width:40px;height:40px;display:flex;justify-content:center;align-items:center;}
-#channel{color:#fcea00;font-size:22px;padding-bottom:8px;border-bottom:1px solid #666;}
-#lines{font-size:22px;line-height:32px;white-space:pre-wrap;margin-top:10px;}
-#target,#objective{overflow:hidden;white-space:nowrap;}
-#guideKey,#partyKey,#questKey,#chatKey,#shopKey,#pullKey,#eventKey,#bossKey,#dungeonKey,#radarKey{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.off,#feed.off,#mission.off{display:none;}
-#feed{border-radius:0;border-left:3px solid #fcea00;} .tab{border-radius:20px;} #channel{gap:6px;}
-</style></html>"""
-assert not any(x in out for x in ('ENDFIELD','RESERVED','霜穹','-4280','裂隙侵蚀','冰核巨构','>68%<','04:32','ref18'))
-out=palette(out)
-# Design pass. Key caps become the system's paper caps, shadows lose their offset, readouts take the
-# structure faces, and the tracked mission enters once when it appears. Coordinates keep the draft's
-# condensed face: their box was measured for it.
-cap='background-color:rgba(16, 18, 22, 0.72);border-radius:4px;'
-assert out.count(cap)==10,out.count(cap)
-out=out.replace(cap,'background-color:#fafafa;border-radius:2px;')
-shadow='box-shadow:0px 18px 34px -8px rgba(0, 0, 0, 0.45);'
-assert out.count(shadow)==1
-out=out.replace(shadow,'box-shadow:0px 0px 28px 0px rgba(0, 0, 0, 0.45);')
-keys='#guideKey,#partyKey,#questKey,#chatKey,#shopKey,#pullKey,#eventKey,#bossKey,#dungeonKey,#radarKey'
-out=out.replace('</style></html>','''@font-face{font-family:"AG Label";src:url("archivoexpanded-medium.ttf");}
+
+def svg_after(token, start=r'<svg\b'):
+    """First <svg>...</svg> after token in the draft, with its layout style replaced."""
+    at = s.index(token)
+    m = re.compile(start + r'.*?</svg>', re.S).search(s, at)
+    assert m and m.start() - at < 2400, token
+    return re.sub(r' style="[^"]*"', ' style="width:100%;height:100%;"', m.group(0), count=1)
+
+
+# The draft's ten icon containers ref8..ref17, in FlightHud's action order.
+ACTIONS = ('guide', 'party', 'quests', 'chat', 'shop', 'pull', 'events', 'boss', 'dungeon', 'radar')
+KEYS = ('guideKey', 'partyKey', 'questKey', 'chatKey', 'shopKey', 'pullKey', 'eventKey', 'bossKey', 'dungeonKey', 'radarKey')
+NAMES = ('教程', '小队', '任务', '通讯', '采购', '寻访', '活动', '讨伐', '副本', '雷达')
+icons = {name: svg_after(f'id="ref{i}"') for i, name in enumerate(ACTIONS, 8)}
+assert all('viewBox="0 0 24 24"' in v for v in icons.values())
+fold = svg_after('id="ref23"')
+send = svg_after('id="ref24"', r'<svg viewBox="0 0 16 16" fill="rgb\(')
+
+
+def action(i, extra=''):
+    name = ACTIONS[i]
+    return (f'<div id="go_{name}" class="action"><div class="ic"><i class="hl"></i>{icons[name]}{extra}</div>'
+            f'<div id="{KEYS[i]}" class="cap"></div><span class="lb">{NAMES[i]}</span></div>')
+
+
+# Dial: ticks every 10 degrees, longer every 30, cardinals longest; north is the signal wedge.
+def tick(a, r1, r2):
+    t = math.radians(a)
+    return (f'M{70 + r1 * math.sin(t):.2f} {70 - r1 * math.cos(t):.2f}'
+            f'L{70 + r2 * math.sin(t):.2f} {70 - r2 * math.cos(t):.2f}')
+
+
+minor = ''.join(tick(a, 62.6, 65.6) for a in range(0, 360, 10) if a % 30)
+major = ''.join(tick(a, 60.2, 66.2) for a in range(0, 360, 30) if a % 90)
+cardinal = ''.join(tick(a, 57.6, 66.4) for a in (90, 180, 270))
+ring = ('<svg class="ring" viewBox="0 0 140 140">'
+        '<circle cx="70" cy="70" r="68.6" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1"></circle>'
+        f'<path d="{minor}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.9"></path>'
+        f'<path d="{major}" fill="none" stroke="rgba(255,255,255,0.64)" stroke-width="1.3"></path>'
+        f'<path d="{cardinal}" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="1.7"></path>'
+        '<circle cx="70" cy="70" r="34" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"></circle>'
+        '<path d="M70 66.5V73.5M66.5 70H73.5" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"></path>'
+        '<polygon points="70,1.2 75.2,10.4 64.8,10.4" fill="#FCEA00"></polygon></svg>')
+# View cone and the player's arrow; FlightHud rotates #bearing with the player's yaw.
+needle = ('<svg viewBox="0 0 140 140"><path d="M70 70L45 26.7A50 50 0 0 1 95 26.7Z" fill="rgba(252,234,0,0.15)"></path>'
+          '<path d="M70 70L45 26.7M70 70L95 26.7" fill="none" stroke="rgba(252,234,0,0.42)" stroke-width="0.8"></path>'
+          '<polygon points="70,55.5 78.6,78 70,72.6 61.4,78" fill="#FAFAFA" stroke="#141414" stroke-width="1.5"></polygon></svg>')
+track = ('<svg class="trk" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.6" fill="none" stroke="#FCEA00" stroke-width="2"></circle>'
+         '<circle cx="9" cy="9" r="2.4" fill="#FCEA00"></circle></svg>')
+check = ('<svg class="ok" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8.4" fill="#141414"></circle>'
+         '<path d="M5 9.4L7.9 12.2L13.2 6.4" fill="none" stroke="#FCEA00" stroke-width="2"></path></svg>')
+
+tabs = ''.join(f'<div id="channel{i}" class="tab">{name}<i class="dot"></i></div>'
+               for i, name in enumerate(('全部', '航空学', '生电', '小队', '系统')))
+
+body = (
+    '<div class="scrim s-tl"></div><div class="scrim s-tr"></div>'
+    # Top left: where am I (server, dimension, coordinates), the dial, four quick actions.
+    '<div class="g-tl">'
+    '<div class="loc"><span id="node"></span><span id="dimension"></span><span id="coords"></span></div>'
+    '<div class="deck">'
+    '<div id="minimapBtn" style="width:264px;"><div class="disc"></div>'
+    '<canvas id="terrain" width="256" height="256"></canvas>' + ring +
+    '<div class="cp n">N</div><div class="cp e">E</div><div class="cp s">S</div><div class="cp w">W</div>'
+    '<div id="bearing" style="transform-origin:50% 50%;">' + needle + '</div>'
+    '<div class="note nd"><b>无地表数据</b><span>NO SURFACE DATA</span></div>'
+    '<div class="note sp"><span>DEEP SPACE RADAR</span></div></div>'
+    '<div class="quick">' + action(0) + action(1) + action(2) +
+    action(3, '<i id="chatUnread" class="pip"></i>') + '</div></div>'
+    # Tracked mission: type bar, objective, progress; inverts with a signal sweep when complete.
+    '<div id="mission" class="off"><div class="plate"></div><div class="inv"></div><i class="tbar"></i>'
+    '<div class="mh"><span class="tk">TRACKING</span><span class="kind"></span><span class="st">已完成</span></div>'
+    '<div class="mt">' + track + check + '<div id="target"></div></div>'
+    '<div class="mo"><div id="objective"></div><div id="count"></div></div>'
+    '<div class="mbar"><i id="fill" style="width:0%;"></i></div><div class="sweep"></div></div>'
+    '<div id="idle" class="off"><i class="tbar"></i>'
+    '<div class="ih"><span class="tk">NO ACTIVE TRACK</span>未追踪任务</div>'
+    '<div class="it"><span id="idleKey" class="cap"></span>打开任务页，点击「追踪」显示目标与进度</div></div>'
+    '</div>'
+    # Top right: menu row; FlightHud lowers #topRight below the vanilla status-effect icons.
+    '<div class="g-tr"><div id="topRight"><div class="row">' + ''.join(action(i) for i in range(4, 9)) +
+    '<i class="vr"></i>' + action(9) + '</div>'
+    '<div class="ptr"><span id="ptrKey" class="cap"></span><span class="t-pass">按住呼出指针，点选图标</span>'
+    '<span class="t-ptr">指针模式 · 点击图标前往 · Esc 返回驾驶</span></div></div></div>'
+    # Bottom left: channel. Passive it shows new lines for nine seconds; the pointer screen adds compose.
+    '<div id="feed" class="off"><div class="fbg"></div><i class="fedge"></i>'
+    '<div id="channel">' + tabs + '<div class="grow"></div><div id="fold" class="action">' + fold + '</div></div>'
+    '<div id="lines"></div>'
+    '<div id="compose" class="off"><div class="field"><input type="text" id="chatInput" maxlength="256" placeholder="输入消息或命令" /></div>'
+    '<div id="send" class="action">' + send + '</div></div>'
+    '<div class="ftr"><div id="status"></div><div class="grow"></div>'
+    '<span class="hint h-pass"><span id="replyKey" class="cap"></span>回复</span>'
+    '<span class="hint h-open"><span class="cap">Enter</span>发送<span class="cap">Esc</span>收起</span></div></div>'
+)
+
+common = r'''
+@font-face{font-family:"AG Label";src:url("archivoexpanded-medium.ttf");}
 @font-face{font-family:"AG Tech";src:url("spacegrotesk-medium.ttf");}
-#node{font-family:"AG Label";letter-spacing:1px;}
-'''+keys+'''{font-family:"AG Tech";}
-'''+keys+'''{color:#141414 !important;}
-#mission{animation:hudIn 320ms cubic-bezier(0.19,1,0.22,1) both;}
-#target{animation:flick 100ms steps(1,end) 140ms both;}
-@keyframes hudIn{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0px);}}
-@keyframes flick{0%{opacity:0;}25%{opacity:1;}50%{opacity:0;}75%{opacity:1;}100%{opacity:1;}}
-</style></html>''',1)
-(p/'tracking.html').write_text(out,encoding='utf8')
-interactive=out.replace('body,div,svg,canvas{pointer-events:none;}\nsvg,canvas,img{image-rendering:high-quality;}','''svg,canvas,img{image-rendering:high-quality;}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background-color:transparent;font-family:"Microsoft YaHei UI",default,sans-serif;color:#fafafa;}
+svg,canvas{image-rendering:high-quality;}
+.off{display:none;}
+.grow{flex-grow:1;}
+/* Corner shade: a diagonal fade carries the text, the scene stays visible. */
+.scrim{position:absolute;}
+.s-tl{left:0;top:0;width:1180px;height:980px;background-image:linear-gradient(135deg,rgba(8,8,8,0.6) 0%,rgba(8,8,8,0.32) 26%,rgba(8,8,8,0) 54%);}
+.s-tr{right:0;top:0;width:1100px;height:520px;background-image:linear-gradient(225deg,rgba(8,8,8,0.55) 0%,rgba(8,8,8,0.24) 28%,rgba(8,8,8,0) 56%);}
+/* Key caps: paper caps with the technical face, one size everywhere. */
+.cap{display:block;min-width:30px;max-width:132px;height:26px;padding:0 7px;box-sizing:border-box;background-color:#fafafa;color:#141414;border-radius:2px;
+  font-family:"AG Tech";font-size:17px;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb{display:none;}
 
-svg,canvas,.action div,.tab div{pointer-events:none;}
-.action,.tab,#mission,#minimapBtn{pointer-events:auto;cursor:pointer;}
-.action:hover,.tab:hover,#mission:hover{background-color:rgba(252,234,0,0.22);}
-#minimapBtn:hover{border-top:2px solid #fcea00;border-bottom:2px solid #fcea00;}
-#chatInput{pointer-events:auto;cursor:text;}''').replace('</head>','<meta name="aui-mouse-events" content="intercept"></head>',1)
-assert interactive!=out
-(p/'interaction.html').write_text(interactive,encoding='utf8')
+.g-tl{position:absolute;left:40px;top:2.94551%;display:flex;flex-direction:column;gap:18px;}
+.loc{position:relative;display:flex;flex-direction:row;align-items:center;height:34px;margin-bottom:6px;}
+#node{height:34px;padding:0 12px;background-color:#fafafa;color:#141414;font-size:21px;line-height:34px;font-weight:bold;white-space:nowrap;}
+#dimension{height:34px;padding:0 14px;background-color:rgba(20,20,20,0.74);color:#fafafa;font-size:21px;line-height:34px;white-space:nowrap;}
+#coords{margin-left:16px;font-family:"AG Tech";font-size:23px;letter-spacing:1px;color:#e6e6e6;white-space:nowrap;text-shadow:0px 0px 4px rgba(0,0,0,0.8);}
+.deck{display:flex;flex-direction:row;align-items:flex-start;gap:18px;}
+
+/* Dial. FlightHud drives its width (minimap size); aspect-ratio keeps it round. */
+#minimapBtn{position:relative;height:auto;aspect-ratio:1;border-radius:999px;box-shadow:0px 0px 26px rgba(0,0,0,0.5);}
+#minimapBtn .disc{position:absolute;left:3%;top:3%;width:94%;height:94%;border-radius:999px;background-color:rgba(12,14,18,0.8);}
+#terrain,#minimapBtn .ring,#bearing{position:absolute;left:0;top:0;width:100%;height:100%;}
+#bearing svg{position:absolute;left:0;top:0;width:100%;height:100%;}
+.cp{position:absolute;width:30px;height:22px;margin-left:-15px;margin-top:-11px;font-family:"AG Label";font-size:14px;line-height:22px;text-align:center;
+  color:rgba(255,255,255,0.62);text-shadow:0px 0px 3px rgba(0,0,0,0.9);}
+.cp.n{left:50%;top:15%;color:#fafafa;}
+.cp.e{left:85%;top:50%;} .cp.s{left:50%;top:85%;} .cp.w{left:15%;top:50%;}
+.note{position:absolute;left:0;top:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.note b{padding:3px 10px;background-color:rgba(12,12,12,0.72);font-size:18px;line-height:24px;color:#d9d9d9;}
+.note span{font-family:"AG Label";font-size:11px;letter-spacing:2px;color:#8a8a8a;}
+.note.sp{justify-content:flex-end;padding-bottom:22%;box-sizing:border-box;}
+#minimapBtn.nodata .nd,#minimapBtn.space .sp{display:flex;}
+
+/* Quick actions beside the dial; the menu row top right uses the same tile. */
+.action{position:relative;}
+.ic{position:relative;width:48px;height:48px;border-radius:4px;background-color:rgba(16,16,16,0.55);display:flex;align-items:center;justify-content:center;}
+.ic svg{width:28px;height:28px;}
+.ic .hl{position:absolute;left:0;bottom:0;width:100%;height:3px;background-color:#fcea00;transform:scaleX(0);transform-origin:0% 50%;}
+.quick{display:flex;flex-direction:column;gap:12px;padding-top:6px;}
+.quick .action{display:flex;flex-direction:row;align-items:center;gap:10px;height:54px;}
+.pip{display:none;position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;background-color:#fc6c00;color:#141414;
+  border-radius:2px;font-family:"AG Tech";font-size:14px;line-height:22px;text-align:center;}
+#go_chat.unread .pip{display:block;}
+
+/* Tracked mission */
+#mission,#idle{position:relative;width:560px;overflow:hidden;}
+#mission{padding:12px 22px 16px 26px;box-sizing:border-box;}
+#mission .plate{position:absolute;left:0;top:0;width:100%;height:100%;background-image:linear-gradient(90deg,rgba(16,16,16,0.8) 0%,rgba(16,16,16,0.62) 62%,rgba(16,16,16,0) 100%);}
+#mission .inv{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;background-image:linear-gradient(90deg,#fafafa 0%,#fafafa 86%,rgba(250,250,250,0) 100%);}
+.tbar{position:absolute;left:0;top:0;width:4px;height:100%;background-color:#8a8a8a;transform-origin:50% 0%;transition:background-color 200ms ease;}
+#mission.c-main .tbar{background-color:#fafafa;} #mission.c-season .tbar{background-color:#904ef0;}
+#mission.c-dungeon .tbar{background-color:#06a2a2;} #mission.c-event .tbar{background-color:#fc6c00;}
+.mh{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;height:20px;}
+.tk{font-family:"AG Label";font-size:13px;letter-spacing:2px;color:#a6a6a6;transition:color 200ms ease;}
+.kind{font-size:15px;color:#b3b3b3;transition:color 200ms ease;}
+#mission.c-main .kind::before{content:"主线";} #mission.c-season .kind::before{content:"赛季";}
+#mission.c-dungeon .kind::before{content:"副本";} #mission.c-event .kind::before{content:"事件";}
+.st{display:none;height:20px;padding:0 8px;background-color:#fcea00;color:#141414;font-size:14px;line-height:20px;font-weight:bold;}
+.loc::after{content:"";position:absolute;left:0;bottom:-10px;width:460px;height:1px;background-image:linear-gradient(90deg,rgba(255,255,255,0.5) 0%,rgba(255,255,255,0.18) 60%,rgba(255,255,255,0) 100%);}
+.mt{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:6px;height:42px;}
+.mt svg{width:22px;height:22px;}
+.mt .ok{display:none;}
+#target{flex-grow:1;font-size:29px;line-height:42px;font-weight:bold;color:#fafafa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0px 0px 4px rgba(0,0,0,0.6);transition:color 200ms ease;}
+.mo{position:relative;display:flex;flex-direction:row;align-items:baseline;gap:16px;margin-top:4px;width:88%;}
+#objective{flex-grow:1;font-size:21px;line-height:30px;color:#d9d9d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 200ms ease;}
+#count{font-family:"AG Tech";font-size:22px;line-height:30px;color:#fafafa;white-space:nowrap;transition:color 200ms ease;}
+.mbar{position:relative;height:4px;margin-top:10px;width:88%;background-color:rgba(255,255,255,0.18);transition:background-color 200ms ease;}
+#fill{position:absolute;left:0;top:0;height:100%;background-color:#fcea00;transition:width 600ms ease-out,background-color 200ms ease;}
+#fill::after{content:"";position:absolute;right:0;top:-2px;width:14px;height:8px;background-image:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.9) 100%);}
+.sweep{position:absolute;left:0;top:0;width:44%;height:100%;opacity:0;background-image:linear-gradient(90deg,rgba(252,234,0,0) 0%,rgba(252,234,0,0.85) 55%,rgba(252,234,0,0) 100%);}
+/* Complete: the type bar turns signal and the ring becomes a stamp. The overlay flashes the card to paper
+   and back once (light and dark invert, a signal sweep crosses it); the pointer screen shows the settled card. */
+#mission.done .tbar{background-color:#fcea00;}
+#mission.done .st,#mission.done .mt .ok{display:block;}
+#mission.done .mt .trk{display:none;}
+#count.a{animation:bumpA 500ms ease-out both;} #count.b{animation:bumpB 500ms ease-out both;}
+#idle{padding:10px 22px 12px 26px;box-sizing:border-box;background-image:linear-gradient(90deg,rgba(16,16,16,0.6) 0%,rgba(16,16,16,0.4) 60%,rgba(16,16,16,0) 100%);}
+#idle .tbar{background-color:#626262;}
+.ih{display:flex;flex-direction:row;align-items:center;gap:12px;font-size:21px;line-height:30px;color:#d9d9d9;font-weight:bold;}
+.it{display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:6px;font-size:17px;line-height:26px;color:#a6a6a6;white-space:nowrap;}
+
+/* Menu row top right */
+.g-tr{position:absolute;right:40px;top:2.94551%;}
+#topRight{position:relative;top:0px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
+#topRight .row{position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:12px;padding-bottom:12px;}
+#topRight .row::after{content:"";position:absolute;right:0;bottom:0;width:100%;height:1px;background-image:linear-gradient(270deg,rgba(255,255,255,0.5) 0%,rgba(255,255,255,0.16) 60%,rgba(255,255,255,0) 100%);}
+#topRight .action{display:flex;flex-direction:column;align-items:center;gap:8px;width:58px;}
+.vr{display:block;width:1px;height:44px;margin:2px 4px 0 4px;background-color:rgba(255,255,255,0.32);}
+.ptr{display:flex;flex-direction:row;align-items:center;gap:10px;height:26px;font-size:17px;color:#d9d9d9;text-shadow:0px 0px 4px rgba(0,0,0,0.8);white-space:nowrap;}
+.t-ptr{display:none;}
+
+/* Channel */
+#feed{position:absolute;left:40px;bottom:8%;width:780px;padding:14px 96px 14px 24px;box-sizing:border-box;}
+#feed .fbg{position:absolute;left:0;top:0;width:100%;height:100%;background-image:linear-gradient(90deg,rgba(14,14,14,0.84) 0%,rgba(14,14,14,0.7) 64%,rgba(14,14,14,0.42) 84%,rgba(14,14,14,0) 100%);}
+#feed .fedge{position:absolute;left:0;top:0;width:3px;height:100%;background-color:rgba(250,250,250,0.7);transform-origin:50% 100%;}
+#feed{transition:opacity 400ms ease-in;}
+#feed.fading{opacity:0;}
+#channel{display:none;position:relative;flex-direction:row;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.16);}
+#feed.open #channel{display:flex;}
+.tab{position:relative;height:36px;padding:0 16px;border-radius:36px;background-color:rgba(255,255,255,0.12);color:#d9d9d9;font-size:19px;line-height:36px;white-space:nowrap;
+  transition:background-color 200ms ease,color 200ms ease;}
+.tab.active{background-color:#fafafa;color:#141414;font-weight:bold;}
+.tab .dot{display:none;position:absolute;right:3px;top:3px;width:8px;height:8px;background-color:#fc6c00;transform:rotate(45deg);}
+.tab.unread .dot{display:block;}
+#fold{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;transition:background-color 200ms ease;}
+#fold svg{width:22px;height:22px;}
+#lines{position:relative;display:flex;flex-direction:column;gap:6px;}
+.ln{position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:10px;}
+.ln b{flex-shrink:0;height:24px;margin-top:5px;padding:0 8px;border-radius:2px;font-size:15px;line-height:24px;font-weight:bold;white-space:nowrap;
+  background-color:rgba(255,255,255,0.14);color:#d9d9d9;}
+.ln.k1 b{background-color:rgba(6,162,162,0.24);color:#5fd6d6;}
+.ln.k2 b{background-color:rgba(42,132,180,0.3);color:#8cc8ec;}
+.ln.k3 b{background-color:rgba(188,228,29,0.2);color:#cfee5a;}
+.ln.k4 b{background-color:rgba(255,255,255,0.1);color:#b3b3b3;}
+.ln span{font-size:23px;line-height:34px;color:#f2f2f2;word-break:break-all;text-shadow:0px 0px 4px rgba(0,0,0,0.7);}
+.ln.k4 span{color:#cfcfcf;}
+.ln.new::before{content:"";position:absolute;left:-24px;top:8px;width:3px;height:18px;background-color:#fcea00;animation:lnTick 1200ms linear both;}
+.ln.new{animation:lnIn 300ms ease-out both;}
+#compose{display:none;position:relative;flex-direction:row;align-items:center;gap:10px;margin-top:14px;}
+#feed.open #compose.visible{display:flex;}
+.field{position:relative;flex-grow:1;height:50px;background-color:rgba(0,0,0,0.6);}
+.field::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background-color:#fafafa;transform-origin:0% 50%;}
+#chatInput{width:100%;height:50px;padding:0 14px;box-sizing:border-box;background-color:transparent;border:0;color:#fafafa;font-size:23px;}
+#send{width:50px;height:50px;display:flex;align-items:center;justify-content:center;background-color:#fcea00;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);transition:background-color 200ms ease;}
+#send svg{width:24px;height:24px;}
+.ftr{position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:10px;height:26px;}
+#status{font-size:17px;line-height:26px;color:#a6a6a6;white-space:nowrap;}
+#status.sent{color:#d9d9d9;}
+#status.warn{color:#fc8a3a;}
+#status.sent,#status.warn{animation:agFlick 100ms steps(1,end) both;}
+.hint{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:17px;color:#b3b3b3;white-space:nowrap;}
+.h-open{display:none;}
+#feed.open .h-open{display:flex;}
+#feed.open .h-pass{display:none;}
+
+@keyframes agFade{from{opacity:0;}to{opacity:1;}}
+@keyframes agLeft{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:translateX(0px);}}
+@keyframes agRight{from{opacity:0;transform:translateX(12px);}to{opacity:1;transform:translateX(0px);}}
+@keyframes agDrop{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0px);}}
+@keyframes agRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0px);}}
+@keyframes agFlick{0%{opacity:0;}25%{opacity:1;}50%{opacity:0;}75%{opacity:1;}100%{opacity:1;}}
+@keyframes agWipe{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@keyframes agDrawY{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+@keyframes lnIn{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:translateX(0px);}}
+@keyframes lnTick{0%{opacity:0;}4%{opacity:1;}8%{opacity:0;}12%{opacity:1;}75%{opacity:1;}100%{opacity:0;}}
+@keyframes bumpA{0%{color:#fcea00;transform:translateY(-4px);}100%{color:#fafafa;transform:translateY(0px);}}
+@keyframes bumpB{0%{color:#fcea00;transform:translateY(-4px);}100%{color:#fafafa;transform:translateY(0px);}}
+'''
+
+# Passive overlay only: the three-plane entrance (shade and dial, then content, then caps and keys),
+# the mission card's entrance and completion sweep, and the channel's entrance.
+passive = r'''
+body,div,span,svg,canvas,input,i,b{pointer-events:none;}
+.scrim{animation:agFade 600ms ease-out both;}
+#minimapBtn .disc{animation:agFade 400ms ease-out 40ms both;}
+#minimapBtn .ring{animation:dialIn 600ms cubic-bezier(0.16,1,0.3,1) 80ms both;}
+#terrain{animation:agFade 400ms ease-out 240ms both;}
+#bearing svg{animation:agFade 300ms ease-out 320ms both;}
+.cp{animation:agFlick 100ms steps(1,end) 400ms both;}
+.loc{animation:agLeft 300ms ease-out 120ms both;}
+#node{animation:agFlick 100ms steps(1,end) 200ms both;}
+.quick .action{animation:agLeft 300ms ease-out both;}
+.quick .action:nth-child(1){animation-delay:200ms;} .quick .action:nth-child(2){animation-delay:240ms;}
+.quick .action:nth-child(3){animation-delay:280ms;} .quick .action:nth-child(4){animation-delay:320ms;}
+#topRight .action{animation:agDrop 300ms ease-out both;}
+#go_shop{animation-delay:160ms !important;} #go_pull{animation-delay:200ms !important;} #go_events{animation-delay:240ms !important;}
+#go_boss{animation-delay:280ms !important;} #go_dungeon{animation-delay:320ms !important;} #go_radar{animation-delay:400ms !important;}
+.vr{animation:agDrawY 300ms ease-out 360ms both;transform-origin:50% 0%;}
+.cap{animation:agFlick 100ms steps(1,end) 560ms both;}
+.ptr{animation:agFade 300ms ease-out 640ms both,ptrOut 400ms ease-in 9000ms forwards;}
+#idle.visible{animation:agLeft 300ms ease-out 360ms both;}
+#mission.visible .plate{animation:agWipe 600ms cubic-bezier(0.16,1,0.3,1) both;transform-origin:0% 50%;}
+#mission.visible .tbar{animation:agDrawY 200ms ease-out 80ms both;}
+#mission.visible .mh{animation:agLeft 300ms ease-out 80ms both;}
+#mission.visible .mt{animation:agLeft 300ms ease-out 120ms both;}
+#mission.visible #target{animation:agFlick 100ms steps(1,end) 180ms both;}
+#mission.visible .mo{animation:agRise 300ms ease-out 200ms both;}
+#mission.visible .mbar{animation:agWipe 400ms ease-out 240ms both;transform-origin:0% 50%;}
+#mission.done .inv{animation:invFlash 3000ms ease both;}
+#mission.done #target,#mission.done #count,#mission.done #count.a,#mission.done #count.b{animation:inkFlash 3000ms ease both;}
+#mission.done #objective,#mission.done .kind{animation:ink2Flash 3000ms ease both;}
+#mission.done .tk{animation:ink3Flash 3000ms ease both;}
+#mission.done .mbar{animation:trackFlash 3000ms ease both;}
+#mission.done #fill{animation:fillFlash 3000ms ease both;}
+#mission.done .st{animation:stFlash 3000ms ease both;}
+#mission.done .sweep{animation:sweep 900ms cubic-bezier(0.16,1,0.3,1) 120ms both;}
+#feed.visible .fbg{animation:agWipe 300ms cubic-bezier(0.16,1,0.3,1) both;transform-origin:0% 50%;}
+#feed.visible .fedge{animation:agDrawY 200ms ease-out 60ms both;}
+#feed.visible #lines,#feed.visible .ftr{animation:agFade 200ms ease-out 120ms both;}
+@keyframes dialIn{from{opacity:0;transform:rotate(-40deg);}to{opacity:1;transform:rotate(0deg);}}
+@keyframes ptrOut{from{opacity:1;}to{opacity:0;}}
+@keyframes sweep{0%{opacity:1;transform:translateX(-110%);}85%{opacity:1;}100%{opacity:0;transform:translateX(240%);}}
+@keyframes invFlash{0%{opacity:0;}8%{opacity:1;}80%{opacity:1;}100%{opacity:0;}}
+@keyframes inkFlash{0%{color:#fafafa;}8%{color:#141414;}80%{color:#141414;}100%{color:#fafafa;}}
+@keyframes ink2Flash{0%{color:#d9d9d9;}8%{color:#484848;}80%{color:#484848;}100%{color:#d9d9d9;}}
+@keyframes ink3Flash{0%{color:#a6a6a6;}8%{color:#626262;}80%{color:#626262;}100%{color:#a6a6a6;}}
+@keyframes trackFlash{0%{background-color:rgba(255,255,255,0.18);}8%{background-color:rgba(20,20,20,0.14);}80%{background-color:rgba(20,20,20,0.14);}100%{background-color:rgba(255,255,255,0.18);}}
+@keyframes fillFlash{0%{background-color:#fcea00;}8%{background-color:#141414;}80%{background-color:#141414;}100%{background-color:#fcea00;}}
+@keyframes stFlash{0%{opacity:0;background-color:#141414;color:#fcea00;}10%{opacity:1;}80%{background-color:#141414;color:#fcea00;}100%{opacity:1;background-color:#fcea00;color:#141414;}}
+'''
+
+# Pointer screen only: input, hover, labels that wipe in beside the icons, and the compose bar.
+interactive = r'''
+body,div,span,svg,canvas,i,b{pointer-events:none;}
+.action,.tab,#mission,#minimapBtn,#chatInput{pointer-events:auto;cursor:pointer;}
+#chatInput{cursor:text;}
+.ic{transition:background-color 200ms ease;}
+.ic .hl{transition:transform 200ms ease;}
+.action:hover .ic{background-color:rgba(44,44,44,0.9);}
+.action:hover .ic .hl{transform:scaleX(1);}
+.lb{display:block;font-size:17px;line-height:22px;color:#d9d9d9;white-space:nowrap;text-shadow:0px 0px 4px rgba(0,0,0,0.85);transition:color 200ms ease;}
+.action:hover .lb{color:#fcea00;}
+.quick .lb{animation:agRight 300ms ease-out both;}
+#topRight .lb{animation:agDrop 300ms ease-out both;}
+.quick .action:nth-child(2) .lb{animation-delay:40ms;} .quick .action:nth-child(3) .lb{animation-delay:80ms;} .quick .action:nth-child(4) .lb{animation-delay:120ms;}
+#topRight #go_pull .lb{animation-delay:40ms;} #topRight #go_events .lb{animation-delay:80ms;} #topRight #go_boss .lb{animation-delay:120ms;}
+#topRight #go_dungeon .lb{animation-delay:160ms;} #topRight #go_radar .lb{animation-delay:200ms;}
+#minimapBtn{transition:box-shadow 200ms ease;}
+#minimapBtn:hover{box-shadow:0px 0px 0px 3px #fcea00,0px 0px 26px rgba(0,0,0,0.5);}
+#mission .plate{transition:opacity 200ms ease;}
+#mission:hover .plate{opacity:0.75;}
+#mission:hover #target{color:#fcea00;}
+#mission.done:hover #target{color:#141414;}
+.tab:hover{background-color:rgba(255,255,255,0.24);color:#fafafa;}
+.tab.active:hover{background-color:#fafafa;color:#141414;}
+#fold:hover{background-color:rgba(255,255,255,0.16);}
+#send:hover{background-color:#fff35c;}
+#send:active{background-color:#e9d800;}
+.ptr{animation:agFade 200ms ease-out both;}
+.t-pass{display:none;}
+.t-ptr{display:block;}
+#feed.open .fbg{animation:agWipe 300ms cubic-bezier(0.16,1,0.3,1) both;transform-origin:0% 50%;}
+#feed.open .fedge{animation:agDrawY 200ms ease-out 60ms both;background-color:#fcea00;}
+#feed.open #channel{animation:agFade 200ms ease-out 80ms both;}
+#feed.open #lines,#feed.open .ftr{animation:agFade 200ms ease-out 120ms both;}
+#feed.open .tab{animation:agFlick 100ms steps(1,end) both;}
+#feed.open #channel1{animation-delay:40ms;} #feed.open #channel2{animation-delay:80ms;} #feed.open #channel3{animation-delay:120ms;} #feed.open #channel4{animation-delay:160ms;}
+#feed.open .field::after{animation:agWipe 300ms ease-out 200ms both;}
+#feed.open #send{animation:agFlick 100ms steps(1,end) 260ms both;}
+'''
+
+out = ('<!DOCTYPE html><html><head><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"></head><body>'
+       + body + '</body><style>' + common + '/*MODE*/</style></html>')
+assert not any(x in out for x in ('ENDFIELD', 'RESERVED', '霜穹', '-4280', '裂隙侵蚀', '冰核巨构', '>68%<', '04:32', 'ref18', 'data-screen='))
+out = palette(out)
+tracking = out.replace('/*MODE*/', passive)
+assert 'pointer-events:none' in tracking and 'pointer-events:auto' not in tracking
+(p / 'tracking.html').write_text(tracking, encoding='utf8')
+pointer = out.replace('/*MODE*/', interactive).replace('</head>', '<meta name="aui-mouse-events" content="intercept"></head>', 1)
+(p / 'interaction.html').write_text(pointer, encoding='utf8')

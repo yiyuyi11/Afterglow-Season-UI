@@ -1,77 +1,74 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"><meta name="aui-mouse-events" content="intercept"></head>
 <body>
-<div id="quests" class="full"><img class="mission-bg" src="gloam.jpg">
-  <svg style="image-rendering:high-quality;position:absolute;top:72px;left:37.5%;width:25%;height:48px;transform-origin:50% 50%;transform:scale(4);pointer-events:none;opacity:0.2;" viewBox="0 0 1200 100" preserveAspectRatio="none" fill="none"><path d="M0,78 C180,42 360,88 580,50 C780,14 980,72 1200,32" stroke="#ffffff" data-design-width="0.8" stroke-width="1.3" opacity="0.615385"/><path d="M0,90 C210,55 390,96 610,60 C820,26 1010,80 1200,46" stroke="#ffffff" data-design-width="0.6" stroke-width="1.3" opacity="0.461538"/></svg>
-  <div class="header flex">
-    <div class="flex agTitle"><div class="agBackIcon" id="questBack"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 3.5 L6 10 L12.5 16.5" stroke="#191919" stroke-width="2"/></svg></div><div class="section">任务</div><div class="agCrumb">//  TERMINAL  /  MISSION</div></div>
-    <div class="center flex"><div class="key">Q</div>
-      <div id="cat0" class="cat"><span class="circle">ALL</span></div>
-<div id="cat1" class="cat"><span class="char">主</span></div>
-<div id="cat2" class="cat"><span class="char">季</span></div>
-<div id="cat3" class="cat"><span class="char">副</span></div>
-<div id="cat4" class="cat"><span class="char">事</span></div>
-      <div class="key">E</div>
-    </div>
-    <div class="tools flex"><div id="shop" class="link">采购中心  F6</div><div class="close" id="exit">×</div></div>
+<div id="quests" class="full">
+  <div class="mq-scene"><img class="mq-bg" src="gloam.jpg"><i class="mq-veil"></i></div>
+  <div class="mq-top">
+    <div class="mq-back" id="questBack"><svg class="ic-l" viewBox="0 0 20 20" fill="none"><path d="M12.5 3.5 L6 10 L12.5 16.5" stroke="#fafafa" stroke-width="2"/></svg><svg class="ic-d" viewBox="0 0 20 20" fill="none"><path d="M12.5 3.5 L6 10 L12.5 16.5" stroke="#191919" stroke-width="2"/></svg></div>
+    <div class="mq-title">任务</div><div class="mq-crumb"><span class="sl">//</span>TERMINAL / <b>MISSION</b></div><span class="grow"></span>
+    <div class="mq-sea"><span class="code" id="sCode">S01</span><span id="sName">赛季协议</span><span class="timer u0" id="sTimer"><i></i><span id="sLeft">—</span></span></div>
+    <div class="mq-cap"><span class="val" id="qpts">—</span><span class="ico"><i></i></span></div>
+    <div class="mq-shop" id="shop">采购中心</div>
+    <div class="mq-close" id="exit"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <i class="mq-line"></i>
   </div>
-  <div class="wrap">
-    <div class="list">
-      <div style="position:relative;height:770px;overflow:hidden"><div id="missionRowsBar" style="position:absolute;right:0;top:0;width:4px;height:0;background-color:#aaa;pointer-events:none"></div><div id="missionRows" style="position:absolute;top:0;width:100%"><div class="slot" id="slot0">
-        <div id="group0" class="group flex"><span id="groupname0"></span><span class="grow"></span><span class="lime" id="phase0"></span></div>
-        <div id="item0" class="card flex">
-          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#141414" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#fcea00"/></svg></div></div>
-          <div class="copy"><div class="name" id="name0"></div><div class="zone" id="zone0"></div></div>
-          <div class="limit flex" id="limit0"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
-        </div></div>
-<div class="slot" id="slot1">
-        <div id="group1" class="group flex"><span id="groupname1"></span><span class="grow"></span><span class="lime" id="phase1"></span></div>
-        <div id="item1" class="card flex">
-          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#141414" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#fcea00"/></svg></div></div>
-          <div class="copy"><div class="name" id="name1"></div><div class="zone" id="zone1"></div></div>
-          <div class="limit flex" id="limit1"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
-        </div></div>
-<div class="slot" id="slot2">
-        <div id="group2" class="group flex"><span id="groupname2"></span><span class="grow"></span><span class="lime" id="phase2"></span></div>
-        <div id="item2" class="card flex">
-          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#141414" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#fcea00"/></svg></div></div>
-          <div class="copy"><div class="name" id="name2"></div><div class="zone" id="zone2"></div></div>
-          <div class="limit flex" id="limit2"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
-        </div></div>
-<div class="slot" id="slot3">
-        <div id="group3" class="group flex"><span id="groupname3"></span><span class="grow"></span><span class="lime" id="phase3"></span></div>
-        <div id="item3" class="card flex">
-          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#141414" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#fcea00"/></svg></div></div>
-          <div class="copy"><div class="name" id="name3"></div><div class="zone" id="zone3"></div></div>
-          <div class="limit flex" id="limit3"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
-        </div></div>
-<div class="slot" id="slot4">
-        <div id="group4" class="group flex"><span id="groupname4"></span><span class="grow"></span><span class="lime" id="phase4"></span></div>
-        <div id="item4" class="card flex">
-          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#141414" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#fcea00"/></svg></div></div>
-          <div class="copy"><div class="name" id="name4"></div><div class="zone" id="zone4"></div></div>
-          <div class="limit flex" id="limit4"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
-        </div></div>
-        <div class="slot" id="slot5">
-        <div id="group5" class="group flex"><span id="groupname5"></span><span class="grow"></span><span class="lime" id="phase5"></span></div>
-        <div id="item5" class="card flex">
-          <div class="emblem"><div class="normalBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="rgba(255,255,255,0.22)" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#9aa2ac"/></svg></div><div class="chosenBadge"><svg style="width:52px;height:48px;pointer-events:none;" viewBox="0 0 28 26" fill="none"><polygon points="3,3 25,3 14,23" fill="#141414" opacity="0.65"/><circle cx="14" cy="10" r="2.2" fill="#fcea00"/></svg></div></div>
-          <div class="copy"><div class="name" id="name5"></div><div class="zone" id="zone5"></div></div>
-          <div class="limit flex" id="limit5"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#15181b" stroke-width="2"/></svg><span>限时</span></div><div class="hatch"><svg style="width:44px;height:22px;pointer-events:none;" viewBox="0 0 44 22" fill="none"><path d="M1 21 L10 1 M9 21 L18 1 M17 21 L26 1 M25 21 L34 1 M33 21 L42 1" stroke="#858990" stroke-width="1.5"/></svg></div>
-        </div></div>
-        </div></div><div id="empty" class="off">此分类暂无任务</div>
+  <div class="mq-tabs"><span class="key">Q</span>
+    <div id="cat0" class="cat"><span>全部</span><span class="n" id="count0">0</span><span class="go"><i></i></span></div>
+    <div id="cat1" class="cat"><i class="tc"></i><span>主线</span><span class="n" id="count1">0</span><span class="go"><i></i></span></div>
+    <div id="cat2" class="cat"><i class="tc"></i><span>赛季</span><span class="n" id="count2">0</span><span class="go"><i></i></span></div>
+    <div id="cat3" class="cat"><i class="tc"></i><span>副本</span><span class="n" id="count3">0</span><span class="go"><i></i></span></div>
+    <div id="cat4" class="cat"><i class="tc"></i><span>事件</span><span class="n" id="count4">0</span><span class="go"><i></i></span></div>
+    <span class="grow"></span><span class="key">E</span>
+  </div>
+  <div class="mq-win" id="missionWin"><div id="missionRowsBar"></div><div id="missionRows" class="rows">
+<div class="slot" id="slot0"><div id="group0" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname0"></span><span class="grow"></span><span class="gc" id="phase0"></span></span></div><div id="item0" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name0"></span><span class="zone" id="zone0"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit0"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot1"><div id="group1" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname1"></span><span class="grow"></span><span class="gc" id="phase1"></span></span></div><div id="item1" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name1"></span><span class="zone" id="zone1"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit1"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot2"><div id="group2" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname2"></span><span class="grow"></span><span class="gc" id="phase2"></span></span></div><div id="item2" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name2"></span><span class="zone" id="zone2"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit2"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot3"><div id="group3" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname3"></span><span class="grow"></span><span class="gc" id="phase3"></span></span></div><div id="item3" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name3"></span><span class="zone" id="zone3"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit3"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot4"><div id="group4" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname4"></span><span class="grow"></span><span class="gc" id="phase4"></span></span></div><div id="item4" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name4"></span><span class="zone" id="zone4"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit4"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot5"><div id="group5" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname5"></span><span class="grow"></span><span class="gc" id="phase5"></span></span></div><div id="item5" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name5"></span><span class="zone" id="zone5"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit5"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot6"><div id="group6" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname6"></span><span class="grow"></span><span class="gc" id="phase6"></span></span></div><div id="item6" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name6"></span><span class="zone" id="zone6"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit6"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot7"><div id="group7" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname7"></span><span class="grow"></span><span class="gc" id="phase7"></span></span></div><div id="item7" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name7"></span><span class="zone" id="zone7"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit7"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot8"><div id="group8" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname8"></span><span class="grow"></span><span class="gc" id="phase8"></span></span></div><div id="item8" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name8"></span><span class="zone" id="zone8"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit8"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+<div class="slot" id="slot9"><div id="group9" class="group flex"><span class="gl"><span class="gen g-run">IN PROGRESS</span><span class="gen g-fin">COMPLETED</span><i class="tk"></i></span><span class="gb"><span id="groupname9"></span><span class="grow"></span><span class="gc" id="phase9"></span></span></div><div id="item9" class="card flex"><i class="fill"></i><i class="bar"></i><span class="pri"><b class="p3">!!!</b><b class="p1">!</b><b class="pk"><i></i></b></span><span class="copy"><span class="name" id="name9"></span><span class="zone" id="zone9"></span></span><span class="trk"><i></i>追踪中</span><span class="limit off" id="limit9"></span><span class="tag nolim">无时限</span><span class="tag fin">已入账</span><span class="arr"><i></i></span></div></div>
+  </div></div>
+  <div class="mq-log"><div class="lh"><span class="lb">SEASON LOG</span><span class="grow"></span><span class="lc">已完成 <b id="logDone">0</b> <span id="logAll">/ 0</span></span></div><div class="prog"><i id="logFill"><b></b></i></div><div class="ln" id="logNote"></div></div>
+  <div id="empty" class="off">
+    <div class="mq-ghost">STANDBY</div>
+    <div class="ph"><div class="gb"><span>进行中</span><span class="grow"></span><span class="gc">00</span></div><i></i><i></i><i></i></div>
+    <div class="er">
+      <div class="meta"><span class="reg"><i></i><i></i><i></i></span><span class="crumb"><span class="sl">//</span>MISSION · <b>NO DATA</b></span></div>
+      <div class="et"><span class="spin"></span><span id="emptyTitle">此分类暂无任务</span></div>
+      <div class="ew" id="emptyWhy"></div>
+      <div class="ea"><div class="act alt off" id="sample"><span>查看离线样稿</span><span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 H15 M10 5 L15 10 L10 15" stroke="#fafafa" stroke-width="1.8"/></svg></span></div></div>
     </div>
-    <div class="detail" id="detail">
-      <div class="intro"><div class="mission-label"><b>//</b>　MISSION　 /　 FIELD REPORT</div><div id="qtitle"></div><div id="location" class="flex"><svg style="width:28px;height:28px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#fcea00" stroke-width="2"/><path d="M12 0 V8 M12 16 V24 M0 12 H8 M16 12 H24" stroke="#fcea00" stroke-width="2"/></svg><span id="zoneName"></span></div><div id="description"></div>
-        <div class="objective flex"><svg style="width:22px;height:22px;pointer-events:none;" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" stroke="#c7c9ca" stroke-width="2"/></svg><div id="objective"></div></div>
-      </div>
-      <div class="bottom">
-        <div id="timer" class="timer flex"><svg style="width:24px;height:24px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#fcea00" stroke-width="2"/><path d="M12 5 V12 L17 15" stroke="#fcea00" stroke-width="2"/></svg><span id="remaining"></span></div>
-        <div class="caption">任务奖励</div>
-        <div class="prizes flex">
-          <div class="prize" id="prize0"><span id="pname0"></span><div class="coin"></div><span class="amount" id="amount0"></span></div><div class="prize" id="prize1"><span id="pname1"></span><div class="coin"></div><span class="amount" id="amount1"></span></div>
+  </div>
+  <div class="detail" id="detail">
+    <div class="mq-ghost gi" id="ghost">M-01</div><div class="mq-ghost gw">COMPLETE</div>
+    <div class="mq-read">
+      <div class="meta"><span class="reg"><i></i><i></i><i></i></span><span class="crumb"><span class="sl">//</span>MISSION <b id="qno">M-01</b> · <span id="qkind">SEASON</span></span><span class="off" id="qlim">限时</span><span class="tag ok fin">已完成</span><span class="tag mk">追踪中</span></div>
+      <div class="en" id="qen"></div>
+      <div class="ttl"><span class="rv"><b></b><span id="qtitle"></span></span></div>
+      <div class="cele"><i class="fill"></i><div class="ct"><div><div class="cn">任务完成</div><div class="cen">MISSION COMPLETE</div></div><span class="grow"></span><div class="when"><div>奖励已计入协议积分</div><div>赛季中枢账本已记录</div></div></div><i class="tx"></i></div>
+      <div class="loc" id="location"><i class="zone"></i><span id="zoneName"></span><i class="sep"></i><span class="xy" id="qwhere"></span></div>
+      <div class="dsc" id="description"></div>
+      <div class="oh"><span class="crumb"><span class="sl">//</span>OBJECTIVES</span><span class="cn">任务目标</span><span class="grow"></span><span class="cnt"><b id="objDone">0</b> / <span id="objAll">0</span></span></div>
+      <div class="objs" id="objective"></div>
+      <div class="off" id="tipBox"><span id="qtip"></span></div>
+    </div>
+    <div class="mq-seal"><i class="ring"></i><span class="s-cn">已入账</span><span class="s-en">CREDITED</span></div>
+    <div class="mq-due"><div class="kv"><span class="k" id="dueKey">截止</span><span class="v" id="qdue"></span></div><div id="timer" class="off"><i></i><span id="remaining"></span></div><span class="dn" id="qnote"></span></div>
+    <div class="mq-rail">
+      <div class="rh"><span class="lb">MISSION DATA</span><span class="grow"></span><span class="qid" id="qid"></span></div>
+      <div class="spec"><div><span class="k" id="sk0"></span><span class="v" id="sv0"></span></div><div><span class="k" id="sk1"></span><span class="v" id="sv1"></span></div><div><span class="k" id="sk2"></span><span class="v" id="sv2"></span></div><div><span class="k" id="sk3"></span><span class="v" id="sv3"></span></div></div>
+      <div class="rw">
+        <div class="sec"><i class="bar"></i><div class="en">REWARDS</div><div class="cn">任务奖励</div></div>
+        <div class="cells"><div class="off" id="prize0"><i class="rar"></i><span class="art"><i class="ic"><i></i><i></i></i></span><i class="edge"></i><span class="q" id="amount0"></span><span class="got"><i></i></span><span class="nm" id="pname0"></span></div><div class="off" id="prize1"><i class="rar"></i><span class="art"><i class="ic"><i></i><i></i></i></span><i class="edge"></i><span class="q" id="amount1"></span><span class="got"><i></i></span><span class="nm" id="pname1"></span></div><div class="off" id="prize2"><i class="rar"></i><span class="art"><i class="ic"><i></i><i></i></i></span><i class="edge"></i><span class="q" id="amount2"></span><span class="got"><i></i></span><span class="nm" id="pname2"></span></div><div class="off" id="prize3"><i class="rar"></i><span class="art"><i class="ic"><i></i><i></i></i></span><i class="edge"></i><span class="q" id="amount3"></span><span class="got"><i></i></span><span class="nm" id="pname3"></span></div></div>
+        <div class="off" id="gains"><span class="gk">协议积分</span><span class="gv"><span id="gainFrom"></span><i class="to"></i><b id="gainTo"></b></span><span class="grow"></span><span class="tag gain" id="gainPlus"></span></div>
+        <div class="acts">
+          <div class="act alt" id="suite"><span>终端雷达</span><span class="stamp"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="#fafafa" stroke-width="1.6"/><path d="M10 10 L15.5 4.5" stroke="#fafafa" stroke-width="1.6"/><circle cx="10" cy="10" r="2" fill="#fafafa"/></svg></span></div>
+          <div class="track flex" id="track"><i class="glint"></i><i class="sweep"></i><span class="key">F</span><span id="trackText">开始追踪</span><span class="stamp"><svg class="st-off" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="5.5" stroke="#fafafa" stroke-width="1.8"/><path d="M10 1 V5 M10 15 V19 M1 10 H5 M15 10 H19" stroke="#fafafa" stroke-width="1.8"/></svg><svg class="st-on" viewBox="0 0 20 20" fill="none"><path d="M4 10.5 L8.5 15 L16 5.5" stroke="#191919" stroke-width="2.2"/></svg></span></div>
         </div>
-        <div class="actions flex"><div class="grow"></div><div id="track" class="track flex"><div style="height:2px;width:40px;background-color:#8c9295;"></div><span id="trackText"></span><div class="normalBadge"><svg style="width:30px;height:30px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15181b" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#15181b"/></svg></div><div class="chosenBadge"><svg style="width:30px;height:30px;pointer-events:none;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ffffff" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#ffffff"/></svg></div></div></div>
       </div>
     </div>
   </div>
@@ -119,67 +116,25 @@
     <div class="off" id="sold">本期未开放此货架</div>
   </div>
 </div>
-<div class="foot flex" id="terminalFoot"><span class="link" id="suite">终端雷达</span><span class="link" id="sample"></span><span class="link" id="refresh">同步</span><span id="notice"></span></div>
+<div class="foot flex" id="terminalFoot"><i class="fl"></i><span class="hint"><span class="key">Esc</span>返回终端</span><span class="hint"><span class="key">Q</span><span class="key">E</span>切换分类</span><span class="hint"><span class="key ar"><i></i></span><span class="key ar dn"><i></i></span>选择任务</span><span class="hint"><span class="key">F</span>追踪任务</span><span class="grow"></span><span class="link" id="refresh">同步</span><span id="notice"></span></div>
 <div id="sourceStage" class="off"></div><div id="sourceFx" class="off"></div></body>
 <style>
 html,body,.full{margin:0;width:100%;height:100%;overflow:hidden;}
 body{font-family:"Microsoft YaHei UI","Bahnschrift",default,sans-serif;font-size:28px;color:#f0f2f5;background-color:transparent;}
 svg,canvas,img{image-rendering:high-quality;}
 .full{position:relative;}
-#quests{background-color:#15191e;background:linear-gradient(180deg,#1b1e23 0%,#141619 52%,#0e1013 100%);}
 .flex{display:flex;flex-direction:row;align-items:center;}
 .grow{flex-grow:1;}
-.header{height:110px;padding:0 64px;border-bottom:2px solid rgba(255,255,255,0.15);justify-content:space-between;animation:headDrop 340ms cubic-bezier(0.16,1,0.3,1) both;}
 .section{font-size:32px;font-weight:bold;}
-.muted,.zone,.key{color:#a1a6ae;}
-.center,.tools,.pills{gap:24px;}
-.center{position:absolute;left:50%;margin-left:-396px;top:0;height:110px;}
+.muted,.key{color:#a1a6ae;}
+.pills{gap:24px;}
 .key{font-size:22px;border:2px solid #5e646b;padding:4px 12px;border-radius:4px;}
-.cat,.close,.circle,.emblem,.frame,.diamond,.prize,.pbody{display:flex;align-items:center;justify-content:center;}
-.cat{height:110px;width:106px;color:#aaafb4;cursor:pointer;font-size:26px;font-weight:bold;}
-.circle{border:2px solid #747980;width:54px;height:54px;border-radius:30px;font-size:21px;}
-.cat.on{color:#14171a;background-color:#fcea00;}
-.cat.on .circle{color:#fcea00;background-color:#14171a;border-color:#14171a;}
+.close,.frame,.diamond,.pbody{display:flex;align-items:center;justify-content:center;}
 .close{width:54px;height:54px;background-color:white;border-radius:28px;color:#171a1e;font-weight:bold;font-size:36px;cursor:pointer;}
 .link{font-size:24px;cursor:pointer;color:#b6bfc6;padding:10px 12px;}
-.link:hover,.lime,#location{color:#fcea00;}
-.close:hover,.track:hover{background-color:#fcea00;color:#14171a;}
-.wrap,.market{position:absolute;top:150px;bottom:48px;width:85%;max-width:2176px;left:7.5%;display:flex;flex-direction:row;gap:64px;}
-.list{width:31.3%;height:100%;overflow-y:auto;animation:leftIn 420ms cubic-bezier(0.16,1,0.3,1) both;}
-.slot{margin-bottom:16px;animation:leftIn 380ms cubic-bezier(0.16,1,0.3,1) both;}
-#slot0{animation-delay:40ms;}#slot1{animation-delay:90ms;}#slot2{animation-delay:140ms;}#slot3{animation-delay:190ms;}#slot4{animation-delay:240ms;}
-.group{font-size:24px;color:#c9cdd2;margin:16px 0 12px 0;font-weight:bold;}
-.card{position:relative;overflow:hidden;height:132px;border-radius:6px;background-color:rgba(28,30,34,0.86);border:2px solid #393d43;cursor:pointer;transition:border-color 150ms ease,transform 160ms cubic-bezier(0.16,1,0.3,1);}
-.card:hover{border-color:#7f848a;transform:translateX(4px);}
-.emblem{width:110px;height:132px;position:relative;border-left:6px solid #c5f028;}
-.card.selected{background-color:#292d31;background:linear-gradient(90deg,#455327,#2c2f34 32%,#22252a);border-color:#acaeb1;}
-.selected .emblem{background-color:#a2c82d;background:linear-gradient(90deg,#d5ff2e,rgba(162,209,28,0.62) 68%,transparent);border-left:0;}
-.glyph{font-size:46px;color:#575d62;}.selected .glyph{color:#354017;}
-.eye{position:absolute;top:58px;left:52px;width:8px;height:8px;border-radius:5px;background-color:#9aa2ac;}
-.selected .eye{background-color:#fcea00;}
-.name{font-size:28px;font-weight:bold;}.zone{font-size:23px;margin-top:6px;}
-.limit{position:absolute;right:0;top:0;background-color:#fcea00;color:#15181b;font-size:20px;padding:4px 15px;border-bottom-left-radius:6px;}
-.hatch{position:absolute;bottom:10px;right:16px;letter-spacing:-2px;color:#717479;font-size:20px;}
-.detail{width:65.5%;height:100%;position:relative;animation:rise 440ms cubic-bezier(0.16,1,0.3,1) 70ms both;}
-.intro{padding-top:12px;}
-#qtitle{font-size:48px;font-weight:bold;letter-spacing:2px;}
-#location{font-size:28px;font-weight:bold;margin-top:12px;}
-#description{font-size:28px;color:#cdd1d5;margin:24px 0 30px 0;line-height:46px;max-width:1344px;}
-.objective{padding:21px 32px;background-color:rgba(0,0,0,0.45);color:#ebeced;line-height:40px;white-space:pre-wrap;}
-.bottom{position:absolute;bottom:0;left:0;width:100%;animation:rise 420ms cubic-bezier(0.16,1,0.3,1) 170ms both;}
-.timer{padding:12px 26px;border-left:4px solid #fcea00;color:#fcea00;background-color:rgba(107,93,0,0.45);font-size:24px;}
-.caption{color:#a5abb2;font-size:24px;margin:24px 0 15px 0;}
-.prizes{gap:24px;padding:20px 32px;border-left:2px solid #72767a;background:linear-gradient(90deg,#2a2c30,transparent);}
-.prize{width:126px;height:126px;background-color:#23262c;border:2px solid #4c5156;color:#bdc3c9;font-size:20px;flex-direction:column;gap:6px;border-radius:4px;}
-.coin{width:44px;height:44px;border-radius:26px;border:2px solid #bcc837;background-color:#404629;}
-.amount{font-size:24px;font-weight:bold;color:white;}
-.actions{margin-top:38px;}
-.track{background-color:#f5f7fa;color:#14171a;border-radius:48px;padding:20px 62px;font-size:28px;font-weight:bold;cursor:pointer;}
-.tracked{background-color:#383a3d;color:#fff;}
-.foot{position:fixed;bottom:26px;left:7.5%;gap:12px;font-size:22px;color:#fcea00;background-color:rgba(21,25,29,0.93);border-radius:5px;}
-#notice{padding-right:16px;}
-#paging{justify-content:center;gap:20px;}
-#empty{color:#bac1c6;margin-top:40px;}
+.link:hover,.lime{color:#fcea00;}
+.close:hover{background-color:#fcea00;color:#14171a;}
+.market{position:absolute;top:150px;bottom:48px;width:85%;max-width:2176px;left:7.5%;display:flex;flex-direction:row;gap:64px;}
 #store{background-color:#ccd1d7;background:linear-gradient(180deg,#d7dbe0,#c6cbd2);}
 .tape{position:absolute;background-color:#fcea00;opacity:0.7;}
 .t1{width:130%;height:20px;left:-10%;top:36%;transform:rotate(-12deg);}
@@ -220,10 +175,6 @@ svg,canvas,img{image-rendering:high-quality;}
 @keyframes cardPop{from{opacity:0;transform:translateY(32px) scale(0.96);}to{opacity:1;transform:translateY(0px) scale(1);}}
 @keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0px);}}
 @keyframes leftIn{from{opacity:0;transform:translateX(-28px);}to{opacity:1;transform:translateX(0px);}}
-.selected .normalBadge,.tracked .normalBadge,.chosenBadge{display:none;}
-.selected .chosenBadge,.tracked .chosenBadge{display:flex;}
-#location,.limit,.timer{gap:12px;}
-.track,.objective{gap:22px;}
 
 .ufnav{position:fixed;top:0;left:0;width:100%;height:78px;background-color:#0d0f12;border-bottom:2px solid #282c32;font-size:22px;justify-content:space-between;}
 .ufnav .ur{gap:8px;margin:0 28px;}
@@ -350,17 +301,9 @@ svg,canvas,img{image-rendering:high-quality;}
   
 /* Shared signal and shape roles from design/system/afterglow.css. */
 @font-face{font-family:AGTech;src:url("spacegrotesk-medium.ttf")}
-#quests{background:linear-gradient(112deg,#191919 0%,#141414 62%,#232323 100%)}
 #store{background:linear-gradient(120deg,#e6e6e6 0%,#fafafa 64%,#e6e6e6 100%)}
-.card,.shelf,.product,.prize,.foot{border-radius:0}
-.card{border:0;border-left:5px solid #626262;background-color:#282828}
-.card.selected{background:linear-gradient(90deg,#ffffff,#f2f2f2);color:#141414;border-left:5px solid #fcea00}
-.card.selected .name,.card.selected .zone{color:#191919}
-.selected .emblem{background:linear-gradient(90deg,#fcea00,#fcea00);border-left:0}
-.group,.caption{letter-spacing:2px;margin-top:24px;margin-bottom:12px}
-.objective,.prizes{border-left:4px solid #fcea00;background:linear-gradient(90deg,#282828,#191919)}
-.cat.on,.selected .eye,.new{background-color:#fcea00;color:#141414}
-.timer{border-left:0;border-radius:30px;background-color:#213932;color:#69e2ac;font-family:AGTech}
+.shelf,.product{border-radius:0}
+.new{background-color:#fcea00;color:#141414}
 .key{border-radius:2px;background-color:#fafafa;color:#191919;border:0;font-family:AGTech}
 .shophead{background-color:#191919}
 .pill{border:0;border-radius:30px;background-color:#383838}
@@ -370,27 +313,6 @@ svg,canvas,img{image-rendering:high-quality;}
 .priceval{font-family:AGTech}
 .buy{border-radius:40px;background-color:#fafafa;color:#141414}
 .buy:hover,.pill:hover,.shelf:hover{background-color:#fcea00;color:#141414}
-.track{border-radius:45px;background-color:#fafafa;color:#141414}
-.track:hover{background-color:#fcea00;color:#141414}
-.track.tracked{background-color:#383838;color:#fafafa}
-/* Editorial layout. Mission list, reading column and actions share a baseline. */
-#quests .wrap{left:2%;width:96%;max-width:2460px;top:160px;bottom:102px;gap:3%}
-#quests .list{width:31%}
-#quests .detail{width:66%}
-#quests .intro{width:55%;padding:18px 12px 0 12px}
-#quests .bottom{left:59%;width:41%;bottom:30px;padding-left:30px;border-left:1px solid #515158}
-#quests .prizes{padding:16px 0;gap:10px;background-color:transparent;border-left:0}
-#quests .prize{background:linear-gradient(180deg,#fafafa 60%,#ffe969 100%);color:#141414;border:0;width:126px;height:144px}
-#quests .amount{color:#141414}
-#quests .coin{background-color:#fcea00;border:8px solid #191919;border-radius:0;transform:rotate(45deg);width:32px;height:32px}
-#quests .timer{padding:10px 22px;font-size:24px}
-#qtitle{font-size:60px;line-height:78px;margin-top:18px}
-#description{margin:34px 0 52px 0;line-height:44px;font-size:26px}
-#quests .objective{padding:22px 20px;background:linear-gradient(90deg,rgba(255,255,255,.09),rgba(255,255,255,.01));font-size:26px}
-#quests .track{padding:18px 42px}
-#quests .mission-bg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;object-fit:cover;opacity:.18;animation:ag-arrive 800ms ease-out both}
-@keyframes ag-arrive{from{opacity:0;transform:scale(1.025)}to{opacity:.18;transform:scale(1)}}
-#quests .caption{color:#fafafa}
 #store .shelves{border:0;border-radius:0;background-color:#fafafa}
 #store .silver{background:linear-gradient(180deg,#fdfdfd,#f7f7f7 65%,#e0ded6);color:#141414}
 #store .silver .buy{background-color:#fcea00}
@@ -400,9 +322,6 @@ svg,canvas,img{image-rendering:high-quality;}
 #store .ptop{letter-spacing:2px}
 #store .priceval{font-weight:bold}
 #store .product{border-radius:0}
-#quests .mission-label{font-family:AGTech;letter-spacing:3px;color:#c5c5c5;font-size:20px;margin-bottom:18px}
-#quests .mission-label b{color:#fcea00}
-#quests .actions{justify-content:flex-end}
 /* Shared field panels use the same 2560-wide viewport as the mission terminal. */
 .agBox{display:flex;align-items:center;box-sizing:border-box}
 .agTap{cursor:pointer}
@@ -412,43 +331,519 @@ svg,canvas,img{image-rendering:high-quality;}
 .agEnter{animation:rise 240ms ease-out both}
 #store .silver .buy{color:#191919}
 @font-face{font-family:AGLabel;src:url("archivoexpanded-medium.ttf")}
-.agTitle{gap:24px}
 .agBackIcon{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:32px;background-color:#fafafa;border:1px solid #cdcdcd;cursor:pointer}
 .agBackIcon svg{width:28px;height:28px;pointer-events:none}
 .agBackIcon:hover,#agBack:hover .agBackIcon{background-color:#fcea00}
 #agBack:hover{border:0}
-.agCrumb{font-family:AGLabel;letter-spacing:2px;font-size:17px;color:#bebebe}
-#quests .header{padding:0 46px;background-color:rgba(16,16,16,.75)}
-#quests .section{font-size:40px}
-#quests .close{border-radius:0;background-color:#383838;color:#fafafa}
-#quests .close:hover{background-color:#fcea00;color:#191919}
-#terminalFoot{left:2%;bottom:2%;background-color:transparent;border-radius:0}
-#terminalFoot .link{font-size:22px;padding:10px 20px;border-left:2px solid #797979}
-#terminalFoot .link:hover{background-color:#303030}
 .agScope{animation:efRadarPitch 480ms cubic-bezier(.16,1,.3,1) both}
 .agBox.agTap{transition:opacity 160ms ease}
-#quests .slot{height:154px;margin:0;animation:none} #quests .slot .group{height:32px;line-height:32px;margin:0;font-size:19px} #quests .slot .card{height:114px} #quests .list{overflow:hidden}@keyframes eventReveal{from{transform:scale(1.035);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes eventReveal{from{transform:scale(1.035);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes eventCard{from{transform:translateX(34px);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes eventTitle{from{transform:translateY(15px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes eventPick{from{transform:translateX(-10px)}to{transform:translateX(0)}}
 @keyframes eventExit{from{opacity:1}to{opacity:0}}
-/* Design pass. Calms the draft's lime-green card bars and adds the state motion the design uses:
-   a signal block sweeps a newly selected card, the active category flicks, the close glyph turns on
-   hover. Java only swaps "card flex" / "card flex selected" and "cat" / "cat on", so every effect
-   hangs off those classes. */
-.emblem { border-left-color:#484848 }
-.selected .glyph { color:#141414 }
-#quests .card { transition:background-color 200ms ease,border-color 200ms ease,transform 160ms cubic-bezier(0.16,1,0.3,1) }
-#quests .card.selected::after { content:"";position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fcea00;pointer-events:none;
-  animation:agCover 360ms cubic-bezier(1,0,0.7,1) both }
-#quests .card.selected .name { animation:agFlick 100ms steps(1,end) 180ms both }
-#quests .cat { transition:background-color 200ms ease,color 200ms ease }
-#quests .cat.on { animation:agFlick 100ms steps(1,end) both }
-#quests .cat.on .circle { border-color:#161616 }
-#quests .close { transition:background-color 200ms ease,transform 300ms ease }
-#quests .close:hover { transform:rotate(90deg) }
-#quests .track { transition:background-color 200ms ease,color 200ms ease }
-@keyframes agCover{0%{opacity:1;transform:translateX(-101%)}45%{opacity:1;transform:translateX(0%)}55%{opacity:1;transform:translateX(0%)}99%{opacity:1;transform:translateX(101%)}100%{opacity:0;transform:translateX(101%)}}
-@keyframes agFlick{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
+/* ═════════ MISSION · 任务页 ═════════
+   设计稿 design/panels/mission.html（1920 画布）按 4/3 落到本页的 2560 视口。三个平面：背景（星球、遮罩、镂空巨字）
+   → 内容（分类、列表、阅读列）→ 前景（奖励、行动）。Java 只改文字与类名：
+   slotN = slot | slot head | off；itemN = card flex c-<类别> u<0-3> [done] [tracked] [selected]（u = 倒计时档：无时限 / 充裕 / 三天内 / 一天内）；
+   detail = detail p0|p1|p2 c-<类别> [done] [tracked]：p0 是开页入场，换选中项在 p1、p2 之间切换，关键帧名随之改变，阅读列擦入重播；
+   missionRows = rows | rows k1 | rows k2：换分类时列表错开重播。关键帧一律 mq 前缀，AUI 的关键帧表全局共享，不与其他页面同名。 */
+@font-face{font-family:AGDisplay;src:url("archivoexpanded-bold.ttf")}
+#quests *,#terminalFoot *{box-sizing:border-box}
+#quests{background-color:#141414;color:#fafafa;font-size:24px;line-height:1.5}
+#quests .off{display:none !important}
+/* 背景平面：星球 + 两层压暗（左侧阅读区实底、上下压暗）+ 镂空巨字 */
+#quests .mq-scene{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+#quests .mq-bg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;animation:mqBg 900ms ease-out both}
+#quests .mq-veil{position:absolute;left:0;top:0;width:100%;height:100%;background-image:linear-gradient(90deg,#141414 0%,#141414 32%,rgba(20,20,20,0.9) 44%,rgba(20,20,20,0.45) 76%,rgba(20,20,20,0.6) 100%),linear-gradient(180deg,rgba(20,20,20,0.96) 0%,rgba(20,20,20,0.5) 34%,rgba(20,20,20,0.4) 72%,rgba(20,20,20,0.96) 100%)}
+#quests .mq-ghost{position:absolute;font-family:AGDisplay;line-height:1;letter-spacing:-0.04em;white-space:nowrap;text-transform:uppercase;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,0.11);text-stroke:2px rgba(255,255,255,0.11);pointer-events:none}
+#quests .mq-ghost.gi,#empty .mq-ghost{left:700px;top:315px;font-size:400px}
+#quests .mq-ghost.gw{left:-7px;top:603px;font-size:307px;display:none}
+#quests .detail.done .gi{display:none}
+#quests .detail.done .gw{display:block}
+/* 外壳：面包屑、赛季与资源胶囊、关闭 */
+#quests .mq-top{position:absolute;left:0;top:0;right:0;height:117px;padding:0 53px 0 43px;display:flex;flex-direction:row;align-items:center;gap:32px;animation:mqDrop 300ms ease-out both}
+#quests .mq-back{width:64px;height:64px;border-radius:64px;background-color:#1f1f1f;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;box-shadow:0 0 11px rgba(0,0,0,0.25);transition:background-color 200ms ease}
+#quests .mq-back svg{width:27px;height:27px;pointer-events:none}
+#quests .mq-back .ic-d,#quests .mq-back:hover .ic-l{display:none}
+#quests .mq-back:hover .ic-d{display:block}
+#quests .mq-back:hover{background-color:#fcea00}
+#quests .mq-title{font-size:40px;font-weight:bold;line-height:1;white-space:nowrap}
+#quests .mq-crumb,#quests .crumb{font-family:AGLabel;font-size:17px;letter-spacing:0.08em;color:#8a8a8a;line-height:1;white-space:nowrap;text-transform:uppercase}
+#quests .mq-crumb b,#quests .crumb b{color:#fafafa;font-weight:normal}
+#quests .sl{color:#fcea00;margin-right:11px}
+#quests .mq-sea{display:flex;flex-direction:row;align-items:center;gap:13px;font-size:20px;color:#b3b3b3;line-height:1;white-space:nowrap}
+#quests .mq-sea .code{height:29px;padding:0 11px;border:1px solid #626262;border-radius:2px;font-family:AGTech;font-size:16px;line-height:27px;color:#b3b3b3}
+#quests .mq-cap{height:53px;padding:0 21px 0 5px;border-radius:53px;background-color:#282828;display:flex;flex-direction:row;align-items:center;gap:13px}
+#quests .mq-cap .ico{order:-1;width:43px;height:43px;border-radius:43px;background-color:#fafafa;display:flex;align-items:center;justify-content:center}
+#quests .mq-cap .val.n1{animation:mqTick1 300ms ease-out both}
+#quests .mq-cap .val.n2{animation:mqTick2 300ms ease-out both}
+#quests .mq-cap .val.n1 + .ico{animation:mqGain1 900ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .mq-cap .val.n2 + .ico{animation:mqGain2 900ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .mq-cap .ico i{display:block;width:16px;height:16px;background-color:#fcea00;transform:rotate(45deg)}
+#quests .mq-cap .val{font-family:AGTech;font-size:24px;line-height:1;min-width:75px;text-align:right}
+#quests .mq-shop{height:53px;padding:0 24px;border-radius:53px;background-color:rgba(255,255,255,0.12);color:#d9d9d9;font-size:20px;line-height:53px;white-space:pre;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
+#quests .mq-shop:hover{background-color:#fcea00;color:#191919}
+#quests .mq-close{width:64px;height:64px;border-radius:5px;background-color:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:background-color 200ms ease}
+#quests .mq-close svg{width:24px;height:24px;pointer-events:none;transition:transform 300ms ease}
+#quests .mq-close:hover{background-color:rgba(255,255,255,0.3)}
+#quests .mq-close:hover svg{transform:rotate(90deg)}
+#quests .mq-line{position:absolute;left:43px;right:53px;bottom:0;height:1px;background-color:#484848;transform-origin:0 50%;animation:mqDraw 400ms ease-out both;mask-image:linear-gradient(90deg,#000000 0%,#000000 70%,rgba(0,0,0,0) 100%)}
+/* 倒计时胶囊：灰 = 无时限，绿 = 充裕，橙 = 三天内，红 = 一天内 */
+#quests .timer,#quests .limit{height:35px;padding:0 16px 0 13px;border-radius:35px;display:flex;flex-direction:row;align-items:center;gap:8px;font-family:AGTech;font-size:17px;line-height:1;white-space:nowrap;background-color:rgba(255,255,255,0.08);color:#b3b3b3;transition:background-color 200ms ease,color 200ms ease}
+#quests .timer i,#quests .limit::before{content:"";display:block;width:8px;height:8px;border-radius:8px;background-color:#8a8a8a;flex-shrink:0}
+#quests .timer.u1,#quests .limit.u1{background-color:rgba(0,216,114,0.16);color:#00d872}
+#quests .timer.u1 i,#quests .limit.u1::before{background-color:#00d872}
+#quests .timer.u2,#quests .limit.u2{background-color:rgba(252,108,0,0.18);color:#fc6c00}
+#quests .timer.u2 i,#quests .limit.u2::before{background-color:#fc6c00}
+#quests .timer.u3,#quests .limit.u3{background-color:rgba(246,42,42,0.18);color:#f74040}
+#quests .timer.u3 i,#quests .limit.u3::before{background-color:#f74040}
+#quests .key,#terminalFoot .key{display:inline-block;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:3px;background-color:#fafafa;color:#191919;font-family:AGTech;font-size:17px;line-height:32px;text-align:center}
+#quests .tag{display:inline-block;height:29px;padding:0 11px;border-radius:2px;font-size:16px;line-height:29px;white-space:nowrap;background-color:#fafafa;color:#191919}
+#quests .tag.notice{background-color:#fc6c00;color:#191919}
+#quests .tag.ok{background-color:#00d872;color:#191919}
+#quests .tag.gain{background-color:#bce41d;color:#191919;font-family:AGTech}
+#quests .tag.mk{background-color:transparent;color:#fcea00;border:1px solid #fcea00;line-height:27px}
+/* 分类页签：选中是信号黄填充反转，文字左移、箭头让位展开 */
+#quests .mq-tabs{position:absolute;left:43px;top:149px;width:759px;height:64px;display:flex;flex-direction:row;align-items:center;animation:mqFade 300ms ease-out 80ms both}
+#quests .mq-tabs > .key:first-child{margin-right:13px}
+#quests .mq-tabs > .grow + .key{margin-left:13px}
+#quests .cat{position:relative;height:64px;padding:0 20px;display:flex;flex-direction:row;align-items:center;gap:11px;font-size:23px;line-height:1;color:#b3b3b3;cursor:pointer;white-space:nowrap;transition:background-color 200ms ease,color 200ms ease,padding 300ms ease}
+#quests .cat .tc{display:block;width:11px;height:11px}
+#quests #cat1 .tc{background-color:#fafafa}
+#quests #cat2 .tc{background-color:#904ef0}
+#quests #cat3 .tc{background-color:#06a2a2}
+#quests #cat4 .tc{background-color:#fc6c00}
+#quests .cat .n{font-family:AGTech;font-size:17px;color:#8a8a8a;transition:color 200ms ease}
+#quests .cat .go{display:block;width:0;height:16px;overflow:hidden;opacity:0;transition:width 300ms ease,opacity 200ms ease}
+#quests .cat .go i{display:block;width:13px;height:16px;background-color:#191919;clip-path:polygon(0 0,100% 50%,0 100%)}
+#quests .cat:hover{background-color:#282828;color:#fafafa}
+#quests .cat.on{background-color:#fcea00;color:#191919;font-weight:bold;padding:0 15px 0 20px}
+#quests .cat.on .n{color:#5c5500}
+#quests .cat.on .go{width:13px;opacity:1}
+#quests .cat + .cat::before{content:"";position:absolute;left:0;top:21px;width:1px;height:21px;background-color:#383838}
+#quests .cat.on::before,#quests .cat.on + .cat::before{opacity:0}
+/* 任务列表：等高槽位（SmoothList 按 102px 滚动）；分组标题占一个槽位，英文在上、反白横带在下。
+   窗口高度随视口变化（顶 221、底 80、最多 9 行），Java 每帧量 #missionWin 的高度，可视行数、滚动范围与滚动条都按它算 */
+#quests .mq-win{position:absolute;left:29px;top:221px;width:782px;bottom:80px;max-height:918px;overflow:hidden}
+#missionRows{position:absolute;left:14px;right:9px;top:0}
+#missionRowsBar{position:absolute;right:0;top:0;width:3px;height:0;background-color:rgba(255,255,255,0.22);pointer-events:none}
+#quests .slot{position:relative;height:102px}
+#quests .rows .slot{animation:mqLeft 300ms ease-out both}
+#quests .rows.k1 .slot{animation:mqLeft1 300ms ease-out both}
+#quests .rows.k2 .slot{animation:mqLeft2 300ms ease-out both}
+#quests #slot0{animation-delay:80ms} #quests #slot1{animation-delay:120ms} #quests #slot2{animation-delay:160ms} #quests #slot3{animation-delay:200ms} #quests #slot4{animation-delay:240ms}
+#quests #slot5{animation-delay:280ms} #quests #slot6{animation-delay:320ms} #quests #slot7{animation-delay:360ms} #quests #slot8{animation-delay:400ms} #quests #slot9{animation-delay:440ms}
+#quests .slot .group{display:none}
+#quests .slot.head .group{display:block;position:absolute;left:0;right:0;top:0;height:96px}
+#quests .slot.head .card{display:none}
+#quests .group .gl{position:absolute;left:0;right:0;top:16px;height:16px;display:flex;flex-direction:row;align-items:center;gap:13px}
+#quests .group .gen{font-family:AGLabel;font-size:16px;letter-spacing:0.08em;color:#8a8a8a;line-height:1;white-space:nowrap}
+#quests .group .g-fin,#quests .group.done .g-run{display:none}
+#quests .group.done .g-fin{display:block}
+#quests .group .tk{display:block;flex-grow:1;height:8px;background-image:repeating-linear-gradient(90deg,#484848 0px,#484848 1px,transparent 1px,transparent 13px);mask-image:linear-gradient(90deg,#000000 0%,#000000 50%,transparent 100%)}
+#quests .gb{position:absolute;left:0;right:0;bottom:0;height:43px;padding:0 16px 0 27px;background-color:#fafafa;color:#191919;display:flex;flex-direction:row;align-items:center;gap:13px;font-size:19px;font-weight:bold;line-height:1}
+#quests .gb::before{content:"";position:absolute;left:11px;top:12px;width:5px;height:19px;background-color:#fcea00}
+#quests .group.done .gb::before{background-color:#8a8a8a}
+#quests .gb .gc{font-family:AGTech;font-size:17px;font-weight:normal;color:#626262}
+/* 列表行：左缘类型色条；选中是白色填充从左缘擦入、色条让到行外变黄、箭头展开 */
+#quests .card{position:absolute;left:0;right:0;top:0;height:96px;padding:0 21px 0 32px;gap:19px;background-color:#1f1f1f;background-image:linear-gradient(180deg,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0) 36%,rgba(0,0,0,0.28) 100%);color:#fafafa;cursor:pointer;transition:background-color 200ms ease}
+#quests .card > *{position:relative}
+#quests .card:hover{background-color:#2a2a2a}
+#quests .card:hover .bar{background-color:#fcea00}
+#quests .card:active{background-color:#383838;transition:background-color 50ms ease}
+#quests .card .fill{position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fafafa;opacity:0;transform-origin:0 50%;transition:opacity 200ms ease}
+#quests .card.selected .fill{opacity:1;transition:none;animation:mqPick 280ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .card .bar{position:absolute;left:0;top:0;width:5px;height:100%;background-color:#626262;transition:left 300ms ease,background-color 200ms ease}
+#quests .card.c-main .bar{background-color:#fafafa}
+#quests .card.c-season .bar{background-color:#904ef0}
+#quests .card.c-dungeon .bar{background-color:#06a2a2}
+#quests .card.c-event .bar{background-color:#fc6c00}
+#quests .card.selected .bar{left:-13px;background-color:#fcea00}
+#quests .pri{width:40px;height:40px;flex-shrink:0}
+#quests .pri b{position:absolute;left:0;top:0;width:40px;height:40px;display:none;align-items:center;justify-content:center;font-family:AGDisplay;font-size:17px;font-weight:normal;line-height:1}
+#quests .pri .p3{background-color:#fcea00;color:#191919}
+#quests .pri .p1{border:3px solid #fafafa;color:#fafafa}
+#quests .pri .pk{border:3px solid #484848}
+#quests .pk i{display:block;width:16px;height:9px;margin-top:-5px;border-left:3px solid #8a8a8a;border-bottom:3px solid #8a8a8a;transform:rotate(-45deg)}
+#quests .card.u0 .p1,#quests .card.u1 .p1,#quests .card.u2 .p3,#quests .card.u3 .p3{display:flex}
+#quests .card.done .p1{display:none}
+#quests .card.done .pk{display:flex}
+#quests .card.selected .p1{border-color:#191919;color:#191919}
+#quests .card.selected .pk{border-color:#b3b3b3}
+#quests .card.selected .pk i{border-color:#626262}
+#quests .card .copy{flex-grow:1;min-width:0;display:flex;flex-direction:column}
+#quests .card .name{display:block;font-size:25px;font-weight:bold;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 200ms ease}
+#quests .card .zone{display:block;font-size:19px;line-height:1.2;color:#8a8a8a;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 200ms ease}
+#quests .card.done .name{color:#8a8a8a}
+#quests .card.selected .name{color:#191919}
+#quests .card.selected .zone{color:#626262}
+#quests .card .trk{display:none;flex-direction:row;align-items:center;gap:8px;flex-shrink:0;font-size:17px;line-height:1;color:#fcea00;white-space:nowrap}
+#quests .card.tracked .trk{display:flex;animation:mqFlick 100ms steps(1,end) both}
+#quests .trk i{position:relative;display:block;width:19px;height:19px;border-radius:19px;border:3px solid #fcea00}
+#quests .trk i::after{content:"";position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:7px;background-color:#fcea00}
+#quests .card.selected .trk{color:#6b5d00}
+#quests .card.selected .trk i{border-color:#191919}
+#quests .card.selected .trk i::after{background-color:#191919}
+#quests .card .limit{flex-shrink:0}
+#quests .card.selected .limit.u1{background-color:rgba(0,127,67,0.12);color:#007f43}
+#quests .card.selected .limit.u1::before{background-color:#007f43}
+#quests .card.selected .limit.u2{background-color:rgba(183,78,0,0.12);color:#b74e00}
+#quests .card.selected .limit.u2::before{background-color:#b74e00}
+#quests .card.selected .limit.u3{background-color:rgba(222,9,9,0.1);color:#de0909}
+#quests .card.selected .limit.u3::before{background-color:#de0909}
+#quests .card .nolim,#quests .card .fin{display:none;flex-shrink:0;background-color:transparent;color:#b3b3b3;border:1px solid #626262;line-height:27px}
+#quests .card.u0 .nolim{display:inline-block}
+#quests .card.done .nolim{display:none}
+#quests .card.done .fin{display:inline-block}
+#quests .card.selected .nolim,#quests .card.selected .fin{color:#626262;border-color:#b3b3b3}
+#quests .card .arr{display:block;width:0;height:19px;overflow:hidden;opacity:0;flex-shrink:0;transition:width 300ms ease,opacity 200ms ease}
+#quests .card .arr i{display:block;width:16px;height:19px;background-color:#191919;clip-path:polygon(0 0,100% 50%,0 100%)}
+#quests .card.selected .arr{width:16px;opacity:1}
+/* 赛季记录：完成数 + 进度（灰轨、黄填充、亮头） */
+#quests .mq-log{position:absolute;left:43px;width:759px;bottom:107px;animation:mqFade 300ms ease-out 480ms both}
+#quests .lh{display:flex;flex-direction:row;align-items:flex-end;gap:16px}
+#quests .lb{font-family:AGLabel;font-size:16px;letter-spacing:0.08em;color:#8a8a8a;line-height:1;text-transform:uppercase;white-space:nowrap}
+#quests .lc{font-size:19px;color:#8a8a8a;line-height:1;white-space:nowrap}
+#quests .lc b{font-family:AGTech;font-size:24px;font-weight:normal;color:#fafafa}
+#quests #logAll{font-family:AGTech}
+#quests .prog{position:relative;height:8px;background-color:#282828;overflow:hidden}
+#quests .prog i{position:absolute;left:0;top:0;bottom:0;background-color:#fcea00;transform-origin:0 50%}
+#quests .prog i b{position:absolute;right:0;top:0;bottom:0;width:37px;background-image:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.55) 86%,#ffffff 90%)}
+#quests .mq-log .prog{margin-top:16px}
+#quests .mq-log .prog i{animation:mqDraw 600ms ease-out 560ms both}
+#quests .ln{margin-top:16px;font-size:19px;color:#8a8a8a;line-height:1.4}
+/* 阅读列 */
+#quests .detail{position:absolute;left:860px;top:0;right:0;bottom:0}
+#quests .mq-read{position:absolute;left:57px;top:171px;width:827px}
+#quests .meta{height:29px;display:flex;flex-direction:row;align-items:center;gap:16px}
+#quests .reg{display:flex;flex-direction:row;gap:3px}
+#quests .reg i{display:block;width:8px;height:19px}
+#quests .reg i:nth-child(1){background-color:#fe1aab}
+#quests .reg i:nth-child(2){background-color:#3bffb7}
+#quests .reg i:nth-child(3){background-color:#fefb3c}
+#quests .meta .fin,#quests .meta .mk{display:none}
+#quests .detail.done .meta .fin,#quests .detail.tracked .meta .mk{display:inline-block}
+#quests .mq-read .en{margin-top:37px;font-family:AGLabel;font-size:20px;letter-spacing:0.1em;color:#b3b3b3;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quests .ttl{margin-top:16px;font-size:85px;font-weight:bold;line-height:1.1;letter-spacing:0.02em;white-space:nowrap}
+#quests .rv{position:relative;display:inline-block;overflow:hidden;vertical-align:top}
+#quests .rv > b{position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fcea00;transform:translateX(-101%)}
+#quests .rv > span{display:inline-block}
+#quests .loc{display:flex;flex-direction:row;align-items:center;gap:19px;margin-top:27px;height:32px;font-size:21px;line-height:1;white-space:nowrap}
+#quests .loc .zone{display:block;width:5px;height:24px;background-color:#06a2a2}
+#quests .detail.c-main .loc .zone{background-color:#fafafa}
+#quests .detail.c-season .loc .zone{background-color:#904ef0}
+#quests .detail.c-event .loc .zone{background-color:#fc6c00}
+#quests .loc .sep{display:block;width:1px;height:19px;background-color:#626262}
+#quests .loc .xy{font-family:AGTech;font-size:19px;color:#8a8a8a}
+#quests .dsc{margin-top:35px;font-size:24px;line-height:1.75;color:#b3b3b3}
+#quests .oh{position:relative;display:flex;flex-direction:row;align-items:center;gap:16px;margin-top:45px;padding-bottom:16px}
+#quests .oh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background-color:#484848;mask-image:linear-gradient(90deg,#000000 0%,#000000 70%,rgba(0,0,0,0) 100%)}
+#quests .oh .cn{font-size:27px;font-weight:bold;line-height:1}
+#quests .oh .cnt{font-family:AGTech;font-size:19px;color:#8a8a8a;line-height:1}
+#quests .oh .cnt b{font-weight:normal;color:#fafafa;font-size:24px}
+/* 目标清单（Java 生成）：方框 / 已完成勾 / 锁定；每条带进度 */
+#quests .obj{display:flex;flex-direction:row;align-items:flex-start;gap:21px;padding-top:21px}
+#quests .obj .box{position:relative;display:block;width:27px;height:27px;border:3px solid #b3b3b3;flex-shrink:0}
+#quests .obj .box i{display:none}
+#quests .obj.done .box{background-color:#fafafa;border-color:#fafafa}
+#quests .obj.done .box i{display:block;position:absolute;left:4px;top:3px;width:13px;height:7px;border-left:3px solid #191919;border-bottom:3px solid #191919;transform:rotate(-45deg)}
+#quests .obj.lock .box{border-color:#484848}
+#quests .obj.lock .box i{display:block;position:absolute;left:5px;top:10px;width:11px;height:8px;background-color:#626262}
+#quests .obj.lock .box i::before{content:"";position:absolute;left:2px;top:-6px;width:7px;height:7px;border:2px solid #626262;border-bottom-width:0;border-radius:4px 4px 0 0}
+#quests .obj .ob{flex-grow:1;min-width:0}
+#quests .obj .ol{display:flex;flex-direction:row;align-items:center;gap:13px}
+#quests .obj .lb{flex-grow:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:13px;font-family:inherit;font-size:23px;letter-spacing:0;line-height:27px;color:#fafafa;text-transform:none;white-space:nowrap;overflow:hidden}
+#quests .obj .tg{height:27px;padding:0 8px;border:1px solid #626262;border-radius:2px;font-size:15px;line-height:25px;color:#b3b3b3;white-space:nowrap}
+#quests .obj .num{font-family:AGTech;font-size:19px;line-height:27px;color:#8a8a8a;white-space:nowrap}
+#quests .obj .num b{font-weight:normal;color:#fafafa;font-size:24px}
+#quests .obj.done .lb,#quests .obj.done .num b{color:#8a8a8a}
+#quests .obj.lock .lb{color:#626262}
+#quests .obj .prog{margin-top:13px}
+#quests .obj.done .prog i{background-color:#8a8a8a}
+#quests .obj.done .prog i b{display:none}
+#quests .obj.lock .prog{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,0.05) 0px,rgba(255,255,255,0.05) 3px,transparent 3px,transparent 9px)}
+#quests .tipb{position:relative;margin-top:40px;padding:16px 21px 16px 27px;background-color:rgba(255,255,255,0.04);font-size:20px;line-height:1.6;color:#b3b3b3}
+#quests .tipb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background-color:#626262}
+#quests .detail.done .loc,#quests .detail.done .tipb{display:none}
+/* 期限行 */
+#quests .mq-due{position:absolute;left:57px;bottom:131px;width:827px;height:37px;display:flex;flex-direction:row;align-items:center;gap:19px}
+#quests .kv{display:flex;flex-direction:row;align-items:stretch;height:37px;font-size:19px;line-height:37px;white-space:nowrap;flex-shrink:0}
+#quests .kv .k{padding:0 13px;background-color:#fafafa;color:#191919;font-weight:bold}
+#quests .kv .v{padding:0 13px;background-color:#000000;color:#fafafa;font-family:AGTech}
+#quests .mq-due .dn{min-width:0;font-size:19px;color:#8a8a8a;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 完成态：黄色庆祝区从左铺开（明暗反转），描边大词换成 COMPLETE，入账章盖下，奖励格打勾 */
+#quests .cele{display:none;position:relative;margin-top:33px;width:1643px;height:139px;overflow:hidden}
+#quests .detail.done .cele{display:block}
+#quests .cele .fill{position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fcea00;transform-origin:0 50%}
+#quests .cele .ct{position:absolute;left:43px;top:0;right:267px;height:139px;display:flex;flex-direction:row;align-items:center;gap:37px;color:#191919}
+#quests .cele .cn{font-size:48px;font-weight:bold;line-height:1}
+#quests .cele .cen{font-family:AGLabel;font-size:16px;letter-spacing:0.1em;color:#3d3600;line-height:1;margin-top:13px}
+#quests .cele .when{font-size:19px;color:#3d3600;line-height:1.6;text-align:right}
+#quests .cele .tx{position:absolute;right:0;top:0;width:213px;height:139px;background-image:repeating-linear-gradient(-45deg,rgba(0,0,0,0.14) 0px,rgba(0,0,0,0.14) 4px,transparent 4px,transparent 13px)}
+#quests .mq-seal{position:absolute;left:735px;top:328px;width:187px;height:187px;border-radius:187px;background-color:#191919;display:none;flex-direction:column;align-items:center;justify-content:center;gap:11px;transform:rotate(-12deg);pointer-events:none}
+#quests .detail.done .mq-seal{display:flex}
+#quests .mq-seal .ring{position:absolute;left:11px;top:11px;width:165px;height:165px;border-radius:165px;border:3px solid #fcea00}
+#quests .mq-seal .s-cn{font-size:35px;font-weight:bold;color:#fcea00;line-height:1}
+#quests .mq-seal .s-en{font-family:AGLabel;font-size:13px;letter-spacing:0.12em;color:#fcea00;line-height:1}
+/* 右缘：任务情报，奖励与行动成组贴底 */
+#quests .mq-rail{position:absolute;left:1017px;top:171px;width:629px;bottom:107px}
+#quests .rh{height:29px;display:flex;flex-direction:row;align-items:center;gap:16px}
+#quests .qid{font-family:AGTech;font-size:16px;letter-spacing:0.04em;color:#8a8a8a;line-height:1;white-space:nowrap}
+#quests .spec{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;margin-top:19px}
+#quests .spec > div{min-width:0;padding:16px 0 19px 0;border-top:1px solid #383838}
+#quests .spec .k{display:block;font-size:17px;color:#8a8a8a;line-height:1}
+#quests .spec .v{display:block;font-size:23px;font-weight:bold;line-height:1.2;margin-top:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quests .rw{position:absolute;left:0;bottom:0;width:629px}
+#quests .sec{position:relative;padding-left:21px}
+#quests .sec .bar{position:absolute;left:0;top:3px;bottom:3px;width:5px;background-color:#fcea00}
+#quests .sec .en{font-family:AGLabel;font-size:17px;letter-spacing:0.08em;color:#8a8a8a;line-height:1}
+#quests .sec .cn{font-size:29px;font-weight:bold;line-height:1.2;margin-top:8px}
+/* 奖励格：白卡，稀有度自底向上消散，底部数量条；图标用几何块拼，不伪造物品图 */
+#quests .cells{display:flex;flex-direction:row;gap:11px;margin-top:24px;height:216px}
+#quests .cell{position:relative;width:149px;height:176px;background-color:#fafafa;color:#191919;flex-shrink:0;transition:background-color 200ms ease,box-shadow 200ms ease}
+#quests .cell:hover{background-color:#ffffff;box-shadow:0 0 0 1px #b3b3b3}
+#quests .cell::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;opacity:0.9}
+#quests .cell.r1::before{background-image:linear-gradient(90deg,rgba(36,186,252,0),#24bafc 50%,rgba(36,186,252,0))}
+#quests .cell.r2::before{background-image:linear-gradient(90deg,rgba(144,78,246,0),#904ef6 50%,rgba(144,78,246,0))}
+#quests .cell.r3::before{background-image:linear-gradient(90deg,rgba(252,186,0,0),#fcba00 50%,rgba(252,186,0,0))}
+#quests .cell.r4::before{background-image:linear-gradient(90deg,rgba(252,108,0,0),#fc6c00 50%,rgba(252,108,0,0))}
+#quests .cell .art{position:absolute;left:0;top:0;right:0;height:133px;display:flex;align-items:center;justify-content:center}
+#quests .cell .rar{position:absolute;left:0;right:0;top:53px;height:80px}
+#quests .cell .edge{position:absolute;left:0;right:0;top:131px;height:4px}
+#quests .cell .q{position:absolute;left:0;right:0;bottom:0;height:41px;padding:0 11px;background-color:#191919;color:#fafafa;font-family:AGTech;font-size:20px;line-height:41px;text-align:right}
+#quests .cell .nm{position:absolute;left:0;top:189px;width:149px;font-size:17px;line-height:1.2;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quests .cell.r1 .rar{background-image:linear-gradient(0deg,rgba(36,186,252,0.5),rgba(36,186,252,0))}
+#quests .cell.r1 .edge{background-color:#24bafc}
+#quests .cell.r2 .rar{background-image:linear-gradient(0deg,rgba(144,78,246,0.5),rgba(144,78,246,0))}
+#quests .cell.r2 .edge{background-color:#904ef6}
+#quests .cell.r3 .rar{background-image:linear-gradient(0deg,rgba(252,186,0,0.6),rgba(252,186,0,0))}
+#quests .cell.r3 .edge{background-color:#fcba00}
+#quests .cell.r4 .rar{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,0.35) 0px,rgba(255,255,255,0.35) 3px,transparent 3px,transparent 9px),linear-gradient(0deg,rgba(252,108,0,0.7),rgba(252,108,0,0))}
+#quests .cell.r4 .edge{background-color:#fc6c00}
+#quests .cell .ic{position:relative;display:block;width:69px;height:69px}
+#quests .cell .ic i{position:absolute;display:block}
+#quests .i-pt .ic i:nth-child(1){left:12px;top:12px;width:45px;height:45px;background-color:#191919;transform:rotate(45deg)}
+#quests .i-pt .ic i:nth-child(2){left:24px;top:24px;width:21px;height:21px;background-color:#fcea00;transform:rotate(45deg)}
+#quests .i-ingot .ic i:nth-child(1){left:5px;top:31px;width:59px;height:21px;background-color:#191919;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+#quests .i-ingot .ic i:nth-child(2){left:15px;top:17px;width:39px;height:14px;background-color:#24bafc;clip-path:polygon(10% 0,90% 0,100% 100%,0 100%)}
+#quests .i-key .ic i:nth-child(1){left:9px;top:15px;width:51px;height:39px;background-color:#191919;clip-path:polygon(0 0,82% 0,100% 22%,100% 100%,0 100%)}
+#quests .i-key .ic i:nth-child(2){left:16px;top:23px;width:15px;height:11px;background-color:#fcba00}
+#quests .i-chip .ic i:nth-child(1){left:13px;top:13px;width:43px;height:43px;background-color:#191919;box-shadow:0 0 0 4px #fafafa,0 0 0 7px #191919}
+#quests .i-chip .ic i:nth-child(2){left:27px;top:27px;width:15px;height:15px;background-color:#904ef6}
+#quests .i-core .ic i:nth-child(1){left:9px;top:9px;width:51px;height:51px;border-radius:51px;border:3px solid #191919}
+#quests .i-core .ic i:nth-child(2){left:22px;top:22px;width:25px;height:25px;border-radius:25px;background-color:#191919}
+#quests .i-shard .ic i:nth-child(1){left:16px;top:5px;width:37px;height:59px;background-color:#191919;clip-path:polygon(45% 0,100% 25%,80% 100%,20% 88%,0 28%)}
+#quests .i-shard .ic i:nth-child(2){left:32px;top:13px;width:3px;height:40px;background-color:#8a8a8a;transform:rotate(-8deg)}
+#quests .i-item .ic i:nth-child(1){left:14px;top:14px;width:41px;height:41px;border:3px solid #191919}
+#quests .i-item .ic i:nth-child(2){left:27px;top:27px;width:15px;height:15px;background-color:#191919}
+#quests .cell .got{position:absolute;left:0;top:0;width:149px;height:176px;display:none;align-items:center;justify-content:center;background-color:rgba(20,20,20,0.55)}
+#quests .cell .got i{position:relative;display:block;width:43px;height:43px;border-radius:43px;background-color:#fafafa}
+#quests .cell .got i::after{content:"";position:absolute;left:12px;top:12px;width:19px;height:10px;border-left:4px solid #191919;border-bottom:4px solid #191919;transform:rotate(-45deg)}
+#quests .detail.done .cell .got{display:flex}
+#quests .gains{display:flex;flex-direction:row;align-items:center;gap:13px;height:48px;border-top:1px solid #383838;font-size:20px;line-height:1}
+#quests .gains .gk{width:123px;font-size:19px;color:#8a8a8a}
+#quests .gains .gv{display:flex;flex-direction:row;align-items:center;gap:11px;font-family:AGTech;font-size:20px;color:#8a8a8a}
+#quests .gains .gv b{font-weight:normal;color:#fafafa;font-size:24px}
+#quests .gains .to{position:relative;display:block;width:16px;height:2px;background-color:#8a8a8a}
+#quests .gains .to::after{content:"";position:absolute;right:-2px;top:-4px;width:8px;height:10px;background-color:#8a8a8a;clip-path:polygon(0 0,100% 50%,0 100%)}
+#quests .gains.done .to,#quests .gains.done .tag{display:none}
+/* 行动：深色次行动胶囊 + 白色主行动胶囊（悬停变黄，一道纸白掠光扫过；追踪状态切换时黄色块掠过换字） */
+#quests .acts{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:16px;margin-top:35px}
+#quests .act,#quests .track{position:relative;height:85px;padding:0 11px 0 32px;border-radius:85px;display:flex;flex-direction:row;align-items:center;gap:19px;font-size:27px;font-weight:bold;line-height:1;white-space:nowrap;cursor:pointer;overflow:hidden}
+#quests .act.alt{background-color:rgba(255,255,255,0.2);color:#d9d9d9;transition:background-color 200ms ease,color 200ms ease}
+#quests .act.alt:hover{background-color:rgba(255,255,255,0.3);color:#ffffff}
+#quests .act.alt:active{background-color:rgba(255,255,255,0.15);transition:background-color 50ms ease}
+#quests .act.alt::after{content:"";position:absolute;left:0;top:0;bottom:0;width:36%;background-image:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.16) 50%,rgba(255,255,255,0) 100%);transform:translateX(-120%);pointer-events:none}
+#quests .act.alt:hover::after{animation:mqGlint 600ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .stamp{position:relative;width:64px;height:64px;border-radius:64px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background-color 200ms ease,transform 300ms ease}
+#quests .stamp svg{width:27px;height:27px;pointer-events:none}
+#quests .act.alt .stamp{background-color:rgba(255,255,255,0.16)}
+#quests .track{background-color:#fafafa;color:#191919;box-shadow:0 0 16px rgba(0,0,0,0.3);transition:background-color 200ms ease,color 200ms ease,box-shadow 200ms ease}
+#quests .track .key{background-color:#191919;color:#fafafa}
+#quests .track .stamp{background-color:#191919}
+#quests .track:hover{background-color:#fcea00;box-shadow:0 0 21px rgba(252,234,0,0.35)}
+#quests .track:hover .stamp,#quests .act.alt:hover .stamp{transform:translateX(5px)}
+#quests .track:active{background-color:#e9d800;box-shadow:0 0 8px rgba(0,0,0,0.3);transition:background-color 50ms ease,box-shadow 50ms ease}
+#quests .track:active .stamp{background-color:#000000}
+#quests .track .st-on,#quests .track.tracked .st-off{display:none}
+#quests .track.tracked .st-on{display:block}
+#quests .track.tracked .stamp{background-color:#fcea00}
+#quests .track.tracked:hover .stamp{background-color:#fafafa}
+#quests .track .glint{position:absolute;left:0;top:0;width:36%;height:100%;background-image:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.6) 50%,rgba(255,255,255,0) 100%);transform:translateX(-120%);pointer-events:none}
+#quests .track:hover .glint{animation:mqGlint 600ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .track .sweep{position:absolute;left:0;top:0;width:100%;height:100%;background-color:#fcea00;transform:translateX(-101%);pointer-events:none}
+#quests .track.tracked .sweep{animation:mqSweep 500ms ease-in-out both}
+#quests .track.is-dis,#quests .track.is-dis:hover{background-color:#282828;color:#626262;box-shadow:none;cursor:default}
+#quests .track.is-dis .key{background-color:#383838;color:#626262}
+#quests .track.is-dis .stamp,#quests .track.is-dis:hover .stamp{background-color:rgba(255,255,255,0.06);transform:none}
+#quests .track.is-dis svg{opacity:0.3}
+#quests .track.is-dis:hover .glint{animation:none}
+/* 空状态：说明为什么空；同步中带加载环；未连接时可以打开离线样稿 */
+#quests #empty{position:absolute;left:860px;top:0;right:0;bottom:0}
+#quests #empty .mq-ghost{animation:mqFar 900ms cubic-bezier(0.16,1,0.3,1) 100ms both}
+#quests #empty .ph{position:absolute;left:-817px;top:274px;width:759px;animation:mqFade 300ms ease-out 120ms both}
+#quests #empty .ph .gb{position:relative}
+#quests #empty .ph > i{display:block;height:96px;margin-top:6px;border:1px solid #282828;background-color:rgba(255,255,255,0.02)}
+#quests #empty .er{position:absolute;left:57px;top:300px;width:827px;animation:mqRise 300ms ease-out 200ms both}
+#quests #empty .et{display:flex;flex-direction:row;align-items:center;gap:21px;margin-top:37px;font-size:69px;font-weight:bold;line-height:1.15}
+#quests #empty .ew{margin-top:27px;font-size:24px;line-height:1.75;color:#b3b3b3}
+#quests #empty .ea{display:flex;flex-direction:row;gap:16px;margin-top:45px}
+#quests #empty .spin{display:none;width:48px;height:48px;border-radius:48px;border:5px solid rgba(255,255,255,0.15);border-top-color:#fcea00;flex-shrink:0;animation:mqSpin 1200ms linear infinite}
+#quests #empty.busy .spin{display:block}
+/* 页脚：键位提示 + 同步 + 中枢状态 */
+#terminalFoot{position:absolute;left:43px;right:53px;bottom:0;height:75px;display:flex;flex-direction:row;align-items:center;gap:37px;background-color:transparent;border-radius:0;color:#b3b3b3;font-size:19px;animation:mqFade 300ms ease-out 400ms both}
+#terminalFoot.off{display:none}
+#terminalFoot .fl{position:absolute;left:0;right:0;top:0;height:1px;background-color:#484848;transform-origin:0 50%;animation:mqDraw 400ms ease-out 400ms both;mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,#000000 8%,#000000 80%,rgba(0,0,0,0) 100%)}
+#terminalFoot .hint{display:flex;flex-direction:row;align-items:center;gap:11px;line-height:1;white-space:nowrap}
+#terminalFoot .hint .key + .key{margin-left:-5px}
+#terminalFoot .key.ar{display:flex;align-items:center;justify-content:center}
+#terminalFoot .key.ar i{display:block;width:12px;height:10px;background-color:#191919;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#terminalFoot .key.ar.dn i{clip-path:polygon(0 0,100% 0,50% 100%)}
+#terminalFoot .link{height:43px;padding:0 21px;border:0;border-radius:43px;background-color:rgba(255,255,255,0.12);color:#d9d9d9;font-size:19px;line-height:43px;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
+#terminalFoot .link:hover{background-color:#fcea00;color:#191919}
+#notice{display:flex;flex-direction:row;align-items:center;gap:11px;font-size:17px;color:#8a8a8a;white-space:nowrap}
+#notice::before{content:"";display:block;width:8px;height:8px;border-radius:8px;background-color:#626262}
+#notice.ok::before{background-color:#00d872}
+#notice.busy{color:#fcea00}
+#notice.busy::before{background-color:#fcea00;animation:mqPulse 1600ms linear infinite}
+#notice.fail{color:#f74040}
+#notice.fail::before{background-color:#f74040}
+#notice.demo{color:#fc6c00}
+#notice.demo::before{background-color:#fc6c00}
+/* 开页时间轴（p0）：背景 0–900ms → 内容 80–780ms（标题 200ms 滑块揭示）→ 前景 240–900ms（奖励逐格、行动 600ms） */
+#quests .p0 .gi,#quests .p0.done .gw{animation:mqFar 900ms cubic-bezier(0.16,1,0.3,1) 100ms both}
+#quests .p0 .meta{animation:mqFade 300ms ease-out 120ms both}
+#quests .p0 .reg{animation:mqFlick 100ms steps(1,end) 120ms both}
+#quests .p0 .mq-read .en{animation:mqLeft 300ms ease-out 160ms both}
+#quests .p0 .rv > b{animation:mqCover 500ms ease-in-out 200ms both}
+#quests .p0 .rv > span{animation:mqUncover 500ms linear 200ms both}
+#quests .p0 .loc{animation:mqFlash 600ms linear 400ms both}
+#quests .p0 .dsc{animation:mqRise 300ms ease-out 400ms both}
+#quests .p0 .oh{animation:mqFade 300ms ease-out 480ms both}
+#quests .p0 .objs{animation:mqRise 300ms ease-out 480ms both}
+#quests .p0 .obj .prog i{animation:mqDraw 600ms ease-out 560ms both}
+#quests .p0 .tipb,#quests .p0 .mq-due{animation:mqFade 300ms ease-out 600ms both}
+#quests .p0 .rh{animation:mqFade 300ms ease-out 240ms both}
+#quests .p0 .spec,#quests .p0 .sec{animation:mqFade 300ms ease-out 320ms both}
+#quests .p0 #prize0{animation:mqRise 300ms ease-out 280ms both}
+#quests .p0 #prize1{animation:mqRise 300ms ease-out 320ms both}
+#quests .p0 #prize2{animation:mqRise 300ms ease-out 360ms both}
+#quests .p0 #prize3{animation:mqRise 300ms ease-out 400ms both}
+#quests .p0 .gains{animation:mqFade 300ms ease-out 480ms both}
+#quests .p0 .acts{animation:mqRight 300ms ease-out 600ms both}
+#quests .p0.done .cele .fill{animation:mqDraw 300ms ease-out 120ms both}
+#quests .p0.done .cele .ct{animation:mqLeft 300ms ease-out 320ms both}
+#quests .p0.done .cele .tx{animation:mqFade 300ms ease-out 320ms both}
+#quests .p0.done .mq-seal{animation:mqStamp 200ms ease-out 560ms both}
+#quests .p0.done .got{animation:mqFlick 100ms steps(1,end) 640ms both}
+/* 换选中项（p1 / p2 交替）：标题滑块揭示 500ms，其余 200–300ms 内依次换上 */
+#quests .p1 .gi,#quests .p1.done .gw{animation:mqFar1 600ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .p2 .gi,#quests .p2.done .gw{animation:mqFar2 600ms cubic-bezier(0.16,1,0.3,1) both}
+#quests .p1 .meta{animation:mqFade1 200ms ease-out both}
+#quests .p2 .meta{animation:mqFade2 200ms ease-out both}
+#quests .p1 .reg{animation:mqFlick1 100ms steps(1,end) both}
+#quests .p2 .reg{animation:mqFlick2 100ms steps(1,end) both}
+#quests .p1 .mq-read .en{animation:mqLeft1 240ms ease-out 40ms both}
+#quests .p2 .mq-read .en{animation:mqLeft2 240ms ease-out 40ms both}
+#quests .p1 .rv > b{animation:mqCover1 500ms ease-in-out both}
+#quests .p2 .rv > b{animation:mqCover2 500ms ease-in-out both}
+#quests .p1 .rv > span{animation:mqUncover1 500ms linear both}
+#quests .p2 .rv > span{animation:mqUncover2 500ms linear both}
+#quests .p1 .loc{animation:mqFade1 200ms ease-out 120ms both}
+#quests .p2 .loc{animation:mqFade2 200ms ease-out 120ms both}
+#quests .p1 .dsc{animation:mqRise1 240ms ease-out 120ms both}
+#quests .p2 .dsc{animation:mqRise2 240ms ease-out 120ms both}
+#quests .p1 .oh{animation:mqFade1 200ms ease-out 160ms both}
+#quests .p2 .oh{animation:mqFade2 200ms ease-out 160ms both}
+#quests .p1 .objs{animation:mqRise1 240ms ease-out 160ms both}
+#quests .p2 .objs{animation:mqRise2 240ms ease-out 160ms both}
+#quests .p1 .obj .prog i{animation:mqDraw1 500ms ease-out 200ms both}
+#quests .p2 .obj .prog i{animation:mqDraw2 500ms ease-out 200ms both}
+#quests .p1 .tipb,#quests .p1 .mq-due{animation:mqFade1 200ms ease-out 240ms both}
+#quests .p2 .tipb,#quests .p2 .mq-due{animation:mqFade2 200ms ease-out 240ms both}
+#quests .p1 .spec{animation:mqFade1 200ms ease-out 80ms both}
+#quests .p2 .spec{animation:mqFade2 200ms ease-out 80ms both}
+#quests .p1 #prize0{animation:mqRise1 240ms ease-out 80ms both}
+#quests .p2 #prize0{animation:mqRise2 240ms ease-out 80ms both}
+#quests .p1 #prize1{animation:mqRise1 240ms ease-out 120ms both}
+#quests .p2 #prize1{animation:mqRise2 240ms ease-out 120ms both}
+#quests .p1 #prize2{animation:mqRise1 240ms ease-out 160ms both}
+#quests .p2 #prize2{animation:mqRise2 240ms ease-out 160ms both}
+#quests .p1 #prize3{animation:mqRise1 240ms ease-out 200ms both}
+#quests .p2 #prize3{animation:mqRise2 240ms ease-out 200ms both}
+#quests .p1 .gains{animation:mqFade1 200ms ease-out 200ms both}
+#quests .p2 .gains{animation:mqFade2 200ms ease-out 200ms both}
+#quests .p1.done .cele .fill{animation:mqDraw1 300ms ease-out 80ms both}
+#quests .p2.done .cele .fill{animation:mqDraw2 300ms ease-out 80ms both}
+#quests .p1.done .cele .ct{animation:mqLeft1 300ms ease-out 240ms both}
+#quests .p2.done .cele .ct{animation:mqLeft2 300ms ease-out 240ms both}
+#quests .p1.done .cele .tx{animation:mqFade1 300ms ease-out 240ms both}
+#quests .p2.done .cele .tx{animation:mqFade2 300ms ease-out 240ms both}
+#quests .p1.done .mq-seal{animation:mqStamp1 200ms ease-out 420ms both}
+#quests .p2.done .mq-seal{animation:mqStamp2 200ms ease-out 420ms both}
+#quests .p1.done .got{animation:mqFlick1 100ms steps(1,end) 480ms both}
+#quests .p2.done .got{animation:mqFlick2 100ms steps(1,end) 480ms both}
+/* 窄高屏（21:9 等）：收起赛季记录、提示框与期限行，保证列表与阅读列不压页脚；
+   右栏奖励组随高度上移，完成横带收在阅读列内，不再从奖励标题底下穿过 */
+@media (max-height:1300px){
+  #quests .mq-log,#quests .tipb,#quests .mq-due{display:none}
+  #quests .cele{width:920px}
+  #quests .cele .ct{right:300px}
+  #quests .cele .tx{width:120px}
+}
+/* 矮窗口（视口高不足 1000，例如 1920 × 700 的窗口化）：阅读列收紧、正文两行、数据格只留一行，奖励与行动不压情报 */
+@media (max-height:1000px){
+  #quests .mq-read .en{display:none}
+  #quests .ttl{margin-top:11px;font-size:64px}
+  #quests .loc{margin-top:16px}
+  #quests .dsc{margin-top:21px;max-height:84px;overflow:hidden}
+  #quests .oh{margin-top:27px}
+  #quests .obj{padding-top:13px}
+  #quests .spec > div:nth-child(n+3){display:none}
+  #quests .mq-seal{top:240px}
+  #quests .mq-ghost.gi,#empty .mq-ghost{top:240px;font-size:320px}
+  #quests #empty .er{top:220px}
+}
+@keyframes mqBg{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+@keyframes mqFade{from{opacity:0}to{opacity:1}}
+@keyframes mqFade1{from{opacity:0}to{opacity:1}}
+@keyframes mqFade2{from{opacity:0}to{opacity:1}}
+@keyframes mqRise{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes mqRise1{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes mqRise2{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes mqDrop{from{opacity:0;transform:translateY(-11px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes mqLeft{from{opacity:0;transform:translateX(-11px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqLeft1{from{opacity:0;transform:translateX(-11px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqLeft2{from{opacity:0;transform:translateX(-11px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqRight{from{opacity:0;transform:translateX(11px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqFar{from{opacity:0;transform:translateX(-85px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqFar1{from{opacity:0;transform:translateX(-85px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqFar2{from{opacity:0;transform:translateX(-85px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes mqDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mqDraw1{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mqDraw2{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mqPick{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mqCover{0%{transform:translateX(-101%)}45%{transform:translateX(0%)}55%{transform:translateX(0%)}100%{transform:translateX(101%)}}
+@keyframes mqCover1{0%{transform:translateX(-101%)}45%{transform:translateX(0%)}55%{transform:translateX(0%)}100%{transform:translateX(101%)}}
+@keyframes mqCover2{0%{transform:translateX(-101%)}45%{transform:translateX(0%)}55%{transform:translateX(0%)}100%{transform:translateX(101%)}}
+@keyframes mqUncover{0%{opacity:0}49%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes mqUncover1{0%{opacity:0}49%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes mqUncover2{0%{opacity:0}49%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes mqFlash{0%{opacity:0}10%{opacity:0.5}11%{opacity:0}20%{opacity:0.5}21%{opacity:0}40%{opacity:0.5}41%{opacity:0}100%{opacity:1}}
+@keyframes mqFlick{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
+@keyframes mqFlick1{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
+@keyframes mqFlick2{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
+@keyframes mqStamp{from{opacity:0;transform:rotate(-12deg) scale(1.25)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes mqStamp1{from{opacity:0;transform:rotate(-12deg) scale(1.25)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes mqStamp2{from{opacity:0;transform:rotate(-12deg) scale(1.25)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes mqGlint{from{transform:translateX(-120%)}to{transform:translateX(300%)}}
+@keyframes mqSweep{0%{transform:translateX(-101%)}45%{transform:translateX(0%)}55%{transform:translateX(0%)}100%{transform:translateX(101%)}}
+@keyframes mqTick1{0%{opacity:0.2;transform:translateY(5px)}40%{opacity:1;transform:translateY(1px)}60%{opacity:0.4;transform:translateY(0px)}100%{opacity:1;transform:translateY(0px)}}
+@keyframes mqTick2{0%{opacity:0.2;transform:translateY(5px)}40%{opacity:1;transform:translateY(1px)}60%{opacity:0.4;transform:translateY(0px)}100%{opacity:1;transform:translateY(0px)}}
+@keyframes mqGain1{0%{box-shadow:0 0 0 0 rgba(252,234,0,0.9)}100%{box-shadow:0 0 0 24px rgba(252,234,0,0)}}
+@keyframes mqGain2{0%{box-shadow:0 0 0 0 rgba(252,234,0,0.9)}100%{box-shadow:0 0 0 24px rgba(252,234,0,0)}}
+@keyframes mqSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes mqPulse{0%{opacity:1}50%{opacity:0.4}100%{opacity:1}}
 </style></html>
 

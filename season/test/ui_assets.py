@@ -39,7 +39,12 @@ assert {'fold','chatInput','send',*(f'channel{i}' for i in range(5))} <= control
 interactive=(ui/'interaction.html').read_text(encoding='utf8')
 assert 'pointer-events:auto' in interactive and 'pointer-events:auto' not in markup
 assert 'type="text"' in interactive
-print("PASS passive HUD, ten original icon targets, five channel filters, compose/send/fold")
+# FlightHud also drives the dial size, the menu row, the mission card's count and fill, the empty slot, key hints,
+# the compose status and the chat badge; AfterglowUI fills the season notice; CommsScreen paints into liveRoot.
+assert {"minimapBtn","topRight","compose","count","fill","idle","idleKey","replyKey","ptrKey","status","chatUnread"} <= live.ids.keys()
+assert {"toast","title","code","offer","tally","gain","progress","wallet","key"} <= Controls("season.html").ids.keys()
+assert {"liveRoot","draft","recipient","price"} <= Controls("comms.html").ids.keys()
+print("PASS passive HUD, ten original icon targets, five channel filters, compose/send/fold, notice and comms bindings")
 import re
 ref = json.loads((ui / 'original.json').read_text(encoding='utf-8-sig'))
 assert {"sourceStage","sourceFx","sample","quests","store"} <= page.ids.keys()
@@ -72,7 +77,7 @@ if len(sys.argv) > 1:
 print("PASS", len(page.ids), "unique AUI controls and resource bindings")
 
 hub=Controls("orbit.html")
-assert {"launch","close","mail","pause","notice",*(f"tile{i}" for i in range(8))} <= hub.ids.keys()
+assert {"launch","close","mail","pause","notice","seasonEn",*(f"tile{i}" for i in range(8))} <= hub.ids.keys()
 field=json.loads((ui/"field.json").read_text(encoding="utf8"))
 assert {"chunk","tech","radar","dungeon"} <= field.keys()
 for key,panel in field.items():
@@ -94,7 +99,16 @@ for name, entries in panels.items():
         assert len([e for e in entries if e[4]=="card"])==17
         assert {"wallet","balance","d-ix","realName","realPrice","pay","pay-cn","pay-v","sync"}<=doc.ids.keys()
     if name=="settings":assert {"apply","revert","pend-n","val-ds-hud","val-ds-esc","resolution","pv-s","pv-a","pv-m"}<=doc.ids.keys()
+    assert "@keyframes ag-sweep" in (ui/(name+".html")).read_text(encoding="utf8"),name+" lost the design-system stylesheet"
     print("PASS",name,len(entries),"bindings")
+
+# Store / pass / headhunt in game: SeasonDeck writes markup into live.html; every class it emits must be styled there.
+deck=(ui/"live.html").read_text(encoding="utf8")
+assert 'id="liveRoot"' in deck
+used={c for attr in re.findall(r"class='([^'\"+]*)",(root/"ui/SeasonDeck.java").read_text(encoding="utf8")) for c in attr.split() if not c.endswith("-")}
+missing=sorted(c for c in used if not re.search(r"\."+re.escape(c)+r"\b",deck))
+assert not missing,missing
+print("PASS",len(used),"SeasonDeck classes styled by live.html")
 
 settings=Controls("settings.html")
 for row in panels["settings"]:
@@ -129,7 +143,10 @@ print("PASS graphics controls and season art slots")
 
 assert {"scrollRows","keyFilters","filter1","filter2","resetFilter","row10"}<=catalog.ids.keys()
 assert {"scrollRows","scrollNav","nav8","opt9"}<=graphics.ids.keys()
-assert {"missionRows","item5"}<=Controls("terminal.html").ids.keys()
+# Terminal.quests() writes all of these (SLOTS = 10 list slots, 4 reward cells); a missing id throws when the terminal opens.
+assert {"missionWin","missionRows","missionRowsBar",*(f"{k}{i}" for k in ("slot","item","group","groupname","phase","name","zone","limit") for i in range(10)),
+        *(f"count{i}" for i in range(5)),*(f"{k}{i}" for k in ("prize","pname","amount","sk","sv") for i in range(4)),
+        "objective","objDone","objAll","tipBox","gains","sample","logFill","emptyTitle","emptyWhy","ghost","sTimer","qpts"}<=Controls("terminal.html").ids.keys()
 assert all('eventReveal' in field[k]["doc"] for k in ("activity","a1","a2","a3","a4"))
 print("PASS continuous scrolling, keyboard filters and event backgrounds")
 

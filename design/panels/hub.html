@@ -8,7 +8,7 @@
 <style>
 /* 01 HUB · 终端枢纽（家族 A：径向枢纽）。主角是轨道上的星球，偏右；信息靠左缘，功能磁贴沿弧线排在右侧。 */
 .hero { left: 0; top: 0; width: 100%; height: 100%; background-image: url("../assets/gloam.jpg"); background-size: cover; background-position: 50% 50%; animation: ag-fade 900ms ease-out both; }
-.veil { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.82) 24%, rgba(20, 20, 20, 0.2) 56%, rgba(20, 20, 20, 0.55) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.7) 0%, rgba(20, 20, 20, 0) 22%, rgba(20, 20, 20, 0) 70%, rgba(20, 20, 20, 0.9) 100%); }
+.veil { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.82) 24%, rgba(20, 20, 20, 0.2) 56%, rgba(20, 20, 20, 0.55) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.7) 0%, rgba(20, 20, 20, 0) 22%, rgba(20, 20, 20, 0) 70%, rgba(20, 20, 20, 0.9) 100%); animation: ag-veil 500ms ease-out both; } .veil-r { right: 0; top: 0; width: 760px; height: 100%; background-image: linear-gradient(270deg, rgba(20, 20, 20, 0.72) 0%, rgba(20, 20, 20, 0) 100%); animation: ag-veil 600ms ease-out 120ms both; }
 .theme-dark .g1 { left: -24px; bottom: 34px; font-size: 264px; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.07); text-stroke: 1.5px rgba(255, 255, 255, 0.07); animation: ag-far 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
 
 .brand { gap: 14px; }
@@ -26,18 +26,18 @@
 .season .meta { gap: 12px; margin-top: 22px; }
 .season .date { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 1; }
 .level { margin-top: 44px; width: 440px; }
-.level .lv { font-family: var(--f-display); font-size: 64px; line-height: 0.9; }
+.level .lv { font-family: var(--f-display); font-size: 64px; line-height: 0.9; animation: ag-tick 300ms ease-out 640ms both; }
 .level .lvl { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; }
 .level .xp { font-family: var(--f-tech); font-size: 16px; color: var(--ink2); line-height: 1; }
 .level .xp b { color: var(--ink); font-weight: normal; font-size: 22px; }
 .level .prog { margin-top: 14px; }
 .level .prog i { width: 62%; animation: ag-draw 600ms ease-out 500ms both; }
-.level .ticks { margin-top: 6px; opacity: 0.6; }
+.level .ticks { margin-top: 6px; opacity: 0.6; mask-image: linear-gradient(90deg, #000000 0%, #000000 60%, rgba(0, 0, 0, 0) 100%); }
 
 /* 公告：微标行 + 两条 */
 .news { left: 64px; top: 640px; width: 520px; }
 .news .item { position: relative; height: 56px; padding: 0 16px 0 20px; gap: 16px; cursor: pointer; border-top: 1px solid var(--line); transition: background-color 200ms ease; }
-.news .item:hover { background-color: rgba(255, 255, 255, 0.06); }
+.news .item:hover { background-color: rgba(255, 255, 255, 0.06); background-image: linear-gradient(90deg, rgba(252, 234, 0, 0.1) 0%, rgba(252, 234, 0, 0) 60%); }
 .news .item .d { font-family: var(--f-tech); font-size: 13px; color: var(--ink3); width: 86px; line-height: 1; }
 .news .item .t { font-size: 16px; line-height: 1; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 200ms ease; }
 .news .item:hover .t { color: var(--ink); }
@@ -60,26 +60,26 @@
 
 /* 右侧：功能磁贴沿弧线排布 */
 .menu { left: 0; top: 0; width: 100%; height: 100%; }
-.tile { position: absolute; width: 292px; height: 64px; padding: 0 16px 0 0; gap: 14px; cursor: pointer; background-color: rgba(31, 31, 31, 0.86); color: var(--ink);
-  transition: background-color 200ms ease, color 200ms ease, transform 300ms ease; animation: ag-right 300ms ease-out both; }
-.tile .no { width: 52px; height: 64px; font-family: var(--f-tech); font-size: 15px; line-height: 64px; text-align: center; color: var(--ink3); border-right: 1px solid var(--line); transition: color 200ms ease, border-color 200ms ease; }
+.tile { position: absolute; width: 292px; height: 64px; padding: 0 16px 0 0; gap: 14px; cursor: pointer; background-color: rgba(31, 31, 31, 0.86); color: var(--ink); overflow: hidden;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 50%); transition: background-color 200ms ease, color 200ms ease; animation: ag-lit 360ms ease-out backwards; }
+.tile .no { width: 52px; height: 64px; font-family: var(--f-tech); font-size: 15px; line-height: 64px; text-align: center; color: var(--ink3); box-shadow: inset -1px 0 0 var(--line); transition: color 200ms ease, box-shadow 200ms ease, background-color 200ms ease; }
 .tile .cn { font-size: 21px; font-weight: bold; line-height: 1; }
 .tile .en { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 7px; transition: color 200ms ease; }
 .tile .arr { width: 10px; height: 12px; background-color: #191919; clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; transform: translateX(-6px); transition: opacity 200ms ease, transform 300ms ease; }
-.tile:hover { background-color: var(--signal); color: #191919; transform: translateX(-6px); }
-.tile:hover .no { color: #191919; border-color: rgba(0, 0, 0, 0.3); }
+.tile:hover { background-color: var(--signal); color: #191919; }
+.tile:hover .no { color: #191919; box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.3); background-color: rgba(0, 0, 0, 0.08); }
 .tile:hover .en { color: #5c5500; }
 .tile:hover .arr { opacity: 1; transform: translateX(0px); }
-.tile:active { background-color: var(--signal-press); }
+.tile:active { background-color: var(--signal-press); transition: background-color 50ms ease; } .tile::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 36%; pointer-events: none; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 100%); transform: translateX(-120%); opacity: 0; } .tile:hover::after { animation: ag-sweep 600ms cubic-bezier(0.16, 1, 0.3, 1) both; } .tile.lock::after { display: none; }
 .tile .tag { margin-left: 4px; }
 .tile.lock { color: var(--ink-dis); cursor: default; }
 .tile.lock:hover { background-color: rgba(31, 31, 31, 0.86); color: var(--ink-dis); transform: none; }
-.tile.lock:hover .no { color: var(--ink3); border-color: var(--line); } .tile.lock:hover .en { color: var(--ink3); } .tile.lock:hover .arr { opacity: 0; }
+.tile.lock:hover .no { color: var(--ink3); box-shadow: inset -1px 0 0 var(--line); background-color: transparent; } .tile.lock:hover .en { color: var(--ink3); } .tile.lock:hover .arr { opacity: 0; }
 
 /* 底部：黄色楔形行动区 */
 .go-launch { right: 40px; bottom: 84px; width: 420px; animation: ag-far-r 600ms cubic-bezier(0.16, 1, 0.3, 1) 520ms both; }
 .go-launch .launch { height: 84px; }
-.go-launch .launch .cn { font-size: 28px; }
+.go-launch .launch .cn { font-size: 28px; } .go-launch .launch::after { animation: ag-sweep 700ms cubic-bezier(0.16, 1, 0.3, 1) 760ms both; } .go-launch .launch:hover::after { animation: ag-sweep 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .dock { right: 40px; bottom: 176px; gap: 8px; animation: ag-fade 300ms ease-out 800ms both; }
 .sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
 .sys b { color: var(--ink2); font-weight: normal; }
@@ -88,7 +88,7 @@
 <body>
 <div class="screen theme-dark">
   <div class="decor hero"></div>
-  <div class="decor veil"></div>
+  <div class="decor veil"></div><div class="decor veil-r"></div>
   <div class="ghost g1">AFTERGLOW</div>
 
   <div class="shell-top a-drop">
@@ -144,14 +144,14 @@
   </div>
 
   <div class="decor menu" style="pointer-events:none;">
-    <div class="tile row-x d-8" style="left:1480px;top:204px;pointer-events:auto;" data-go="mission.html"><div class="no">01</div><div class="grow"><div class="cn">任务</div><div class="en">MISSION</div></div><span class="tag notice">3</span><div class="arr"></div></div>
-    <div class="tile row-x d-9" style="left:1538px;top:276px;pointer-events:auto;" data-go="store.html"><div class="no">02</div><div class="grow"><div class="cn">采购中心</div><div class="en">STORE</div></div><div class="arr"></div></div>
-    <div class="tile row-x d-10" style="left:1572px;top:348px;pointer-events:auto;" data-go="headhunt.html"><div class="no">03</div><div class="grow"><div class="cn">寻访</div><div class="en">HEADHUNT</div></div><span class="tag new">NEW</span><div class="arr"></div></div>
-    <div class="tile row-x d-10" style="left:1588px;top:420px;pointer-events:auto;" data-go="operator.html"><div class="no">04</div><div class="grow"><div class="cn">舰员档案</div><div class="en">OPERATOR</div></div><div class="arr"></div></div>
-    <div class="tile row-x d-12" style="left:1588px;top:492px;pointer-events:auto;" data-go="depot.html"><div class="no">05</div><div class="grow"><div class="cn">仓库</div><div class="en">DEPOT</div></div><div class="arr"></div></div>
-    <div class="tile row-x d-12" style="left:1572px;top:564px;pointer-events:auto;" data-go="pass.html"><div class="no">06</div><div class="grow"><div class="cn">协议通行证</div><div class="en">PROTOCOL PASS</div></div><span class="tag gain">+2</span><div class="arr"></div></div>
-    <div class="tile row-x d-15" style="left:1538px;top:636px;pointer-events:auto;" data-go="squad.html"><div class="no">07</div><div class="grow"><div class="cn">区块小队</div><div class="en">SQUAD</div></div><div class="arr"></div></div>
-    <div class="tile row-x d-15 lock" style="left:1480px;top:708px;pointer-events:auto;"><div class="no">08</div><div class="grow"><div class="cn">讨伐</div><div class="en">RAID · LOCKED</div></div><svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px;"><path d="M3 7 H13 V14 H3 Z M5 7 V4.5 A3 3 0 0 1 11 4.5 V7" stroke="#626262" stroke-width="1.5"/></svg></div>
+    <div class="tile row-x d-3" style="left:1480px;top:204px;pointer-events:auto;" data-go="mission.html"><div class="no">01</div><div class="grow"><div class="cn">任务</div><div class="en">MISSION</div></div><span class="tag notice">3</span><div class="arr"></div></div>
+    <div class="tile row-x d-4" style="left:1538px;top:276px;pointer-events:auto;" data-go="store.html"><div class="no">02</div><div class="grow"><div class="cn">采购中心</div><div class="en">STORE</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-5" style="left:1572px;top:348px;pointer-events:auto;" data-go="headhunt.html"><div class="no">03</div><div class="grow"><div class="cn">寻访</div><div class="en">HEADHUNT</div></div><span class="tag new">NEW</span><div class="arr"></div></div>
+    <div class="tile row-x d-6" style="left:1588px;top:420px;pointer-events:auto;" data-go="operator.html"><div class="no">04</div><div class="grow"><div class="cn">舰员档案</div><div class="en">OPERATOR</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-7" style="left:1588px;top:492px;pointer-events:auto;" data-go="depot.html"><div class="no">05</div><div class="grow"><div class="cn">仓库</div><div class="en">DEPOT</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-8" style="left:1572px;top:564px;pointer-events:auto;" data-go="pass.html"><div class="no">06</div><div class="grow"><div class="cn">协议通行证</div><div class="en">PROTOCOL PASS</div></div><span class="tag gain">+2</span><div class="arr"></div></div>
+    <div class="tile row-x d-9" style="left:1538px;top:636px;pointer-events:auto;" data-go="squad.html"><div class="no">07</div><div class="grow"><div class="cn">区块小队</div><div class="en">SQUAD</div></div><div class="arr"></div></div>
+    <div class="tile row-x d-10 lock" style="left:1480px;top:708px;pointer-events:auto;"><div class="no">08</div><div class="grow"><div class="cn">讨伐</div><div class="en">RAID · LOCKED</div></div><svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px;"><path d="M3 7 H13 V14 H3 Z M5 7 V4.5 A3 3 0 0 1 11 4.5 V7" stroke="#626262" stroke-width="1.5"/></svg></div>
   </div>
 
   <div class="decor dock row-x" style="pointer-events:auto;">

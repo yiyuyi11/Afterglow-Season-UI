@@ -63,6 +63,9 @@
 .mx { display: grid; grid-template-columns: repeat(5, 208px); grid-auto-rows: 192px; gap: 12px; }
 .card { position: relative; background-color: #fafafa; color: #191919; cursor: pointer; transition: background-color 200ms ease, box-shadow 200ms ease; animation: ag-rise 300ms ease-out both; }
 .card:hover { background-color: #ffffff; box-shadow: 0 0 0 1px #b3b3b3; }
+.card:active { background-color: #f2f2f2; transition: background-color 50ms ease; }
+/* 稀有度第二层：卡顶两端渐隐的细高光（r1–r4 的 --rc 变量来自 afterglow.css） */
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; background-image: linear-gradient(90deg, var(--rc-0), var(--rc) 50%, var(--rc-0)); }
 .card .rar { position: absolute; left: 0; right: 0; top: 52px; height: 68px; }
 .card .edge { position: absolute; left: 0; right: 0; top: 117px; height: 3px; }
 .card .art { position: absolute; left: 0; top: 0; right: 0; height: 120px; display: flex; align-items: center; justify-content: center; }

@@ -9,7 +9,9 @@ css=(design/'system/afterglow.css').read_text('utf8')
 for sub in ['fonts','tex']:
     for f in (design/'system'/sub).iterdir():
         if f.is_file():
-            shutil.copyfile(f,dest/f.name.lower())
+            # License texts ship with LF endings whatever the checkout uses, so a re-run is byte-identical.
+            if f.suffix=='.txt':(dest/f.name.lower()).write_bytes(f.read_bytes().replace(b'\r\n',b'\n'))
+            else:shutil.copyfile(f,dest/f.name.lower())
             css=css.replace(sub+'/'+f.name,f.name.lower())
 shutil.copyfile(design/'assets/gloam.jpg',dest/'gloam.jpg')
 h=(design/'panels/hub.html').read_text('utf8').splitlines()
@@ -35,6 +37,9 @@ h[97]=h[97].replace('2,400','<span id="wallet"></span>').replace('<div class="pl
 h[98]=h[98].replace('250','<span id="pilot"></span>').replace('<div class="plus">+</div>','')
 for i,name in [(99,'mail'),(100,'pause'),(101,'close'),(126,'notice'),(160,'launch')]:
     h[i]=h[i].replace('<div ',f'<div id="{name}" ',1)
+# The catalog subtitle (written into seasonEn) already names the season; keep the crumb generic.
+h[106]=h[106].replace('</span>SEASON 01<','</span>SEASON PROTOCOL<')
+h[107]=h[107].replace('<div class="en ','<div id="seasonEn" class="en ',1)
 h[108]=h[108].replace('<span>霜穹协议</span>','<span id="seasonTitle">霜穹协议</span>')
 h[110]=h[110].replace('27天 06小时','<span id="remaining"></span>')
 h[111]=h[111].replace('S01','<span id="world"></span>')
@@ -58,7 +63,7 @@ for i in range(8):
 h[146]=h[146].replace('>3<',' id="count">0<')
 for k,title,code in [(149,'科技','TECHNOLOGY'),(150,'活动','EVENTS'),(151,'区块小队','SQUAD'),(152,'探索雷达','RADAR'),(153,'副本','DUNGEON')]:
     h[k]=re.sub('class="cn">[^<]*','class="cn">'+title,h[k])
-    h[k]=re.sub('class="en">[^<]*','class="en">'+code,h[k]).replace('d-15 lock','d-15')
+    h[k]=re.sub('class="en">[^<]*','class="en">'+code,h[k]).replace(' lock"','"')
     h[k]=re.sub('<svg .*?</svg>','<div class="arr"></div>',h[k])
 h[157]='<div class="chip on" id="node"></div>'
 h[162]=h[162].replace('返回驾驶席','<span id="resume"></span>').replace('RESUME FLIGHT','RESUME')
@@ -107,13 +112,17 @@ cssFix='polygon(0 0,420px 0,420px 68px,404px 84px,0 84px)'
 h[7]=h[7].replace('polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%)',cssFix)
 html=re.sub(r' data-go="[^"]+"','','\n'.join(h))
 # Keep the hit surface still. Use paint-only feedback for rapid pointer movement.
-html=html.replace('transform: translateX(-6px);','transform: none;').replace('animation: ag-right 300ms ease-out both;','animation: none;')
+# Tiles enter with ag-lit (an inset flash, no offset, visible and clickable from the first frame).
+html=html.replace('transform: translateX(-6px);','transform: none;')
 html=html.replace('</style>',"""
-.tile{animation:none;transition:background-color 135ms ease-out,color 110ms ease-out}
+.tile{transition:background-color 135ms ease-out,color 110ms ease-out}
 .tile:hover,.tile:active{transform:none}
 .tile .arr,.tile:hover .arr{transform:none;transition:opacity 135ms ease-out}
-.tile .no,.tile .en{transition:color 110ms ease-out}
-.tile:hover .no{background-color:rgba(0,0,0,.08)}
+.tile .no{transition:color 110ms ease-out,background-color 110ms ease-out,box-shadow 110ms ease-out}
+.tile .en{transition:color 110ms ease-out}
 .go-launch{animation:ag-fade 170ms ease-out both}
+#mail .pip{display:none}
+#mail.unread{box-shadow:inset 0 -3px 0 #fcea00}
+#mail.unread .pip{display:block;animation:ag-flick 100ms steps(1,end) both}
 </style>""")
 (dest/'orbit.html').write_text(html.replace('gloam.jpg','gloam.png'),encoding='utf8')
