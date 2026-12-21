@@ -4,6 +4,7 @@ import java.util.*;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.client.JourneyMapPlugin;
+import journeymap.api.v2.client.display.Context;
 import journeymap.api.v2.client.display.MarkerOverlay;
 import journeymap.api.v2.client.display.PolygonOverlay;
 import journeymap.api.v2.client.event.FullscreenRenderEvent;
@@ -119,6 +120,31 @@ public final class JourneyMapCompat implements IClientPlugin {
             if (a.minimapEnabled()) a.toggleMinimap(false);
             hidOnce = true;
         } catch (Throwable ignored) {}
+    }
+
+    /** Last on-screen bounds of JourneyMap's minimap; reused while its UI state is momentarily inactive (a screen is open). */
+    private static java.awt.geom.Rectangle2D lastMinimap;
+
+    /** Bottom edge, in GUI pixels, of JourneyMap's own minimap where it overlaps the horizontal span [left, right] (GUI
+     *  pixels): 0 when it is hidden or elsewhere, -1 when it is shown but its bounds cannot be read. UIState.displayBounds
+     *  are screen pixels per the API; anything outside the window means another space, so that also counts as unreadable. */
+    static int minimapBottom(int left, int right) {
+        var a = api;
+        if (a == null) return 0;
+        try {
+            if (!a.minimapEnabled()) { lastMinimap = null; return 0; }
+            var state = a.getUIState(Context.UI.Minimap);
+            var window = Minecraft.getInstance().getWindow();
+            var b = state != null && state.active ? state.displayBounds : null;
+            if (b != null && b.getWidth() > 0 && b.getHeight() > 0 && b.getMinX() >= 0 && b.getMinY() >= 0
+                    && b.getMaxX() <= window.getWidth() + 1 && b.getMaxY() <= window.getHeight() + 1) lastMinimap = b;
+            if (lastMinimap == null) return -1;
+            double scale = window.getGuiScale();
+            if (lastMinimap.getMaxX() / scale < left || lastMinimap.getMinX() / scale > right) return 0;
+            return (int) Math.ceil(lastMinimap.getMaxY() / scale);
+        } catch (Throwable ignored) {
+            return -1;
+        }
     }
 
     /** Shows JourneyMap's minimap again after ensureNativeHidden(), e.g. while the Afterglow HUD is switched off. */

@@ -78,6 +78,11 @@ print("PASS", len(page.ids), "unique AUI controls and resource bindings")
 
 hub=Controls("orbit.html")
 assert {"launch","close","mail","pause","notice","seasonEn",*(f"tile{i}" for i in range(8))} <= hub.ids.keys()
+# OrbitHub binds and paints all of these; a missing id throws when the hub or its system menu opens.
+assert {"pilot","pilotMark","pilotWhere","wallet","currency","power","sysMenu","sysScrim","sysClose",*(f"sys{i}" for i in range(8)),
+        "sysMode","sysWorld","sysState","sysStateText","sysLan","sysQuit","sysQuitAux","sysAsk","sysAskClose","sysAskNo","sysAskYes",
+        "sysAskCn","sysAskEn","sysAskText","sysAskKind","sysAskFrom","sysAskTo","sysAskTag","sysAskOk"} <= hub.ids.keys()
+assert "<script" not in (ui/"orbit.html").read_text(encoding="utf8"), "the hub prototype's demo script must not reach AUI"
 field=json.loads((ui/"field.json").read_text(encoding="utf8"))
 assert {"chunk","tech","radar","dungeon"} <= field.keys()
 for key,panel in field.items():

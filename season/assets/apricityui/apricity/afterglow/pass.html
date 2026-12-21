@@ -148,11 +148,27 @@ svg, img, canvas { image-rendering: high-quality; }
 /* 键位提示：白色小方块键帽，独立成层 */
 .key { min-width: 24px; height: 24px; padding: 0 6px; background-color: #fafafa; color: #191919; border-radius: 2px; font-family: var(--f-tech); font-size: 13px; line-height: 24px; text-align: center; }
 .theme-light .key { background-color: #191919; color: #fafafa; }
-/* 关闭：悬停转 90° */
-.close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease; }
+/* 关闭：悬停转 90°；"可以点"的语法与图标按钮相同（见下） */
+.close { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease, box-shadow 200ms ease; }
 .close img.vector { width: 18px; height: 18px; transition: transform 300ms ease; }
-.close:hover { background-color: var(--btn-hover); }
 .close:hover img.vector { transform: rotate(90deg); }
+/* 图标按钮：方形底板 + 右下角黄色切角记号，静止时就读得出"可以点"（切角 = 行动）。悬停底色升一档并描黄色内框；
+   按下压暗一档（50ms）；键盘焦点（:focus 或 Java 写的 .focus）是黄色外环。角标 .pip 收在按钮里，不压边。
+   .alert 给离开、断开这类操作：记号与悬停走警示红 */
+.iconbtn { position: relative; width: 48px; height: 48px; border-radius: 4px; background-color: var(--btn); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 200ms ease, box-shadow 200ms ease; }
+.iconbtn img.vector { width: 22px; height: 22px; }
+.iconbtn::after, .close::after { content: ""; position: absolute; right: 0; bottom: 0; width: 8px; height: 8px; background-color: var(--signal); clip-path: polygon(100% 0, 100% 100%, 0 100%); pointer-events: none; }
+.iconbtn:hover, .close:hover { background-color: var(--btn-hover); box-shadow: inset 0 0 0 2px var(--signal); }
+.iconbtn:active, .close:active { background-color: var(--btn-press); transition: background-color 50ms ease, box-shadow 50ms ease; }
+.iconbtn:focus, .iconbtn.focus, .close:focus, .close.focus { box-shadow: 0 0 0 2px var(--signal); }
+.iconbtn .pip { position: absolute; right: 5px; top: 5px; }
+.iconbtn.alert::after { background-color: var(--alert); }
+.iconbtn.alert:hover { background-color: #de0909; box-shadow: inset 0 0 0 2px #ff6a6a; }
+.iconbtn.alert:active { background-color: #b30808; }
+/* 按钮提示：图标按钮只有图形，悬停 350ms 后在下方给出名称与快捷键；移开立即收起 */
+.tip { position: absolute; right: 0; top: 58px; height: 30px; padding: 0 5px 0 12px; display: flex; flex-direction: row; align-items: center; gap: 10px; background-color: #191919; color: #fafafa; font-size: 14px; font-weight: normal; line-height: 1; white-space: nowrap; border-radius: 2px; box-shadow: 0 0 8px rgba(0, 0, 0, 0.3); opacity: 0; transform: translateY(-4px); pointer-events: none; z-index: 30; transition: opacity 200ms ease, transform 200ms ease; }
+.tip .key { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; line-height: 20px; background-color: #fafafa; color: #191919; }
+.iconbtn:hover .tip, .close:hover .tip { opacity: 1; transform: translateY(0px); transition: opacity 200ms ease 350ms, transform 200ms ease 350ms; }
 /* 资源胶囊：圆形图标 + 等宽数字 */
 .cap { height: 40px; padding: 0 6px 0 4px; border-radius: 40px; background-color: var(--muted); display: flex; flex-direction: row; align-items: center; gap: 10px; }
 .cap .ico { width: 32px; height: 32px; border-radius: 32px; background-color: var(--inverse); display: flex; align-items: center; justify-content: center; }

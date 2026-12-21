@@ -1,40 +1,66 @@
 """Build the flight HUD pages, tracking.html (passive overlay) and interaction.html (pointer screen).
 
-Both pages come from one template, so their ids match and FlightHud can write into either. The draft
-(original.json, layout "hud") supplies the ten menu icons and the fold / send glyphs; layout, type,
-colour and motion follow design/README.md, row 12: the centre stays clear and the corners hold groups
-(navigation and minimap top left, tracked mission under it, channel bottom left, menu and status top
-right). Readability comes from corner and edge gradients, not solid plates.
+Both pages come from one template, so their ids match and FlightHud can write into either. Layout, type,
+colour, icons and motion follow design/README.md, row 12: the centre stays clear and the corners hold
+groups (navigation and minimap top left, tracked mission under it, channel bottom left, menu and status
+top right). Readability comes from corner and edge gradients, not solid plates: icons stand on the shade
+without tiles, and key caps stay quiet except while they are being taught (first seconds, pointer).
 
 tracking.html plays the entrance once, when FlightHud creates the overlay (joining a world, toggling
 the HUD). interaction.html is created on every pointer press, so the HUD itself appears without motion
 there and only the pointer affordances wipe in. Neither page loops an animation.
 """
-import json, math, pathlib, re, runpy
+import math, pathlib
 
-# The draft's lime accent becomes the terminal's signal yellow on the way out; other colours stay.
-palette = runpy.run_path(str(pathlib.Path(__file__).with_name('palette.py')))['apply']
 p = pathlib.Path(__file__).resolve().parent / 'assets/apricityui/apricity/afterglow'
-s = json.loads((p / 'original.json').read_text(encoding='utf8'))['layouts']['hud']['doc']
-assert '霜穹' in s and '航空学' in s, 'unexpected hud draft'
+
+# One line-icon family: 24 px grid, 1.6 px stroke, round ends, no fills and no accent colour. Signal yellow
+# stays for real signals (tracking, completion, unread, the heading), never for decoration.
+LINE = ('<svg viewBox="0 0 24 24" fill="none" stroke="{}" stroke-width="1.6" stroke-linecap="round" '
+        'stroke-linejoin="round" style="width:100%;height:100%;">{}</svg>')
 
 
-def svg_after(token, start=r'<svg\b'):
-    """First <svg>...</svg> after token in the draft, with its layout style replaced."""
-    at = s.index(token)
-    m = re.compile(start + r'.*?</svg>', re.S).search(s, at)
-    assert m and m.start() - at < 2400, token
-    return re.sub(r' style="[^"]*"', ' style="width:100%;height:100%;"', m.group(0), count=1)
+def glyph(shapes, ink='rgba(250,250,250,0.92)', halo=False):
+    """halo: each shape is first drawn as a wider dark stroke, so the line stays legible over bright scenes without a
+    tile behind it; the SVG is rasterised once, so this costs nothing per frame (no CSS filter)."""
+    under = [x.replace('></', ' stroke="rgba(10,10,10,0.5)" stroke-width="3.6"></', 1) for x in shapes] if halo else []
+    return LINE.format(ink, ''.join(under + list(shapes)))
 
 
-# The draft's ten icon containers ref8..ref17, in FlightHud's action order.
 ACTIONS = ('guide', 'party', 'quests', 'chat', 'shop', 'pull', 'events', 'boss', 'dungeon', 'radar')
 KEYS = ('guideKey', 'partyKey', 'questKey', 'chatKey', 'shopKey', 'pullKey', 'eventKey', 'bossKey', 'dungeonKey', 'radarKey')
 NAMES = ('教程', '小队', '任务', '通讯', '采购', '寻访', '活动', '讨伐', '副本', '雷达')
-icons = {name: svg_after(f'id="ref{i}"') for i, name in enumerate(ACTIONS, 8)}
-assert all('viewBox="0 0 24 24"' in v for v in icons.values())
-fold = svg_after('id="ref23"')
-send = svg_after('id="ref24"', r'<svg viewBox="0 0 16 16" fill="rgb\(')
+icons = {
+    # tutorial: an open manual
+    'guide': glyph(('<path d="M12 7.2V19.4"></path>',
+                    '<path d="M12 7.2C10.4 5.9 7.7 5.5 4.5 5.8V17.9C7.7 17.6 10.4 18.1 12 19.4C13.6 18.1 16.3 17.6 19.5 17.9V5.8C16.3 5.5 13.6 5.9 12 7.2Z"></path>'), halo=True),
+    # squad: two members
+    'party': glyph(('<circle cx="9" cy="8.6" r="3.1"></circle>',
+                    '<path d="M3.6 19.2C3.9 15.9 6.1 14 9 14C11.9 14 14.1 15.9 14.4 19.2"></path>',
+                    '<path d="M15.4 5.9C17 6.1 18.2 7.3 18.2 8.9C18.2 10.5 17 11.7 15.4 11.9"></path>',
+                    '<path d="M17 14.4C19 14.9 20.3 16.6 20.5 19.2"></path>'), halo=True),
+    # missions: a clipboard
+    'quests': glyph(('<path d="M8.5 5H6V20.5H18V5H15.5"></path>', '<path d="M9 3.5H15V6.5H9Z"></path>',
+                     '<path d="M9 11H15M9 14.5H15M9 18H12.5"></path>'), halo=True),
+    # comms: a speech bubble
+    'chat': glyph(('<path d="M4 5H20V16H11.5L7.5 19.5V16H4Z"></path>', '<path d="M8 9.4H16M8 12.4H13"></path>'), halo=True),
+    # store: a cart
+    'shop': glyph(('<path d="M3 4.5H5.6L7.7 15H17.7L19.8 7.6H6.3"></path>',
+                   '<circle cx="9.3" cy="18.9" r="1.4"></circle>', '<circle cx="16.3" cy="18.9" r="1.4"></circle>'), halo=True),
+    # headhunt: a four-point star
+    'pull': glyph(('<path d="M12 3L14 10L21 12L14 14L12 21L10 14L3 12L10 10Z"></path>',), halo=True),
+    # events: a pennant
+    'events': glyph(('<path d="M6 21V3.8"></path>', '<path d="M6 4.6H18.4L15.8 8.6L18.4 12.6H6"></path>'), halo=True),
+    # world boss: a target
+    'boss': glyph(('<circle cx="12" cy="12" r="7"></circle>', '<circle cx="12" cy="12" r="2.2"></circle>',
+                   '<path d="M12 2.5V6.5M12 17.5V21.5M2.5 12H6.5M17.5 12H21.5"></path>'), halo=True),
+    # dungeon: a gate in a hexagon
+    'dungeon': glyph(('<path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5Z"></path>', '<path d="M12 7.6L16 9.9V14.1L12 16.4L8 14.1V9.9Z"></path>'), halo=True),
+    # radar: rings and a sweep
+    'radar': glyph(('<circle cx="12" cy="12" r="8.5"></circle>', '<circle cx="12" cy="12" r="4.5"></circle>', '<path d="M12 12L18 6"></path>'), halo=True),
+}
+fold = glyph(('<path d="M6 9.5L12 15.5L18 9.5"></path>',))
+send = glyph(('<path d="M4.5 12H18.5M13.5 7L18.5 12L13.5 17"></path>',), '#141414')
 
 
 def action(i, extra=''):
@@ -125,8 +151,8 @@ svg,canvas{image-rendering:high-quality;}
 .s-tl{left:0;top:0;width:1180px;height:980px;background-image:linear-gradient(135deg,rgba(8,8,8,0.6) 0%,rgba(8,8,8,0.32) 26%,rgba(8,8,8,0) 54%);}
 .s-tr{right:0;top:0;width:1100px;height:520px;background-image:linear-gradient(225deg,rgba(8,8,8,0.55) 0%,rgba(8,8,8,0.24) 28%,rgba(8,8,8,0) 56%);}
 /* Key caps: paper caps with the technical face, one size everywhere. */
-.cap{display:block;min-width:30px;max-width:132px;height:26px;padding:0 7px;box-sizing:border-box;background-color:#fafafa;color:#141414;border-radius:2px;
-  font-family:"AG Tech";font-size:17px;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cap{display:block;min-width:30px;max-width:132px;height:26px;padding:0 7px;box-sizing:border-box;background-color:rgba(20,20,20,0.5);color:#e6e6e6;border-radius:2px;
+  box-shadow:inset 0px 0px 0px 1px rgba(255,255,255,0.32);font-family:"AG Tech";font-size:17px;line-height:26px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .lb{display:none;}
 
 .g-tl{position:absolute;left:40px;top:2.94551%;display:flex;flex-direction:column;gap:18px;}
@@ -153,8 +179,8 @@ svg,canvas{image-rendering:high-quality;}
 
 /* Quick actions beside the dial; the menu row top right uses the same tile. */
 .action{position:relative;}
-.ic{position:relative;width:48px;height:48px;border-radius:4px;background-color:rgba(16,16,16,0.55);display:flex;align-items:center;justify-content:center;}
-.ic svg{width:28px;height:28px;}
+.ic{position:relative;width:48px;height:48px;border-radius:4px;display:flex;align-items:center;justify-content:center;}
+.ic svg{width:30px;height:30px;}
 .ic .hl{position:absolute;left:0;bottom:0;width:100%;height:3px;background-color:#fcea00;transform:scaleX(0);transform-origin:0% 50%;}
 .quick{display:flex;flex-direction:column;gap:12px;padding-top:6px;}
 .quick .action{display:flex;flex-direction:row;align-items:center;gap:10px;height:54px;}
@@ -286,7 +312,7 @@ body,div,span,svg,canvas,input,i,b{pointer-events:none;}
 #go_shop{animation-delay:160ms !important;} #go_pull{animation-delay:200ms !important;} #go_events{animation-delay:240ms !important;}
 #go_boss{animation-delay:280ms !important;} #go_dungeon{animation-delay:320ms !important;} #go_radar{animation-delay:400ms !important;}
 .vr{animation:agDrawY 300ms ease-out 360ms both;transform-origin:50% 0%;}
-.cap{animation:agFlick 100ms steps(1,end) 560ms both;}
+.cap{animation:agFlick 100ms steps(1,end) 560ms both,capQuiet 600ms ease 9000ms both;}
 .ptr{animation:agFade 300ms ease-out 640ms both,ptrOut 400ms ease-in 9000ms forwards;}
 #idle.visible{animation:agLeft 300ms ease-out 360ms both;}
 #mission.visible .plate{animation:agWipe 600ms cubic-bezier(0.16,1,0.3,1) both;transform-origin:0% 50%;}
@@ -309,6 +335,7 @@ body,div,span,svg,canvas,input,i,b{pointer-events:none;}
 #feed.visible #lines,#feed.visible .ftr{animation:agFade 200ms ease-out 120ms both;}
 @keyframes dialIn{from{opacity:0;transform:rotate(-40deg);}to{opacity:1;transform:rotate(0deg);}}
 @keyframes ptrOut{from{opacity:1;}to{opacity:0;}}
+@keyframes capQuiet{from{background-color:#fafafa;color:#141414;box-shadow:inset 0px 0px 0px 1px rgba(255,255,255,0);}to{background-color:rgba(20,20,20,0.5);color:#e6e6e6;box-shadow:inset 0px 0px 0px 1px rgba(255,255,255,0.32);}}
 @keyframes sweep{0%{opacity:1;transform:translateX(-110%);}85%{opacity:1;}100%{opacity:0;transform:translateX(240%);}}
 @keyframes invFlash{0%{opacity:0;}8%{opacity:1;}80%{opacity:1;}100%{opacity:0;}}
 @keyframes inkFlash{0%{color:#fafafa;}8%{color:#141414;}80%{color:#141414;}100%{color:#fafafa;}}
@@ -326,7 +353,8 @@ body,div,span,svg,canvas,i,b{pointer-events:none;}
 #chatInput{cursor:text;}
 .ic{transition:background-color 200ms ease;}
 .ic .hl{transition:transform 200ms ease;}
-.action:hover .ic{background-color:rgba(44,44,44,0.9);}
+.action:hover .ic{background-color:rgba(36,36,36,0.85);}
+.cap{background-color:#fafafa;color:#141414;box-shadow:none;}
 .action:hover .ic .hl{transform:scaleX(1);}
 .lb{display:block;font-size:17px;line-height:22px;color:#d9d9d9;white-space:nowrap;text-shadow:0px 0px 4px rgba(0,0,0,0.85);transition:color 200ms ease;}
 .action:hover .lb{color:#fcea00;}
@@ -362,7 +390,6 @@ body,div,span,svg,canvas,i,b{pointer-events:none;}
 out = ('<!DOCTYPE html><html><head><meta name="aui-viewport" content="mode=browser,width=2560,user-scalable=false"></head><body>'
        + body + '</body><style>' + common + '/*MODE*/</style></html>')
 assert not any(x in out for x in ('ENDFIELD', 'RESERVED', '霜穹', '-4280', '裂隙侵蚀', '冰核巨构', '>68%<', '04:32', 'ref18', 'data-screen='))
-out = palette(out)
 tracking = out.replace('/*MODE*/', passive)
 assert 'pointer-events:none' in tracking and 'pointer-events:auto' not in tracking
 (p / 'tracking.html').write_text(tracking, encoding='utf8')

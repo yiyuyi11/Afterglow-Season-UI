@@ -1,0 +1,46 @@
+{
+  "quest_id": "season_protocol:dual_relay",
+  "title": "双服中继",
+  "category_label": "赛季",
+  "zone_label": "主世界 · 双服中继",
+  "description": "生电服合成红石中继器与比较器，航空学服合成望远镜。三项行动用同一玩家身份记账，完成顺序不限。",
+  "objectives": [
+    {
+      "id": "repeater",
+      "allowed_servers": [
+        "srv-tech"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:repeater",
+      "target": 4,
+      "label": "合成红石中继器"
+    },
+    {
+      "id": "comparator",
+      "allowed_servers": [
+        "srv-tech"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:comparator",
+      "target": 2,
+      "label": "合成红石比较器"
+    },
+    {
+      "id": "spyglass",
+      "allowed_servers": [
+        "srv-aero"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:spyglass",
+      "target": 1,
+      "label": "合成望远镜"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 600
+    }
+  ]
+}

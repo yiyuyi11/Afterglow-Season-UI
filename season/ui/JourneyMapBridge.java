@@ -40,6 +40,11 @@ final class JourneyMapBridge {
         else JourneyMapCompat.restoreNative();
     }
 
+    /** Bottom edge (GUI pixels) of JourneyMap's own minimap over the span [left, right]; 0 without it, -1 if unreadable. */
+    static int minimapBottom(int left, int right) {
+        return isAvailable() ? JourneyMapCompat.minimapBottom(left, right) : 0;
+    }
+
     private static KeyMapping fullscreenKey, waypointKey;
 
     /** JourneyMap's "show/hide fullscreen map" binding (default J), or null without JourneyMap. */

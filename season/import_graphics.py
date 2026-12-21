@@ -9,7 +9,7 @@ top=top.replace('</style>',"""
 .deck{position:absolute;top:135px;left:36px;width:294px}
 .gLabel{font-family:var(--f-label);font-size:14px;letter-spacing:2px;color:#747474}
 .gSection{font-size:27px;font-weight:bold;margin:12px 0 26px}
-.gNav,.gOption,.gFoot,.gPair,.gBtn,.gKeys{display:flex;flex-direction:row;align-items:center}
+.gNav,.gOption,.gFoot,.gKeys{display:flex;flex-direction:row;align-items:center}
 .gNav{height:83px;gap:13px;border-left:5px solid transparent;padding-left:18px;cursor:pointer;border-bottom:1px solid #d7d7d7;transition:background-color 200ms ease,color 200ms ease}
 .gNav:hover,.gOption:hover{background-color:#ebebea;border-left-color:#fcea00}
 .gNav:active,.gOption:active{background-color:#dfdfdd;transition:background-color 50ms ease}
@@ -33,11 +33,6 @@ top=top.replace('</style>',"""
 .gName{font-size:30px;line-height:38px;font-weight:bold;margin:12px 0}
 .gDesc{font-size:18px;line-height:30px;color:#555;max-height:550px;overflow:hidden}
 .gBadge{position:relative;margin:20px 0 8px;line-height:32px;background:linear-gradient(90deg,#191919,#393939);color:white;font-size:17px;padding:9px 14px;border-left:4px solid #fcea00}
-.gPair{justify-content:center;gap:18px;position:absolute;left:385px;top:951px;width:884px}
-.gBtn{height:44px;padding:0 24px;justify-content:center;cursor:pointer;background-color:#191919;color:#fafafa;font-size:17px;font-weight:bold;border-radius:0;transition:background-color 200ms ease,color 200ms ease}
-.gBtn:hover,.gBtn.primary{background-color:#fcea00;color:#191919}
-.gBtn.primary:hover{background-color:#fff15c}
-.gBtn:active,.gBtn.primary:active{background-color:#e9d800;transition:background-color 50ms ease}
 .gFoot{position:absolute;bottom:0;left:40px;width:1840px;height:68px;border-top:1px solid #aaa;gap:16px}
 .gKeys{gap:10px;font-size:16px;color:#555}
 #msg{width:475px;color:#8c4500;text-align:right;overflow:hidden;white-space:nowrap}
@@ -53,5 +48,7 @@ out=top+f"""
 <div class="gMain a-rise"><div class="gLabel" id="crumb2"></div><div class="gSection" id="groupTitle"></div><div style="position:relative;height:720px;overflow:hidden"><div id="scrollRows" style="position:absolute;width:100%;top:0">{rows}</div><div id="scrollRowsBar" style="position:absolute;right:0;top:0;width:4px;height:0;background-color:#aaa;pointer-events:none"></div></div></div>
 <div class="gSide a-fade"><div class="gLabel">///　RENDER PIPELINE</div><div class="gBadge" id="pack"></div><div class="ticks" style="margin-bottom:38px"></div><div class="gLabel" id="kind"></div><div class="gName" id="picked"></div><div class="gDesc" id="explain"></div></div>
 <div class="gFoot"><div class="gKeys"><span class="key">Esc</span>返回　<span class="key">Q / E</span>切换分类　<span class="key">↑ / ↓</span>选择</div>
-<div class="gBtn" id="native">F4　原生设置</div><div class="grow"></div><div id="msg"></div><div class="gBtn" id="undo">还原</div><div class="gBtn primary sweep" id="apply">应用</div></div></div></body></html>"""
+<div class="hint link" id="native"><span class="key">F4</span>原生设置</div><div class="grow"></div><div id="msg"></div>
+<div class="act dark sm" id="undo">还原<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M5.2 8.5 A5.5 5.5 0 1 1 6 13.6" stroke="#fafafa" stroke-width="1.8"/><path d="M4.5 4.2 V8.8 H9" stroke="#fafafa" stroke-width="1.8"/></svg></span></div>
+<div class="act sm ready" id="apply">应用<span class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5 L8.5 14.5 L15.5 6" stroke="#fcea00" stroke-width="2.2"/></svg></span></div></div></div></body></html>"""
 (root/'graphics.html').write_bytes(controls(out).encode())

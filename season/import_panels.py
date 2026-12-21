@@ -123,7 +123,9 @@ for name in ['pass','headhunt','store','settings']:
                     kind=row[3] if len(row)>3 else False
                     if kind=='link':
                         attrs=f'data-go="{k}"'
-                        ctl='<span class="key">→</span>'
+                        # Link rows say what they do and carry the design system's "can go there" marker: a yellow bar that
+                        # turns into an arrow on hover.
+                        ctl=f'<span class="go">{"重置" if k=="reset-ui" else "打开"}</span><span class="mk"><i></i><b></b></span>'
                     else:
                         attrs=f'data-pick="row" data-show="ds-{k}"'
                         ctl=f'<span id="val-ds-{k}" class="agVal"></span>'
@@ -135,7 +137,7 @@ for name in ['pass','headhunt','store','settings']:
                         anchor.append(html.fragment_fromstring(f'<div class="ds off" id="ds-{k}" data-view="row"><div class="crumb"><span class="sl">//</span>0{idx+1}-{chr(65+gi)}　·　<b>{group}</b></div><div class="dt">{t}</div><div class="de">{en} / {cn}</div><div class="db">{h}</div><div class="dh">{keys}　<span class="key">Enter</span>应用</div><div class="dk">{"config/afterglow-ui.json" if idx==1 else "Minecraft · options.txt"}</div></div>'))
                     g[-1].append(html.fragment_fromstring(f'<div class="opt" {attrs}><div class="lab"><div class="n">{t}</div><div class="s">{h}</div></div><div class="ctl">{ctl}</div></div>'))
         put(one('//*[text()="1920 × 1080 · GUI AUTO"]'),'resolution')
-        one('//*[@id="pend"]').addprevious(html.fragment_fromstring('<div id="catalogLink" data-go="browser" class="hint"><span class="key">A</span>全部选项</div>'))
+        one('//*[@id="pend"]').addprevious(html.fragment_fromstring('<div id="catalogLink" data-go="browser" class="hint link"><span class="key">A</span>全部选项</div>'))
         for key,title in [('pv-s','HUD'),('pv-a','原版入口'),('pv-m','小地图')]:
             label(one(f'//*[@id="{key}"]/../span[1]'),title)
         anchor.append(html.fragment_fromstring('<div class="ds off" id="systemInfo"><div class="crumb"><span class="sl">//</span>05　·　<b>MINECRAFT</b></div><div class="dt">完整原版设置</div><div class="de">SYSTEM / MINECRAFT</div><div class="db">按 F4 直接打开原版选项。在标题页或暂停菜单按住 Shift 点击选项，也可临时跳过接管。</div></div>'))
@@ -145,7 +147,7 @@ for name in ['pass','headhunt','store','settings']:
             '<div class="sv"><span class="tag line">存档</span>画面、操作、通讯写入 Minecraft options.txt；界面写入 config/afterglow-ui.json。</div>'
             '<div class="sv"><span class="tag line">快捷</span><span class="key">G</span>图形设置　<span class="key">I</span>光影设置　<span class="key">A</span>全部选项　<span class="key">F4</span>原版设置</div></div>'))
         label(one(sel('hint')+'[span[text()="Esc"]]'),'Esc　返回')
-        one('//*[@id="pend"]').addprevious(html.fragment_fromstring('<div id="nativeLink" data-go="native" class="hint"><span class="key">F4</span>原版设置</div>'))
+        one('//*[@id="pend"]').addprevious(html.fragment_fromstring('<div id="nativeLink" data-go="native" class="hint link"><span class="key">F4</span>原版设置</div>'))
         style.text+="""
         .screen .opt{height:68px;cursor:pointer}
         .screen .opt::before{top:0;bottom:0;transition:opacity 200ms ease,background-color 200ms ease}
@@ -171,12 +173,21 @@ for name in ['pass','headhunt','store','settings']:
         .qFill{position:relative;height:6px;background-color:#191919;pointer-events:none}
         .qFill i{position:absolute;top:-6px;right:-9px;width:18px;height:18px;border-radius:10px;background-color:#fcea00;border:3px solid #191919;pointer-events:none}
         .qSlide:hover .qFill i{background-color:#fafafa}
-        .screen .stepKey{width:34px;height:34px;line-height:32px;text-align:center;background-color:#191919;color:white;font-size:23px;border-radius:17px}
+        .screen .stepKey{width:34px;height:34px;line-height:32px;text-align:center;background-color:#191919;color:white;font-size:23px;border-radius:17px;cursor:pointer;transition:opacity 200ms ease}
         .screen .stepKey:hover{background-color:#fcea00;color:#191919}
-        #nativeLink,#catalogLink{cursor:pointer;margin-left:18px}
-        #catalogLink{border-bottom:2px solid #fcea00}
-        #catalogLink:hover{background-color:#eeeeee}
-        #nativeLink:hover{color:#777}
+        .screen .stepKey:active{opacity:.5;transition:opacity 50ms ease}
+        .screen .opt .go{font-size:15px;color:#626262;transition:color 200ms ease}
+        .screen .opt:hover .go{color:#191919}
+        .screen .opt .mk{margin-right:8px}
+        .screen .opt .mk i{width:4px;box-shadow:0 0 0 1px #d6c600}
+        .screen .opt .mk b{background-color:#191919}
+        .screen .opt:hover .mk i{opacity:0;transform:translateX(6px)}
+        .screen .opt:hover .mk b{opacity:1;transform:translateX(4px)}
+        .screen .hint.link{position:relative;height:32px;padding:0 10px 0 13px;color:#484848;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
+        .screen .hint.link::before{content:"";position:absolute;left:0;top:8px;width:3px;height:16px;background-color:#fcea00}
+        .screen .hint.link:hover{background-color:#eeeeed;color:#191919}
+        .screen .hint.link:active{background-color:#e4e4e1;transition:background-color 50ms ease}
+        #nativeLink,#catalogLink{margin-left:12px}
         .screen .switch.on i{background-color:#fcea00}
         .screen .opt.changed::before{opacity:1;background-color:#fcea00}
         .screen .opt.changed .agVal{color:#925000}
@@ -291,13 +302,18 @@ for name in ['pass','headhunt','store','settings']:
         .browserRow.muted .choice{background-color:#d9d9d9;color:#8a8a8a}
         .serial{font-family:var(--f-tech);font-size:18px;color:#888}
         .rowName{font-size:22px;font-weight:bold;width:886px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-        .choice{font-size:18px;border-radius:22px;padding:9px 18px;min-width:46px;background-color:#e5e5e5;color:#191919;text-align:center;transition:background-color 200ms ease}
-        .choice:hover,.selected .choice{background-color:#fcea00}
-        .choice:active{background-color:#e9d800;transition:background-color 50ms ease}
+        .choice{position:relative;height:40px;min-width:40px;padding:0 12px;font-size:17px;font-weight:bold;line-height:40px;background-color:#191919;color:#fafafa;text-align:center;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
+        .choice::after{content:"";position:absolute;right:0;bottom:0;width:7px;height:7px;background-color:#fcea00;clip-path:polygon(100% 0,100% 100%,0 100%);pointer-events:none}
+        .choice:hover,.selected .choice{background-color:#fcea00;color:#191919}
+        .choice:hover::after,.selected .choice::after{background-color:#191919}
+        .choice:active,.selected .choice:active{background-color:#e9d800;transition:background-color 50ms ease}
+        .browserRow.muted .choice::after{display:none}
         .browserRow .off{display:none}
         .catalog .key{margin-right:8px}
-        .navKey{padding:10px 18px;background-color:#191919;color:#fafafa;cursor:pointer;font-size:18px}
-        .navKey:hover{background-color:#fcea00;color:#191919}
+        .navKey{position:relative;height:44px;padding:0 18px 0 28px;border-radius:4px;background-color:#191919;color:#fafafa;font-size:17px;font-weight:bold;line-height:44px;cursor:pointer;transition:background-color 200ms ease}
+        .navKey::before{content:"";position:absolute;left:13px;top:13px;width:3px;height:18px;background-color:#fcea00}
+        .navKey:hover{background-color:#383838}
+        .navKey:active{background-color:#000000;transition:background-color 50ms ease}
         .catalog .t-label{color:#666}
         #browserLabel{font-size:24px;font-weight:bold;margin-top:22px}
         #browserHint{font-size:18px;line-height:30px;color:#444;margin-top:14px}
@@ -306,7 +322,7 @@ for name in ['pass','headhunt','store','settings']:
         center.append(html.fragment_fromstring('<div class="catalog a-left"><div class="crumb"><span class="sl">//</span> MINECRAFT　/　OPTIONS</div><div class="dt" id="caption"></div><div id="itemCount"></div><div class="line"><div id="meter"></div></div><div class="ticks"></div><div class="t-label">SELECTION</div><div id="browserLabel"></div><div id="browserHint"></div></div>'))
         rows=''.join(f'<div class="browserRow" id="row{i}"><div class="serial" id="seq{i}"></div><div class="rowName" id="text{i}"></div><div class="barLine" id="track{i}"><div class="railLine"><div class="qFill" id="fill{i}"><i></i></div></div></div><div class="choice" id="left{i}"></div><div class="choice" id="right{i}"></div></div>' for i in range(11))
         center.append(html.fragment_fromstring('<div class="browserList a-rise" style="height:820px;overflow:hidden"><div id="scrollRows" style="position:absolute;width:100%;top:0">'+rows+'</div><div id="scrollRowsBar" style="position:absolute;right:0;top:0;width:4px;height:0;background-color:#aaa;pointer-events:none"></div></div>'))
-        center.append(html.fragment_fromstring('<div class="shell-foot"><div class="line"></div><div class="hint"><span class="key">Esc</span>返回</div><div class="hint"><span class="key">滚轮</span>滚动</div><div class="hint"><span class="key">↑ / ↓</span>选择</div><div class="hint"><span class="key">Enter</span>操作</div><div class="hint" id="original"><span class="key">F4</span>原版界面</div><div class="sys">MINECRAFT　/　原版选项</div></div>'))
+        center.append(html.fragment_fromstring('<div class="shell-foot"><div class="line"></div><div class="hint"><span class="key">Esc</span>返回</div><div class="hint"><span class="key">滚轮</span>滚动</div><div class="hint"><span class="key">↑ / ↓</span>选择</div><div class="hint"><span class="key">Enter</span>操作</div><div class="hint link" id="original"><span class="key">F4</span>原版界面</div><div class="sys">MINECRAFT　/　原版选项</div></div>'))
         style.text+="""
         .filters{position:absolute;left:68px;top:580px;width:465px}
         .query{background-color:#efefed;font-size:22px;padding:16px;border-left:5px solid #bbb;cursor:pointer;margin:10px 0 24px}

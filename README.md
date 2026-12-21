@@ -6,7 +6,7 @@ Minecraft 1.21.1 · NeoForge 21.1.268 · ApricityUI 1.3.2
 
 [部署、构建和功能说明](season/README.md) · [客户端 UI](release/client) · [两端通用协议](release/common)
 
-安装时在 season 目录运行中枢脚本。客户端另装 ApricityUI，服务端无需 UI 模组。默认按 M 打开终端雷达，V 切换默认开启的实机 HUD，I 和 F6 分别打开联机任务和采购，按住左 Alt 呼出指针。这些按键都可在控制设置的 Afterglow 分类中修改，界面提示随绑定变化。游戏中按 Esc 打开终端，Shift+Esc 或 F3+Esc 仍是原版暂停。Esc 退出预览。
+安装时在 season 目录运行中枢脚本。客户端另装 ApricityUI，服务端无需 UI 模组。默认按 M 打开终端雷达，V 切换默认开启的实机 HUD，I 和 F6 分别打开联机任务和采购，按住左 Alt 呼出指针。这些按键都可在控制设置的 Afterglow 分类中修改，界面提示随绑定变化。游戏中按 Esc 打开终端，终端首页按 P 或点右上电源键打开系统菜单，可保存退出或断开连接；Shift+Esc 或 F3+Esc 仍是原版暂停。Esc 退出预览。
 
 ## 验证
 

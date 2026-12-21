@@ -1,0 +1,26 @@
+{
+  "quest_id": "season_protocol:first_reentry",
+  "title": "首次再入",
+  "category_label": "主线",
+  "zone_label": "深空 · 主世界轨道",
+  "description": "驾驶飞船离开主世界进入深空，再从深空维度返回主世界。航空学服记录这一次再入。",
+  "objectives": [
+    {
+      "id": "home",
+      "allowed_servers": [
+        "srv-aero"
+      ],
+      "event_type": "reentry",
+      "filter": "minecraft:overworld",
+      "target": 1,
+      "label": "从深空再入主世界"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 400
+    }
+  ]
+}

@@ -14,10 +14,10 @@
 .brand { gap: 14px; }
 .brand .mark { width: 34px; height: 34px; background-color: var(--signal); clip-path: polygon(0 100%, 50% 0, 100% 100%, 72% 100%, 50% 54%, 28% 100%); }
 .brand .name { font-family: var(--f-display); font-size: 22px; letter-spacing: 0.02em; line-height: 1; }
-.iconbtn { position: relative; width: 48px; height: 48px; border-radius: 4px; background-color: var(--btn); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 200ms ease; }
-.iconbtn:hover { background-color: var(--btn-hover); }
-.iconbtn svg { width: 22px; height: 22px; }
-.iconbtn .pip { position: absolute; right: -4px; top: -4px; }
+/* 顶栏右侧：身份块（头像圆 = 人，胶囊只留给资源）→ 资源 → 图标按钮（通用件，见 afterglow.css）→ 分隔线 → 关闭 */
+.ident { gap: 12px; } .ident .avatar { width: 40px; height: 40px; border-radius: 40px; background-color: #fafafa; color: #191919; font-size: 16px; font-weight: bold; line-height: 1; } .ident .nm { max-width: 220px; font-size: 16px; font-weight: bold; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ident .nd { max-width: 220px; margin-top: 3px; font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-top .cap .val { min-width: 0; } .cap .cur { font-size: 14px; color: var(--ink2); line-height: 1; }
+.shell-top .vsep { width: 1px; height: 32px; background-color: var(--line2); }
 
 /* 左缘：赛季信息 */
 .season { left: 64px; top: 168px; width: 560px; }
@@ -83,6 +83,108 @@
 .dock { right: 40px; bottom: 176px; gap: 8px; animation: ag-fade 300ms ease-out 800ms both; }
 .sys { font-family: var(--f-tech); font-size: 12px; letter-spacing: 0.06em; color: var(--ink3); line-height: 1; }
 .sys b { color: var(--ink2); font-weight: normal; }
+/* SYSTEM-MENU：电源键或 P 打开的系统菜单与退出确认（import_orbit.py 以本行和「/SYSTEM-MENU」行为界整块搬进运行页）。
+   浮层盖在枢纽之上：遮罩先到，面板上移 8px 进入，菜单行依次点亮；Esc 一层层退回，关闭时面板先走、遮罩后走。
+   AUI 按动画名记录起点，只有 animation 的计算值变了才从头播：浮层里的入场全部挂在状态类上（默认 none），不用 .a-* / .d-*。 */
+.sysm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 300; }
+.sysm.off, .sysm .sm-menu, .sysm .sm-ask { display: none; }
+.sysm.open .sm-menu, .sysm.gone .sm-menu, .sysm.ask .sm-ask { display: block; }
+.sysm.gone { pointer-events: none; }
+.sysm .dlg { left: 500px; width: 920px; }
+.sysm .rail { position: relative; height: 72px; padding: 0 12px 0 32px; background-color: #191919; color: #fafafa; display: flex; flex-direction: row; align-items: center; gap: 16px; overflow: hidden; }
+.sysm .rail .bar { width: 4px; height: 28px; background-color: var(--signal); }
+.sysm .rail .cn { font-size: 24px; font-weight: bold; line-height: 1; }
+.sysm .rail .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: #8a8a8a; line-height: 1; }
+.sysm .rail .stp { position: absolute; right: 72px; top: 0; width: 240px; height: 72px; background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 2px, transparent 2px, transparent 8px); }
+.sysm .rail .close { background-color: #383838; }
+.sysm .rail .close:hover { background-color: #484848; }
+/* 菜单：左栏是当前会话（单人世界 / 服务器、会不会暂停），右栏是行动列表；退出单列在分隔线下 */
+.sm-menu { top: 230px; }
+.sm-menu .body { padding: 28px 32px 28px 32px; gap: 32px; align-items: flex-start; }
+.sm-menu .sess { width: 232px; padding-top: 4px; }
+.sm-menu .sess .md { font-size: 14px; color: var(--ink2); line-height: 1; margin-top: 22px; }
+.sm-menu .sess .nm { font-size: 30px; font-weight: bold; line-height: 1.2; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-menu .sess .st { gap: 8px; margin-top: 18px; font-size: 14px; color: var(--ink2); line-height: 1.5; align-items: flex-start; }
+.sm-menu .sess .st i { display: block; width: 8px; height: 8px; margin-top: 6px; flex-shrink: 0; background-color: var(--ink3); }
+.sm-menu .sess .st.warn { color: #c25100; }
+.sm-menu .sess .st.warn i { background-color: var(--notice); }
+.sm-list { width: 592px; gap: 4px; }
+.sm-list .lrow { min-height: 50px; padding: 0 20px 0 22px; gap: 16px; }
+.sm-list .lrow.on, .sm-list .lrow.on:hover { padding: 0 16px 0 22px; }
+.sm-list .lrow .no { width: 22px; font-family: var(--f-tech); font-size: 13px; color: var(--ink3); line-height: 1; transition: color 200ms ease; }
+.sm-list .lrow .ttl { font-size: 18px; white-space: nowrap; }
+.sm-list .lrow .aux { display: flex; flex-direction: row; align-items: center; gap: 6px; max-width: 260px; font-family: var(--f-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-list .lrow .aux.nt { font-family: var(--f-sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink2); }
+.sm-list .lrow .aux .key { min-width: 0; height: 20px; padding: 0 6px; font-size: 11px; line-height: 20px; }
+.sm-list .lrow.on .no { color: var(--signal); }
+.sm-list .lrow.on .aux.nt { color: var(--ink3); }
+.sm-list .lrow.on .key { background-color: #fafafa; color: #191919; }
+.sm-sep { height: 1px; margin: 8px 0; background-color: var(--line); }
+/* 禁用：降一档但读得清，不响应悬停；原因写在右侧 */
+.sm-list .lrow.is-dis, .sm-list .lrow.is-dis:hover, .sm-list .lrow.is-dis:active { background-color: var(--raised); color: var(--ink-dis); cursor: default; }
+.sm-list .lrow.is-dis .bar, .sm-list .lrow.is-dis:hover .bar { background-color: var(--line); }
+/* 危险：退出行的竖条、标题与电源记号走警示红；选中时照样明暗反转 */
+.sm-list .lrow.warn .bar, .sm-list .lrow.warn:hover .bar, .sm-list .lrow.warn.on .bar { background-color: var(--alert); }
+.sm-list .lrow.warn .ttl { color: #d40d0d; }
+.sm-list .lrow.warn.on .ttl { color: #ffffff; }
+.sm-list .lrow.warn.on .no { color: var(--alert); }
+.sm-list .lrow .pw { width: 18px; height: 18px; flex-shrink: 0; }
+.sm-menu .foot { height: 56px; padding: 0 32px; gap: 24px; background-color: var(--sunken); box-shadow: inset 0 1px 0 var(--line); }
+.sm-menu .foot .t-micro { font-size: 12px; }
+/* 退出确认：沿用确认框的版式（左图右文、去向条、白取消 + 黄确认）；警示语法落在竖条、揭示块、图章与标签上 */
+.sm-ask { top: 302px; }
+.sm-ask .rail .bar { background-color: var(--alert); }
+.sm-ask .rail .stp { background-image: repeating-linear-gradient(-45deg, rgba(246, 42, 42, 0.3) 0px, rgba(246, 42, 42, 0.3) 2px, transparent 2px, transparent 8px); }
+.sm-ask .rv > b { background-color: var(--alert); }
+.sm-ask .body { padding: 32px 40px 28px 40px; gap: 32px; align-items: flex-start; }
+.sm-ask .art { position: relative; width: 168px; height: 168px; flex-shrink: 0; background-color: var(--sunken); display: flex; align-items: center; justify-content: center; }
+.sm-ask .art svg { position: relative; width: 72px; height: 72px; }
+.sm-ask .art .rg { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background-image: linear-gradient(0deg, rgba(246, 42, 42, 0.22), rgba(246, 42, 42, 0)); }
+.sm-ask .art .eg { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: var(--alert); }
+.sm-ask .nm { font-size: 30px; font-weight: bold; line-height: 1.15; }
+.sm-ask .ne { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); line-height: 1; margin-top: 8px; }
+.sm-ask .tx { font-size: 16px; line-height: 1.7; color: var(--ink2); margin-top: 14px; }
+.sm-ask .cost { height: 64px; padding: 0 40px; background-color: var(--sunken); gap: 14px; font-size: 15px; color: var(--ink2); line-height: 1; }
+.sm-ask .cost .big { max-width: 300px; font-size: 20px; font-weight: bold; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-ask .cost svg { width: 22px; height: 12px; }
+.sm-ask .acts { padding: 24px 40px 32px 40px; gap: 12px; }
+.sm-ask .note { font-size: 13px; color: var(--ink3); line-height: 1.5; }
+.sm-ask .pair { width: 220px; height: 56px; padding: 0 20px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: bold; line-height: 1; cursor: pointer; border-radius: 4px; transition: background-color 200ms ease; }
+.sm-ask .pair .key { height: 22px; line-height: 22px; font-size: 12px; }
+.sm-ask .pair.w { background-color: #ffffff; color: #191919; box-shadow: 0 0 4px rgba(0, 0, 0, 0.25); }
+.sm-ask .pair.w:hover { background-color: #e6e6e6; }
+.sm-ask .pair.w:active { background-color: #d9d9d9; transition: background-color 50ms ease; }
+.sm-ask .pair.y { background-color: var(--signal); color: #191919; }
+.sm-ask .pair.y:hover { background-color: #fff35c; }
+.sm-ask .pair.y:active { background-color: var(--signal-press); transition: background-color 50ms ease; }
+.sm-ask .pair.y .key { background-color: #191919; color: #fcea00; }
+/* 动效：遮罩 300ms 淡入；面板上移 8px；条纹 → 标题揭示 → 英文与会话 → 菜单行依次点亮（40ms 错开）→ 页脚 */
+.sysm.open .scrim, .sysm.ask .scrim { animation: ag-fade 300ms ease-out both; }
+.sysm.gone .scrim { animation: sm-fade-out 200ms ease-in 80ms both; }
+.sysm.open .sm-menu { animation: ag-rise 300ms ease-out 60ms both; }
+.sysm.gone .sm-menu { animation: ag-out 200ms ease-in both; }
+.sysm.ask .sm-ask { animation: ag-rise 300ms ease-out both; }
+.sysm .rv > b { animation: none; transform: translateX(101%); }
+.sysm .rv > span { animation: none; }
+.sysm.open .sm-menu .rv > b, .sysm.ask .sm-ask .rv > b { animation: ag-cover 500ms ease-in-out 120ms both; }
+.sysm.open .sm-menu .rv > span, .sysm.ask .sm-ask .rv > span { animation: ag-uncover 500ms linear 120ms both; }
+.sysm.open .sm-menu .stp, .sysm.ask .sm-ask .stp { animation: ag-slide 300ms ease-out 160ms both; }
+.sysm.open .sm-menu .rail .en, .sysm.ask .sm-ask .rail .en { animation: ag-fade 300ms ease-out 320ms both; }
+.sysm.open .sm-menu .sess { animation: ag-fade 300ms ease-out 240ms both; }
+.sysm.open .sm-list .lrow:nth-child(1) { animation: ag-lit 360ms ease-out 160ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(2) { animation: ag-lit 360ms ease-out 200ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(3) { animation: ag-lit 360ms ease-out 240ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(4) { animation: ag-lit 360ms ease-out 280ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(5) { animation: ag-lit 360ms ease-out 320ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(6) { animation: ag-lit 360ms ease-out 360ms backwards; }
+.sysm.open .sm-list .lrow:nth-child(7) { animation: ag-lit 360ms ease-out 400ms backwards; }
+.sysm.open .sm-list .lrow.warn { animation: ag-lit 360ms ease-out 440ms backwards; }
+.sysm.open .sm-menu .foot { animation: ag-fade 300ms ease-out 400ms both; }
+.sysm.ask .sm-ask .art { animation: ag-fade 300ms ease-out 200ms both; }
+.sysm.ask .sm-ask .body .grow, .sysm.ask .sm-ask .cost { animation: ag-fade 300ms ease-out 280ms both; }
+.sysm.ask .sm-ask .acts { animation: ag-fade 300ms ease-out 360ms both; }
+@keyframes sm-fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* /SYSTEM-MENU */
 </style>
 </head>
 <body>
@@ -95,11 +197,11 @@
     <div class="row-x brand"><div class="mark"></div><div class="name">AFTERGLOW</div></div>
     <div class="crumb"><span class="sl">//</span>TERMINAL / <b>HUB</b></div>
     <div class="grow"></div>
-    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="plus">+</div></div>
-    <div class="cap"><div class="ico b"><i></i></div><div class="val">250</div><div class="plus">+</div></div>
-    <div class="iconbtn" data-go="comms.html"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6 H21 V18 H3 Z" stroke="#fafafa" stroke-width="1.6"/><path d="M3 7 L12 13 L21 7" stroke="#fafafa" stroke-width="1.6"/></svg><div class="pip"></div></div>
-    <div class="iconbtn" data-go="settings.html"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fafafa" stroke-width="1.6"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M4.9 19.1 L7 17 M17 7 L19.1 4.9" stroke="#fafafa" stroke-width="1.6"/></svg></div>
-    <div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div>
+    <div class="row-x ident"><div class="avatar">A</div><div><div class="nm">Aurora_Kai</div><div class="nd">PILOT · 航空学服</div></div></div>
+    <div class="cap"><div class="ico"><i></i></div><div class="val">2,400</div><div class="cur">积分</div><div class="plus">+</div></div>
+    <div class="iconbtn" data-go="comms.html"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6 H21 V18 H3 Z" stroke="#fafafa" stroke-width="1.6"/><path d="M3 7 L12 13 L21 7" stroke="#fafafa" stroke-width="1.6"/></svg><div class="pip"></div><span class="tip">通讯<span class="key">H</span></span></div>
+    <div class="iconbtn" data-go="settings.html"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fafafa" stroke-width="1.6"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M4.9 19.1 L7 17 M17 7 L19.1 4.9" stroke="#fafafa" stroke-width="1.6"/></svg><span class="tip">设置<span class="key">9</span></span></div><div class="iconbtn alert" id="power"><svg viewBox="0 0 24 24" fill="none"><path d="M15.8 6.4 A7.6 7.6 0 1 1 8.2 6.4" stroke="#fafafa" stroke-width="1.6"/><path d="M12 3.2 V11.6" stroke="#fafafa" stroke-width="1.6"/></svg><span class="tip">系统菜单<span class="key">P</span></span></div>
+    <div class="vsep"></div><div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg><span class="tip">返回游戏<span class="key">Esc</span></span></div>
     <div class="line a-draw"></div>
   </div>
 
@@ -167,15 +269,154 @@
 
   <div class="shell-foot a-fade d-10">
     <div class="line a-draw"></div>
-    <div class="hint"><span class="key">Esc</span>返回游戏</div>
+    <div class="hint"><span class="key">Esc</span>返回游戏</div><div class="hint"><span class="key">P</span>系统菜单</div>
     <div class="hint"><span class="key">Tab</span>切换模块</div>
     <div class="hint"><span class="key">F</span>追踪当前任务</div>
     <div class="grow"></div>
     <div class="sys">NODE <b>SRV-AERO</b>　·　PING <b>24 MS</b>　·　UI <b>0.2.0</b>　·　AUI <b>1.3.2</b></div>
   </div>
 
+  <!-- SYSTEM-MENU：电源键 / P 打开的系统菜单与退出确认（import_orbit.py 以本行和「/SYSTEM-MENU」行为界整块搬进运行页） -->
+  <div class="sysm off" id="sysMenu">
+    <div class="scrim" id="sysScrim"></div>
+    <div class="dialog theme-light dlg sm-menu" id="sysPanel">
+      <div class="rail">
+        <div class="stp"></div>
+        <div class="bar"></div>
+        <div class="cn"><span class="rv"><b></b><span>系统菜单</span></span></div>
+        <div class="en">SYSTEM MENU</div>
+        <div class="grow"></div>
+        <div class="close" id="sysClose"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#eeeeee" stroke-width="2"/></svg></div>
+      </div>
+      <div class="row-x body">
+        <div class="col-y sess">
+          <div class="crumb"><span class="sl">//</span>SESSION</div>
+          <div class="md" id="sysMode">单人世界</div>
+          <div class="nm" id="sysWorld">霜穹试航</div>
+          <div class="row-x st" id="sysState"><i></i><span id="sysStateText">游戏已暂停</span></div>
+        </div>
+        <div class="col-y sm-list">
+          <div class="lrow on" id="sys0"><div class="bar"></div><span class="no">01</span><span class="ttl">返回游戏</span><span class="grow"></span><span class="aux">RESUME</span><div class="arr"><i></i></div></div>
+          <div class="lrow" id="sys1"><div class="bar"></div><span class="no">02</span><span class="ttl">终端设置</span><span class="grow"></span><span class="aux">TERMINAL SETTINGS</span><div class="arr"><i></i></div></div>
+          <div class="lrow" id="sys2"><div class="bar"></div><span class="no">03</span><span class="ttl">原版选项</span><span class="grow"></span><span class="aux">OPTIONS</span><div class="arr"><i></i></div></div>
+          <div class="lrow" id="sys3"><div class="bar"></div><span class="no">04</span><span class="ttl">进度</span><span class="grow"></span><span class="aux">ADVANCEMENTS</span><div class="arr"><i></i></div></div>
+          <div class="lrow" id="sys4"><div class="bar"></div><span class="no">05</span><span class="ttl">统计</span><span class="grow"></span><span class="aux">STATISTICS</span><div class="arr"><i></i></div></div>
+          <div class="lrow" id="sys5"><div class="bar"></div><span class="no">06</span><span class="ttl">对局域网开放</span><span class="grow"></span><span class="aux" id="sysLan">OPEN TO LAN</span><div class="arr"><i></i></div></div>
+          <div class="lrow" id="sys6"><div class="bar"></div><span class="no">07</span><span class="ttl">完整原版菜单</span><span class="grow"></span><span class="aux nt">含模组按钮<span class="key">Shift</span><span class="key">Esc</span></span><div class="arr"><i></i></div></div>
+          <div class="sm-sep"></div>
+          <div class="lrow warn" id="sys7"><div class="bar"></div><span class="no">08</span><span class="ttl" id="sysQuit">保存并退出到标题</span><span class="grow"></span><span class="aux" id="sysQuitAux">SAVE &amp; QUIT</span><svg class="pw" viewBox="0 0 24 24" fill="none"><path d="M15.8 6.4 A7.6 7.6 0 1 1 8.2 6.4" stroke="#f62a2a" stroke-width="2"/><path d="M12 3.2 V11.6" stroke="#f62a2a" stroke-width="2"/></svg></div>
+        </div>
+      </div>
+      <div class="row-x foot">
+        <div class="hint"><span class="key">↑</span><span class="key">↓</span>选择</div>
+        <div class="hint"><span class="key">Enter</span>确认</div>
+        <div class="hint"><span class="key">Esc</span>返回终端</div>
+        <div class="grow"></div>
+        <div class="t-micro">点击空白处返回终端</div>
+      </div>
+    </div>
+    <div class="dialog theme-light dlg sm-ask" id="sysAsk">
+      <div class="rail">
+        <div class="stp"></div>
+        <div class="bar"></div>
+        <div class="cn"><span class="rv"><b></b><span>退出确认</span></span></div>
+        <div class="en">CONFIRM EXIT</div>
+        <div class="grow"></div>
+        <div class="close" id="sysAskClose"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#eeeeee" stroke-width="2"/></svg></div>
+      </div>
+      <div class="row-x body">
+        <div class="art"><div class="rg"></div><div class="eg"></div><svg viewBox="0 0 24 24" fill="none"><path d="M15.8 6.4 A7.6 7.6 0 1 1 8.2 6.4" stroke="#de0909" stroke-width="1.6"/><path d="M12 3.2 V11.6" stroke="#de0909" stroke-width="1.6"/></svg></div>
+        <div class="grow">
+          <div class="nm" id="sysAskCn">保存并退出到标题</div>
+          <div class="ne" id="sysAskEn">SAVE AND QUIT TO TITLE   ·   单人世界</div>
+          <div class="tx" id="sysAskText">世界「霜穹试航」会先保存，再回到标题画面。保存需要几秒，期间请不要关闭游戏。</div>
+        </div>
+      </div>
+      <div class="row-x cost">
+        <span id="sysAskKind">世界</span><span class="big" id="sysAskFrom">霜穹试航</span><svg viewBox="0 0 22 12" fill="none"><path d="M1 6 H19 M14 1 L19 6 L14 11" stroke="#626262" stroke-width="1.6"/></svg><span class="big" id="sysAskTo">标题画面</span>
+        <div class="grow"></div>
+        <span class="tag alert" id="sysAskTag">离开世界</span>
+      </div>
+      <div class="row-x acts">
+        <div class="note grow">点击空白处或按 Esc 回到系统菜单</div>
+        <div class="pair w" id="sysAskNo"><span class="key">Esc</span>取消</div>
+        <div class="pair y" id="sysAskYes"><span class="key">Enter</span><span id="sysAskOk">保存并退出</span></div>
+      </div>
+    </div>
+  </div>
+  <!-- /SYSTEM-MENU -->
   <div class="wipe out" id="wipe"><i></i></div>
 </div>
 <script src="../system/proto.js"></script>
+<!-- SYSTEM-MENU DEMO：原型里的系统菜单开关。游戏里由 AfterglowUI.OrbitHub 驱动，import_orbit.py 整块去掉。
+     ?sys=open / ask 直接打开菜单或退出确认（mp、mpask 是联机文案）；枢纽本身停在终态，motion.html 第 05 章按 #sysMenu 读时间轴。 -->
+<script>
+(function () {
+  var state = "off", pick = 0, timer = 0;
+  function byId(id) { return document.getElementById(id); }
+  function dis(i) { return (" " + byId("sys" + i).className + " ").indexOf(" is-dis ") >= 0; }
+  function paint() {
+    byId("sysMenu").className = "sysm " + state;
+    for (var i = 0; i < 8; i++) {
+      var row = byId("sys" + i), c = (" " + row.className + " ").replace(" on ", " ").replace(/^\s+|\s+$/g, "");
+      row.className = i === pick ? c + " on" : c;
+    }
+  }
+  function set(next) {
+    clearTimeout(timer);
+    if (next === "open" && state !== "ask") pick = 0;
+    if (next === "gone") timer = setTimeout(function () { state = "off"; paint(); }, 300);
+    state = next;
+    paint();
+  }
+  function step(d) { var i = pick; do { i = (i + d + 8) % 8; } while (dis(i)); pick = i; paint(); }
+  function choose(i) { if (dis(i)) return; pick = i; set(i === 7 ? "ask" : "gone"); }
+  function back() { set(state === "ask" ? "open" : "gone"); }
+  function text(id, value) { byId(id).textContent = value; }
+  function multiplayer() {
+    var where = "余晖 · 航空学服";
+    text("sysMode", "多人服务器"); text("sysWorld", where);
+    byId("sysState").className = "row-x st warn"; text("sysStateText", "服务器上的世界不会暂停");
+    byId("sys5").className = "lrow is-dis"; byId("sysLan").className = "aux nt"; text("sysLan", "仅单人世界可用");
+    text("sysQuit", "断开连接"); byId("sysQuitAux").className = "aux nt"; text("sysQuitAux", where);
+    text("sysAskCn", "断开连接"); text("sysAskEn", "DISCONNECT   ·   多人服务器");
+    text("sysAskText", "将断开与「" + where + "」的连接，回到多人游戏列表。服务器上的世界会继续运行。");
+    text("sysAskKind", "服务器"); text("sysAskFrom", where); text("sysAskTo", "多人游戏"); text("sysAskTag", "离开服务器"); text("sysAskOk", "断开连接");
+  }
+  function init() {
+    byId("power").addEventListener("click", function () { set("open"); });
+    byId("sysScrim").addEventListener("click", back);
+    byId("sysClose").addEventListener("click", function () { set("gone"); });
+    byId("sysAskClose").addEventListener("click", back);
+    byId("sysAskNo").addEventListener("click", back);
+    byId("sysAskYes").addEventListener("click", function () { set("gone"); });
+    for (var i = 0; i < 8; i++) (function (n) { byId("sys" + n).addEventListener("click", function () { choose(n); }); })(i);
+    document.addEventListener("keydown", function (e) {
+      var k = e.key || "";
+      if (state === "off" || state === "gone") { if (k === "p" || k === "P") set("open"); return; }
+      if (state === "ask") { if (k === "Escape") back(); if (k === "Enter") set("gone"); return; }
+      if (k === "Escape" || k === "p" || k === "P") set("gone");
+      if (k === "ArrowDown" || k === "ArrowUp" || k === "Tab") { step(k === "ArrowUp" || (k === "Tab" && e.shiftKey) ? -1 : 1); if (e.preventDefault) e.preventDefault(); }
+      if (k === "Enter" || k === " ") choose(pick);
+    });
+    var m = /[?&]sys=(\w+)/.exec(window.location.search || "");
+    if (!m) return;
+    if (m[1] === "mp" || m[1] === "mpask") multiplayer();
+    state = /ask$/.test(m[1]) ? "ask" : "open";
+    pick = state === "ask" ? 7 : 0;
+    paint();
+    setTimeout(function () {
+      if (!document.getAnimations) return;
+      var list = document.getAnimations();
+      for (var j = 0; j < list.length; j++) {
+        var t = list[j].effect && list[j].effect.target;
+        if (t && !(t.closest && t.closest("#sysMenu")) && list[j].effect.getComputedTiming().iterations !== Infinity) list[j].finish();
+      }
+    }, 0);
+  }
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+<!-- /SYSTEM-MENU DEMO -->
 </body>
 </html>

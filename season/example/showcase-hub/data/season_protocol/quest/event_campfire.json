@@ -1,0 +1,36 @@
+{
+  "quest_id": "season_protocol:frost_night",
+  "title": "霜夜篝火",
+  "category_label": "事件",
+  "zone_label": "任意节点 · 营地",
+  "description": "霜穹入夜后气温骤降。在任意节点合成两个营火与十六支火把，单人即可完成。",
+  "objectives": [
+    {
+      "id": "campfire",
+      "allowed_servers": [
+        "*"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:campfire",
+      "target": 2,
+      "label": "合成营火"
+    },
+    {
+      "id": "torch",
+      "allowed_servers": [
+        "*"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:torch",
+      "target": 16,
+      "label": "合成火把"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 150
+    }
+  ]
+}

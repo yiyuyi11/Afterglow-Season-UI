@@ -1,0 +1,488 @@
+{
+  "channels": [
+    {
+      "id": "global",
+      "name": "跨服公共频道"
+    },
+    {
+      "id": "flight",
+      "name": "航线调度"
+    },
+    {
+      "id": "survey",
+      "name": "测绘情报"
+    },
+    {
+      "id": "trade",
+      "name": "物资交换"
+    }
+  ],
+  "mail": [
+    {
+      "id": "sc_welcome",
+      "title": "霜穹协议 · 展示赛季开放",
+      "group": "系统",
+      "subtitle": "SYSTEM    /    SEASON OPEN",
+      "sender": "协议中枢",
+      "date": "S00  /  开放日",
+      "art": "gloam.jpg",
+      "body": "领航员，本世界已载入全界面展示赛季。按 M 打开终端：采购中心、通行证与寻访共用本世界的补给券。邮件与频道按 H 进入。装有航空学与宇宙模组时按 N 打开星图，资料页的资源参考价与这里的估值表是同一份。",
+      "items": []
+    },
+    {
+      "id": "sc_supply",
+      "title": "启程补给",
+      "group": "补给",
+      "subtitle": "SUPPLY    /    DEPARTURE KIT",
+      "sender": "中继补给站",
+      "date": "S00  /  第 1 周",
+      "art": "verdigris.jpg",
+      "body": "出航前的标准补给已到达。领取时背包空间不足会整封保留，清理后再次领取即可。本信随赛季结束失效。",
+      "expires": 1803859200,
+      "items": [
+        {
+          "name": "面包",
+          "item": "minecraft:bread",
+          "count": 16,
+          "icon": "panel-e5b65ba17c3381ef.png"
+        },
+        {
+          "name": "火把",
+          "item": "minecraft:torch",
+          "count": 32,
+          "icon": "panel-8cc78f5b95756205.png"
+        },
+        {
+          "name": "铁锭",
+          "item": "minecraft:iron_ingot",
+          "count": 8,
+          "icon": "panel-5168062232a5a7df.png"
+        }
+      ]
+    },
+    {
+      "id": "sc_survey_kit",
+      "title": "测绘器材包",
+      "group": "测绘",
+      "subtitle": "SURVEY    /    FIELD KIT",
+      "sender": "霜穹测绘局",
+      "date": "S00  /  第 1 周",
+      "art": "cinnabar.jpg",
+      "body": "五件测绘器材一次发放。到铜锈庭后先用望远镜确认金环方位，再在星图资料页回车，把观测点设为导航信标。",
+      "items": [
+        {
+          "name": "望远镜",
+          "item": "minecraft:spyglass",
+          "count": 1,
+          "icon": "panel-f3eb18239daa0dfd.png"
+        },
+        {
+          "name": "空地图",
+          "item": "minecraft:map",
+          "count": 4,
+          "icon": "panel-dc26987f314380ae.png"
+        },
+        {
+          "name": "指南针",
+          "item": "minecraft:compass",
+          "count": 1,
+          "icon": "panel-23dc1ba1c2251bf3.png"
+        },
+        {
+          "name": "烟花火箭",
+          "item": "minecraft:firework_rocket",
+          "count": 16,
+          "icon": "panel-fb1d48507b26f8a2.png"
+        },
+        {
+          "name": "铜锭",
+          "item": "minecraft:copper_ingot",
+          "count": 16,
+          "icon": "panel-538f4cfd3f191d18.png"
+        }
+      ]
+    },
+    {
+      "id": "sc_expiring",
+      "title": "限时补给 · 即将截止",
+      "group": "补给",
+      "subtitle": "SUPPLY    /    LIMITED",
+      "sender": "远征指挥部",
+      "date": "S00  /  限时",
+      "art": "cinnabar.jpg",
+      "body": "远征医疗包限时发放，截止后附件作废、不可再领取。只有一件附件时，附件右侧会显示它的说明。",
+      "expires": 1798473600,
+      "items": [
+        {
+          "name": "金苹果",
+          "item": "minecraft:golden_apple",
+          "count": 2,
+          "icon": "panel-8cc78f5b95756205.png",
+          "detail": "远征医疗包 · 截止日前领取"
+        }
+      ]
+    },
+    {
+      "id": "sc_atlas",
+      "title": "星图与行情联动",
+      "group": "测绘",
+      "subtitle": "ATLAS    /    MARKET LINK",
+      "sender": "霜穹测绘局",
+      "date": "S00  /  第 1 周",
+      "art": "verdigris.jpg",
+      "body": "星图资料页的资源与本服估值表互通：按 N 选中天体，回车查看资料，Tab 切到资源行情查看参考价。连上跨服中枢后，在行情页回车可直接打开该物品的跨服挂单。",
+      "items": []
+    },
+    {
+      "id": "sc_maintenance",
+      "title": "中枢维护补偿",
+      "group": "系统",
+      "subtitle": "NETWORK    /    SERVICE RECOVERY",
+      "sender": "协议中枢",
+      "date": "S00  /  维护",
+      "art": "gloam.jpg",
+      "body": "跨服中枢于例行维护期间暂停了两小时。补偿物资随本信发放，每个角色限领一次。",
+      "items": [
+        {
+          "name": "附魔之瓶",
+          "item": "minecraft:experience_bottle",
+          "count": 16,
+          "icon": "panel-23dc1ba1c2251bf3.png"
+        },
+        {
+          "name": "金锭",
+          "item": "minecraft:gold_ingot",
+          "count": 8,
+          "icon": "panel-538f4cfd3f191d18.png"
+        }
+      ]
+    },
+    {
+      "id": "sc_settlement",
+      "title": "赛季结算预告",
+      "group": "赛季",
+      "subtitle": "SEASON    /    SETTLEMENT",
+      "sender": "赛季事务处",
+      "date": "S00  /  结算",
+      "art": "cinnabar.jpg",
+      "body": "展示赛季将于 2027 年 3 月 1 日结算。结算前请领取通行证等级奖励，未领取的物品不会自动补发。",
+      "expires": 1803859200,
+      "items": [
+        {
+          "name": "钻石",
+          "item": "minecraft:diamond",
+          "count": 2,
+          "icon": "panel-ca450c1e6b58e7d7.png"
+        },
+        {
+          "name": "绿宝石",
+          "item": "minecraft:emerald",
+          "count": 8,
+          "icon": "panel-538f4cfd3f191d18.png"
+        },
+        {
+          "name": "下界之星",
+          "item": "minecraft:nether_star",
+          "count": 1,
+          "icon": "panel-d50a5220d4ec69dd.png"
+        }
+      ]
+    },
+    {
+      "id": "sc_expired",
+      "title": "远征先遣队招募结束",
+      "group": "赛季",
+      "subtitle": "ARCHIVE    /    EXPEDITION",
+      "sender": "远征指挥部",
+      "date": "S00  /  归档",
+      "art": "gloam.jpg",
+      "body": "第一批远征先遣队招募已在年初截止，附件随邮件过期作废，可直接删除。",
+      "expires": 1767225600,
+      "items": [
+        {
+          "name": "铁锭",
+          "item": "minecraft:iron_ingot",
+          "count": 8,
+          "icon": "panel-5168062232a5a7df.png"
+        }
+      ]
+    }
+  ],
+  "postage": [
+    {
+      "item": "minecraft:bread",
+      "name": "面包",
+      "value": 2,
+      "icon": "panel-0b16a9282319ac7d.png"
+    },
+    {
+      "item": "minecraft:torch",
+      "name": "火把",
+      "value": 1,
+      "icon": "panel-6b56d67ce71b75b5.png"
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "name": "铁锭",
+      "value": 10,
+      "icon": "panel-d6f30b5d475c5774.png"
+    },
+    {
+      "item": "minecraft:raw_iron",
+      "name": "粗铁",
+      "value": 8,
+      "icon": "panel-d6f30b5d475c5774.png"
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "name": "铜锭",
+      "value": 6,
+      "icon": "panel-e67aca7a4d5e9dbe.png"
+    },
+    {
+      "item": "minecraft:raw_copper",
+      "name": "粗铜",
+      "value": 5,
+      "icon": "panel-e67aca7a4d5e9dbe.png"
+    },
+    {
+      "item": "minecraft:copper_block",
+      "name": "铜块",
+      "value": 54,
+      "icon": "panel-e67aca7a4d5e9dbe.png"
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "name": "金锭",
+      "value": 18,
+      "icon": "panel-fac6a2feb2c2fd93.png"
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "name": "金粒",
+      "value": 2,
+      "icon": "panel-fac6a2feb2c2fd93.png"
+    },
+    {
+      "item": "minecraft:redstone",
+      "name": "红石",
+      "value": 4,
+      "icon": "panel-8a51c6465cc80170.png"
+    },
+    {
+      "item": "minecraft:quartz",
+      "name": "下界石英",
+      "value": 5,
+      "icon": "panel-9313e29c1705b9e9.png"
+    },
+    {
+      "item": "minecraft:coal",
+      "name": "煤炭",
+      "value": 4,
+      "icon": "panel-9313e29c1705b9e9.png"
+    },
+    {
+      "item": "minecraft:diamond",
+      "name": "钻石",
+      "value": 120,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:emerald",
+      "name": "绿宝石",
+      "value": 36,
+      "icon": "panel-27a0e43cf4075d5a.png"
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "name": "紫晶碎片",
+      "value": 6,
+      "icon": "panel-4ceaa35b51183806.png"
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "name": "海晶砂粒",
+      "value": 7,
+      "icon": "panel-e67aca7a4d5e9dbe.png"
+    },
+    {
+      "item": "minecraft:calcite",
+      "name": "方解石",
+      "value": 2,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:blackstone",
+      "name": "黑石",
+      "value": 1,
+      "icon": "panel-54c4b4dddb6b2101.png"
+    },
+    {
+      "item": "minecraft:ochre_froglight",
+      "name": "赭黄蛙明灯",
+      "value": 24,
+      "icon": "panel-6b56d67ce71b75b5.png"
+    },
+    {
+      "item": "minecraft:red_sandstone",
+      "name": "红砂岩",
+      "value": 2,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:red_sand",
+      "name": "红沙",
+      "value": 1,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "name": "荧石粉",
+      "value": 5,
+      "icon": "panel-6b56d67ce71b75b5.png"
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "name": "烈焰粉",
+      "value": 12,
+      "icon": "panel-9a282743e4080892.png"
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "name": "火药",
+      "value": 6,
+      "icon": "panel-9a282743e4080892.png"
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "name": "恶魂之泪",
+      "value": 40,
+      "icon": "panel-0b16a9282319ac7d.png"
+    },
+    {
+      "item": "minecraft:blue_ice",
+      "name": "蓝冰",
+      "value": 30,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:packed_ice",
+      "name": "浮冰",
+      "value": 4,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:snow_block",
+      "name": "雪块",
+      "value": 1,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "name": "烟花火箭",
+      "value": 10,
+      "icon": "panel-9a282743e4080892.png"
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "name": "末影珍珠",
+      "value": 25,
+      "icon": "panel-4ceaa35b51183806.png"
+    },
+    {
+      "item": "minecraft:spyglass",
+      "name": "望远镜",
+      "value": 40,
+      "icon": "panel-b31247815944e80b.png"
+    },
+    {
+      "item": "minecraft:compass",
+      "name": "指南针",
+      "value": 36,
+      "icon": "panel-1e60a15220e288ec.png"
+    },
+    {
+      "item": "minecraft:obsidian",
+      "name": "黑曜石",
+      "value": 16,
+      "icon": "panel-54c4b4dddb6b2101.png"
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "name": "回响碎片",
+      "value": 60,
+      "icon": "panel-6b56d67ce71b75b5.png"
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "name": "下界合金锭",
+      "value": 900,
+      "icon": "panel-e504ebc05dd63d57.png"
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "name": "钻石剑",
+      "value": 250,
+      "icon": "panel-0b16a9282319ac7d.png",
+      "components": true
+    },
+    {
+      "item": "minecraft:purple_shulker_box",
+      "name": "紫色潜影盒",
+      "value": 190,
+      "icon": "panel-b28d4310791b242e.png",
+      "components": true
+    },
+    {
+      "item": "rocketnautics:titanium_ingot",
+      "name": "钛锭",
+      "value": 30,
+      "icon": "panel-d6f30b5d475c5774.png"
+    },
+    {
+      "item": "rocketnautics:raw_titanium",
+      "name": "粗钛",
+      "value": 24,
+      "icon": "panel-d6f30b5d475c5774.png"
+    },
+    {
+      "item": "rocketnautics:lunar_regolith",
+      "name": "月壤",
+      "value": 1,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "rocketnautics:lunar_aged_basalt",
+      "name": "风化玄武岩",
+      "value": 2,
+      "icon": "panel-b5a9b99e82261a16.png"
+    },
+    {
+      "item": "twilightforest:steeleaf_ingot",
+      "name": "钢叶锭",
+      "value": 45,
+      "icon": "panel-27a0e43cf4075d5a.png",
+      "components": true,
+      "profile": "steeleaf-v1"
+    },
+    {
+      "item": "twilightforest:ironwood_ingot",
+      "name": "铁木锭",
+      "value": 40,
+      "icon": "panel-d6f30b5d475c5774.png"
+    },
+    {
+      "item": "twilightforest:naga_scale",
+      "name": "娜迦鳞片",
+      "value": 60,
+      "icon": "panel-fac6a2feb2c2fd93.png"
+    },
+    {
+      "item": "twilightforest:torchberries",
+      "name": "火炬浆果",
+      "value": 3,
+      "icon": "panel-6b56d67ce71b75b5.png"
+    }
+  ],
+  "enchantRate": 12
+}

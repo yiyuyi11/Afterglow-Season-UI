@@ -165,7 +165,8 @@ final class SeasonDeck {
             String val=delta==0?fmt(pts):"<span class='roll'><span><b>"+fmt(pts-delta)+"</b><b>"+fmt(pts)+"</b></span></span>";
             a("<div class='cap dk-wallet'><div class='ico'><i></i></div><div class='val'>"+val+"</div><div class='cur'>"+safe(cur())+"</div>");
             if(delta!=0)a("<span class='delta dk-delta"+(delta<0?" minus":"")+"'>"+(delta>0?"+":"−")+fmt(Math.abs(delta))+"</span>");
-            a("</div><div class='btn dk-sync hot'"+hot("refresh",this::sync)+"><i></i>同步</div>");
+            // Sync is a tool, so it is an icon button (design/panels/store.html top bar), not a grey text button.
+            a("</div><div class='dk-sync hot'"+hot("refresh",this::sync)+"><svg viewBox='0 0 24 24' fill='none'><path d='M19 9 A7.5 7.5 0 0 0 5.2 8.5 M5 15 A7.5 7.5 0 0 0 18.8 15.5' stroke='#eeeeee' stroke-width='1.6'></path><path d='M19.5 4.5 V9.5 H14.5 M4.5 19.5 V14.5 H9.5' stroke='#eeeeee' stroke-width='1.6'></path></svg></div>");
         }
         a("<div class='line dk-draw'></div></div>");
     }
@@ -367,7 +368,15 @@ final class SeasonDeck {
         a("<div class='d dk-in' style='"+delay(240)+"'>"+safe(t(o,"description"))+"</div>");
         a("<div class='kvs dk-in' style='"+delay(280)+"'><div class='kv'><span class='k'>单次</span><span class='v'>"+fmt(num(o,"price"))+" "+safe(cur())+"</span></div><div class='kv'><span class='k'>已寻访</span><span class='v'>"+value(t(o,"id"))+" 次</span></div><div class='kv'><span class='k'>奖励</span><span class='v'>"+items.size()+" 种</span></div></div>");
         a("</div>");
-        a("<div class='dk-links dk-fade' style='"+delay(320)+"'><div class='btn hot'"+hot("rates",()->{dialog=-1;paint();})+">"+key("I")+"概率公示</div><div class='btn hot'"+hot("history",()->{dialog=-2;paint();})+">"+key("H")+"寻访记录</div></div>");
+        // Rates and history open overlays: link rows with the signal bar that turns into an arrow (design/panels/headhunt.html .lk).
+        double rarest=100;
+        for(var e:items)rarest=Math.min(rarest,100.0*num(e.getAsJsonObject(),"weight")/Math.max(1,total));
+        int logged=0;
+        if(state.getAsJsonArray("history")!=null)for(var e:state.getAsJsonArray("history"))if(!e.getAsString().isBlank())logged++;
+        a("<div class='dk-links dk-fade' style='"+delay(320)+"'>");
+        a("<div class='dk-lk go hot'"+hot("rates",()->{dialog=-1;paint();})+"><div class='mk'><i></i><b></b></div><div class='grow'><div class='c'>概率公示</div><div class='e'>RATES</div></div><span class='n'>最低 "+pct(rarest,rarest<1?2:1)+"%</span></div>");
+        a("<div class='dk-lk go hot'"+hot("history",()->{dialog=-2;paint();})+"><div class='mk'><i></i><b></b></div><div class='grow'><div class='c'>寻访记录</div><div class='e'>HISTORY</div></div><span class='n'>最近 "+logged+" 条</span></div>");
+        a("</div>");
         a("<div class='dk-drop'><div class='crumb dk-fade' style='margin-bottom:18px'><span class='sl'>//</span>DROP TABLE　<b>奖励池</b></div>");
         for(int i=0;i<items.size();i++){
             var v=items.get(i).getAsJsonObject();
@@ -426,8 +435,11 @@ final class SeasonDeck {
             a("<div class='cost'><span class='t-label'>消耗</span><i class='dk-coin' style='width:22px;height:22px'></i><span class='big'>"+fmt(cost)+"</span><span class='c2'>"+safe(cur())+"</span><div class='after'>余额 <b>"+fmt(pts)+"</b><i></i><b>"+fmt(pts-cost)+"</b></div></div>");
         }
         a("</div><div class='ft'>");
-        if(dialog>0)a("<span class='t-micro'>REV "+num(state,"revision")+" · 目录变化时服务器会拒绝并刷新</span><div class='grow'></div><div class='btn hot'"+hot("cancel2",this::close)+">"+key("Esc")+"取消</div><div class='btn yes hot'"+hot("confirm",()->submit(selected,dialog))+">"+key("Enter")+"确认扣除</div>");
-        else a("<div class='grow'></div><div class='btn hot'"+hot("cancel2",this::close)+">"+key("Esc")+(dialog==-3?"确定":"返回")+"</div>");
+        // Footer pair from design/panels/overlays.html: paper "Esc 取消" beside the signal "Enter 确认"; a read-only overlay keeps
+        // only the paper way back, the headhunt result only the signal acknowledgement.
+        if(dialog>0)a("<span class='t-micro'>REV "+num(state,"revision")+" · 目录变化时服务器会拒绝并刷新</span><div class='grow'></div><div class='pair w hot'"+hot("cancel2",this::close)+">"+key("Esc")+"取消</div><div class='pair y sweep hot'"+hot("confirm",()->submit(selected,dialog))+">"+key("Enter")+(store?"确认兑换":"确认寻访")+"</div>");
+        else if(dialog==-3)a("<div class='grow'></div><div class='pair y sweep hot'"+hot("cancel2",this::close)+">"+key("Enter")+"确定</div>");
+        else a("<div class='grow'></div><div class='pair w hot'"+hot("cancel2",this::close)+">"+key("Esc")+"返回</div>");
         a("</div></div>");
     }
     boolean key(int k){

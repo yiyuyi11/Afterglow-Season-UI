@@ -1,0 +1,188 @@
+{
+  "sol": {
+    "environment": "G 型恒星",
+    "region": "系统中心",
+    "accent": "#FFCD75",
+    "resources": [
+      {
+        "item": "minecraft:glowstone_dust",
+        "name": "荧石粉"
+      },
+      {
+        "item": "minecraft:blaze_powder",
+        "name": "烈焰粉"
+      }
+    ]
+  },
+  "minecraft:overworld": {
+    "environment": "温带 · 宜居",
+    "region": "母星 · 中枢节点",
+    "accent": "#72C8FA",
+    "resources": [
+      {
+        "item": "minecraft:iron_ingot",
+        "name": "铁锭"
+      },
+      {
+        "item": "minecraft:coal",
+        "name": "煤炭"
+      },
+      {
+        "item": "minecraft:diamond",
+        "name": "钻石"
+      },
+      {
+        "item": "minecraft:emerald",
+        "name": "绿宝石"
+      },
+      {
+        "item": "rocketnautics:raw_titanium",
+        "name": "粗钛"
+      }
+    ]
+  },
+  "rocketnautics:moon": {
+    "environment": "真空 · 低重力",
+    "region": "母星卫星",
+    "accent": "#CFD6D9",
+    "resources": [
+      {
+        "item": "rocketnautics:lunar_regolith",
+        "name": "月壤"
+      },
+      {
+        "item": "rocketnautics:lunar_aged_basalt",
+        "name": "风化玄武岩"
+      },
+      {
+        "item": "rocketnautics:raw_titanium",
+        "name": "粗钛"
+      },
+      {
+        "item": "rocketnautics:titanium_ingot",
+        "name": "钛锭"
+      }
+    ]
+  },
+  "mars": {
+    "environment": "干冷 · 稀薄大气",
+    "region": "远程观测",
+    "accent": "#FF865F",
+    "resources": [
+      {
+        "item": "minecraft:red_sand",
+        "name": "红沙"
+      },
+      {
+        "item": "minecraft:raw_iron",
+        "name": "粗铁"
+      }
+    ]
+  },
+  "gas_giant": {
+    "environment": "氢氦大气 · 强风暴",
+    "region": "外侧轨道",
+    "accent": "#CFD6D9",
+    "resources": [
+      {
+        "item": "minecraft:gunpowder",
+        "name": "火药"
+      },
+      {
+        "item": "minecraft:ghast_tear",
+        "name": "恶魂之泪"
+      }
+    ]
+  },
+  "ice_world": {
+    "environment": "冰壳 · 冰下海洋",
+    "region": "外侧轨道",
+    "accent": "#CFD6D9",
+    "resources": [
+      {
+        "item": "minecraft:blue_ice",
+        "name": "蓝冰"
+      },
+      {
+        "item": "minecraft:packed_ice",
+        "name": "浮冰"
+      },
+      {
+        "item": "minecraft:snow_block",
+        "name": "雪块"
+      }
+    ]
+  },
+  "afterglow:verdigris": {
+    "environment": "湿润 · 铜绿山脊",
+    "region": "子午观星台",
+    "accent": "#7CE2D2",
+    "background": "apricityui:apricity/afterglow/verdigris.png",
+    "resources": [
+      {
+        "item": "minecraft:raw_copper",
+        "name": "粗铜"
+      },
+      {
+        "item": "minecraft:amethyst_shard",
+        "name": "紫晶碎片"
+      },
+      {
+        "item": "minecraft:prismarine_crystals",
+        "name": "海晶砂粒"
+      },
+      {
+        "item": "minecraft:calcite",
+        "name": "方解石"
+      }
+    ]
+  },
+  "afterglow:cinnabar": {
+    "environment": "干燥 · 赭红台地",
+    "region": "铜锈庭卫星",
+    "accent": "#FF865F",
+    "background": "apricityui:apricity/afterglow/cinnabar.png",
+    "resources": [
+      {
+        "item": "minecraft:gold_nugget",
+        "name": "金粒"
+      },
+      {
+        "item": "minecraft:blackstone",
+        "name": "黑石"
+      },
+      {
+        "item": "minecraft:ochre_froglight",
+        "name": "赭黄蛙明灯"
+      },
+      {
+        "item": "minecraft:red_sandstone",
+        "name": "红砂岩"
+      }
+    ]
+  },
+  "twilightforest:twilight_forest": {
+    "environment": "永暮 · 迷雾林冠",
+    "region": "暮色森林",
+    "accent": "#BC9FFA",
+    "background": "apricityui:apricity/afterglow/gloam.png",
+    "resources": [
+      {
+        "item": "twilightforest:steeleaf_ingot",
+        "name": "钢叶锭"
+      },
+      {
+        "item": "twilightforest:ironwood_ingot",
+        "name": "铁木锭"
+      },
+      {
+        "item": "twilightforest:naga_scale",
+        "name": "娜迦鳞片"
+      },
+      {
+        "item": "twilightforest:torchberries",
+        "name": "火炬浆果"
+      }
+    ]
+  }
+}

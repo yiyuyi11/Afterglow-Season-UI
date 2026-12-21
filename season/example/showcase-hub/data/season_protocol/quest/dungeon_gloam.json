@@ -1,0 +1,36 @@
+{
+  "quest_id": "season_protocol:gloam_canopy",
+  "title": "暮林迷雾",
+  "category_label": "副本",
+  "zone_label": "暮林星 · 迷雾林冠",
+  "description": "从深空再入暮林星，在永暮的林冠下合成两盏灯笼作为返航标记。需要航空学服装有暮色森林与暮林星补丁。",
+  "objectives": [
+    {
+      "id": "land",
+      "allowed_servers": [
+        "srv-aero"
+      ],
+      "event_type": "reentry",
+      "filter": "twilightforest:twilight_forest",
+      "target": 1,
+      "label": "再入暮林星"
+    },
+    {
+      "id": "lantern",
+      "allowed_servers": [
+        "*"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:lantern",
+      "target": 2,
+      "label": "合成灯笼"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 500
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "quest_id": "season_protocol:signal_calibration",
+  "title": "信标校准",
+  "category_label": "主线",
+  "zone_label": "主世界 · 中枢节点",
+  "description": "霜穹中继需要两件手工校准的导航器材。在任意节点的工作台合成指南针与空地图，进度按玩家身份记入中枢。",
+  "objectives": [
+    {
+      "id": "compass",
+      "allowed_servers": [
+        "*"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:compass",
+      "target": 1,
+      "label": "合成指南针"
+    },
+    {
+      "id": "map",
+      "allowed_servers": [
+        "*"
+      ],
+      "event_type": "craft",
+      "filter": "minecraft:map",
+      "target": 1,
+      "label": "合成空地图"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 200
+    }
+  ]
+}

@@ -41,32 +41,62 @@ img{pointer-events:none}
 /* 外壳 */
 .back{border-radius:48px;background-color:#1f1f1f;box-shadow:0px 0px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center}
 .back svg{width:20px;height:20px}
-.back.hot:hover{background-color:#383838}
+.back.hot:hover,.back.hot:focus{background-color:#383838}
+.back.hot:active{background-color:#484848;transition:background-color 50ms ease}
 .crumb{font-family:"AG Label";font-size:13px;letter-spacing:1px;color:#8a8a8a}
 .crumb b{color:#fafafa;font-weight:normal}
 .net{gap:8px;font-family:"AG Label";font-size:12px;letter-spacing:1px;color:#b3b3b3;justify-content:flex-end}
 .net i{display:block;width:8px;height:8px;border-radius:8px;background-color:#00d872}
 .net i.busy{background-color:#fc6c00} .net i.warn{background-color:#f62a2a}
 .net b{font-family:"AG Tech";font-weight:normal;color:#fafafa}
-.btn{display:flex;align-items:center;justify-content:center;border-radius:4px;background-color:rgba(255,255,255,0.16);color:#d9d9d9;font-size:17px;font-weight:bold}
-.btn.hot:hover{background-color:rgba(255,255,255,0.28);color:#ffffff}
+/* 中性按钮（design/README.md .btn .mk）：灰底只和黄色竖条一起出现，竖条说明「可以点 / 可以前往」，悬停让位给箭头；
+   按下再深一档。当前视图是纸白、不带竖条 */
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;border-radius:4px;background-color:rgba(255,255,255,0.16);color:#d9d9d9;font-size:17px;font-weight:bold}
+.btn.hot:hover,.btn.hot:focus{background-color:rgba(255,255,255,0.28);color:#ffffff}
+.btn.hot:active{background-color:rgba(255,255,255,0.1);transition:background-color 50ms ease}
 .btn.on,.btn.on.hot:hover{background-color:#fafafa;color:#191919}
-.btn.warn,.btn.warn.hot:hover{background-color:#fc6c00;color:#191919}
+.mk{position:relative;display:block;width:12px;height:18px;flex-shrink:0}
+.mk i{position:absolute;left:0;top:0;display:block;width:3px;height:18px;background-color:#fcea00;transition:opacity 200ms ease,transform 300ms ease}
+.mk b{position:absolute;left:0;top:2px;display:block;width:10px;height:14px;background-color:#fcea00;clip-path:polygon(0 0,100% 50%,0 100%);opacity:0;transform:translateX(-6px);transition:opacity 200ms ease,transform 300ms ease}
+.btn.hot:hover .mk i,.btn.hot:focus .mk i{opacity:0;transform:translateX(6px)}
+.btn.hot:hover .mk b,.btn.hot:focus .mk b{opacity:1;transform:translateX(4px)}
+/* 图标按钮：同步、数量加减；图形就是标签 */
+.ibtn{display:flex;align-items:center;justify-content:center;border-radius:4px;background-color:rgba(255,255,255,0.16);color:#fafafa;font-family:"AG Tech";font-size:24px}
+.ibtn svg{width:22px;height:22px}
+.ibtn.hot:hover,.ibtn.hot:focus{background-color:rgba(255,255,255,0.28)}
+.ibtn.hot:active{background-color:rgba(255,255,255,0.1);transition:background-color 50ms ease}
+/* 确认按钮对（design/panels/overlays.html）：纸白「Esc 取消」+ 信号黄「Enter 确认」；删除的确认用警示红 */
+.pair{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;border-radius:4px;font-size:18px;font-weight:bold;white-space:nowrap}
+.pair .key{height:22px;line-height:22px;font-size:12px;background-color:#191919;color:#fafafa}
+.pair.w{background-color:#ffffff;color:#191919;box-shadow:0px 0px 4px rgba(0,0,0,0.25)}
+.pair.w.hot:hover,.pair.w.hot:focus{background-color:#e6e6e6}
+.pair.w.hot:active{background-color:#d9d9d9;transition:background-color 50ms ease}
+.pair.y{background-color:#fcea00;color:#191919}
+.pair.y .key{color:#fcea00}
+.pair.y.hot:hover,.pair.y.hot:focus{background-color:#fff35c}
+.pair.y.hot:active{background-color:#e9d800;transition:background-color 50ms ease}
+.pair.dg{background-color:#de0909;color:#ffffff}
+.pair.dg .key{background-color:#ffffff;color:#de0909}
+.pair.dg.hot:hover,.pair.dg.hot:focus{background-color:#f62a2a}
+.pair.dg.hot:active{background-color:#b80808;transition:background-color 50ms ease}
 .key{display:block;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;background-color:#fafafa;color:#191919;border-radius:2px;
   font-family:"AG Tech";font-size:13px;line-height:24px;text-align:center;font-weight:normal}
 
 /* 左缘：视图页签、筛选胶囊、列表行 */
 .tab{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;background-color:#1f1f1f;color:#b3b3b3;font-size:17px}
 .tab .n{font-family:"AG Tech";font-size:13px;color:#8a8a8a}
-.tab.hot:hover{background-color:#282828;color:#fafafa}
+.tab.hot:hover,.tab.hot:focus{background-color:#282828;color:#fafafa}
+.tab.hot:active{background-color:#383838;transition:background-color 50ms ease}
 .tab.on,.tab.on.hot:hover{background-color:#fcea00;color:#191919;font-weight:bold}
 .tab.on .n{color:#5c5500}
 .tab.on .key{background-color:#191919;color:#fcea00}
 .chip{display:flex;align-items:center;justify-content:center;border-radius:36px;background-color:#282828;color:#b3b3b3;font-size:15px;white-space:nowrap;overflow:hidden}
-.chip.hot:hover{background-color:#383838;color:#fafafa}
+.chip.hot:hover,.chip.hot:focus{background-color:#383838;color:#fafafa}
+.chip.hot:active{background-color:#484848;transition:background-color 50ms ease}
 .chip.on,.chip.on.hot:hover{background-color:#fafafa;color:#191919;font-weight:bold}
 .crow{border-radius:4px;background-color:#1f1f1f}
-.crow.hot:hover{background-color:#282828}
+.crow.hot:hover,.crow.hot:focus{background-color:#282828}
+.crow.hot:active{background-color:#383838;transition:background-color 50ms ease}
 .crow.on,.crow.on.hot:hover{background-color:#fafafa}
 .bar{background-color:#2a84b4;border-radius:4px 0 0 4px;pointer-events:none} .bar.own{background-color:#fcea00}
 .ic{border-radius:4px;background-color:#282828;color:#fafafa;justify-content:center;font-family:"AG Tech";font-size:18px;pointer-events:none}
@@ -111,12 +141,14 @@ img{pointer-events:none}
 .act .key{background-color:#191919;color:#fafafa}
 .act .stamp{position:relative;display:block;width:48px;height:48px;border-radius:48px;background-color:#191919;flex-shrink:0;transition:transform 300ms ease,background-color 200ms ease}
 .act .stamp::after{content:"";position:absolute;left:15px;top:18px;width:10px;height:10px;border-top:2px solid #fafafa;border-right:2px solid #fafafa;transform:rotate(45deg)}
-.act.hot:hover{background-color:#fcea00}
-.act.hot:hover .stamp{transform:translateX(4px)}
+.act.hot:hover,.act.hot:focus{background-color:#fcea00}
+.act.hot:hover .stamp,.act.hot:focus .stamp{transform:translateX(4px)}
+.act.hot:active{background-color:#e9d800;transition:background-color 50ms ease}
 .act.dark{background-color:rgba(255,255,255,0.16);color:#d9d9d9;box-shadow:none}
 .act.dark .stamp{background-color:rgba(255,255,255,0.16)}
 .act.dark .key{background-color:#fafafa;color:#191919}
-.act.dark.hot:hover{background-color:rgba(255,255,255,0.28);color:#ffffff}
+.act.dark.hot:hover,.act.dark.hot:focus{background-color:rgba(255,255,255,0.28);color:#ffffff}
+.act.dark.hot:active{background-color:rgba(255,255,255,0.1)}
 .act.warn,.act.warn.hot:hover{background-color:#fcea00}
 .act.on{background-color:#fafafa}
 .act.on .stamp{background-color:#fcea00}
@@ -150,7 +182,8 @@ img{pointer-events:none}
 .note.warn{color:#fc8a3a} .note.warn i{background-color:#fc6c00}
 
 /* 输入框：下沉底色 + 纸白下划线 */
-#draft,#recipient,#price{box-sizing:border-box;padding:0 16px;background-color:#000000;color:#fafafa;border:0;box-shadow:inset 0px -2px 0px #fafafa;pointer-events:auto;cursor:text}
+#draft,#recipient,#price{box-sizing:border-box;padding:0 16px;background-color:#000000;color:#fafafa;border:0;box-shadow:inset 0px -2px 0px #fafafa;pointer-events:auto;cursor:text;transition:box-shadow 200ms ease}
+#draft:focus,#recipient:focus,#price:focus{box-shadow:inset 0px -3px 0px #fcea00}
 
 /* 动效：外壳 → 列表逐行 → 阅读列 → 窄栏 → 页脚；40ms 错开；退场由 Java 直接撤掉，不等动画 */
 @keyframes agFade{from{opacity:0}to{opacity:1}}

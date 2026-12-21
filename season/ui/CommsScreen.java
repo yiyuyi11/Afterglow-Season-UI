@@ -77,8 +77,10 @@ final class CommsScreen extends ApricityScreen {
             String text=op.equals("buy")?"购买并扣款":"撤单退回邮箱";
             String id=offer;
             if(!t(active,"blocked").isEmpty()&&op.equals("buy"))txt("f-s cn",640,860,780,40,t(active,"blocked")+"，请前往兼容服交易");
-            else action("trade",640,852,400,64,orderConfirm.equals(op+" "+id)?"确认"+text:text,"",orderConfirm.equals(op+" "+id)?"warn":"",()->trade(op,id));
-            if(!orderConfirm.isEmpty())button("decline",1060,856,170,56,"取消","",()->{orderConfirm="";paint();});
+            else if(orderConfirm.equals(op+" "+id)){
+                pair("decline",640,856,220,56,"Esc","取消","w",()->{orderConfirm="";paint();});
+                pair("trade",872,856,300,56,"Enter","确认"+text,"y",()->trade(op,id));
+            }else action("trade",640,852,400,64,text,"","",()->trade(op,id));
         }
         end();
         open("grp rl");
@@ -92,11 +94,15 @@ final class CommsScreen extends ApricityScreen {
         String args=t(held,"item")+" "+t(held,"count");
         String proposed=t(held,"value");
         button("suggest",1520,679,350,48,"填入参考价","",()->{if(proposed.equals("0"))warn("尚未设定参考价");else doc.getElementById("price").setValue(proposed);});
-        action("list",1520,852,356,64,orderConfirm.startsWith("list ")?"确认上架":"上架整组","",orderConfirm.startsWith("list ")?"warn":"",()->{
+        Runnable list=()->{
             String price=doc.getElementById("price").getValue().strip();
             if(!price.matches("[1-9][0-9]{0,7}")){warn("价格需为 1 至 99999999 的整数");return;}
             trade("list",price+" "+args);
-        });
+        };
+        if(orderConfirm.startsWith("list ")){
+            pair("unlist",1520,852,136,64,"Esc","取消","w",()->{orderConfirm="";paint();});
+            pair("list",1664,852,212,64,"Enter","确认上架","y",list);
+        }else action("list",1520,852,356,64,"上架整组","","",list);
         end();
     }
     private boolean chat,confirm,direct,checkout;
@@ -231,6 +237,9 @@ final class CommsScreen extends ApricityScreen {
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(key==256){if(!orderConfirm.isEmpty()){orderConfirm="";paint();}else if(checkout){checkout=false;paint();}else if(confirm){confirm=false;paint();}else onClose();return true;}
+        // Enter is the signal half of an open confirm pair, ahead of the text fields that would otherwise take it.
+        if((key==257||key==335)&&market&&!orderConfirm.isEmpty()){var click=clicks.get(orderConfirm.startsWith("list ")?"list":"trade");if(click!=null)click.run();return true;}
+        if((key==257||key==335)&&direct&&checkout){post();return true;}
         if(chat&&key!=81&&(mods&2)==0)return super.keyPressed(key,scan,mods);
         if(key==81&&(!chat||(mods&2)!=0)){mode(false);return true;}
         if(chat)return super.keyPressed(key,scan,mods);
@@ -277,10 +286,18 @@ final class CommsScreen extends ApricityScreen {
     private void end(){html.append("</div>");}
     private static String key(String k){return "<span class='key'>"+safe(k)+"</span>";}
     private static String safe(String raw){return raw.replace("&","&amp;").replace("'","&#39;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}
-    /** Neutral button; kind "on" is the current mode, "warn" the second step of a two-step action. */
+    /** Neutral button: grey only with the signal bar that says "this goes somewhere" (design/README.md .btn .mk). Kind "on" is the
+     *  current mode, drawn as paper without the bar. */
     private void button(String id,int x,int y,int w,int h,String s,String kind,Runnable fn){
-        if(fn==null)raw("btn "+kind,x,y,w,h,safe(s));
-        else hotRaw(id,"btn "+kind,x,y,w,h,safe(s),fn);
+        String inner=(kind.equals("on")?"":"<span class='mk'><i></i><b></b></span>")+"<span>"+safe(s)+"</span>";
+        if(fn==null)raw("btn "+kind,x,y,w,h,inner);
+        else hotRaw(id,"btn "+kind,x,y,w,h,inner,fn);
+    }
+    /** Tool button whose glyph is its label: sync, quantity steps. */
+    private void icon(String id,int x,int y,int w,int h,String glyph,Runnable fn){hotRaw(id,"ibtn",x,y,w,h,glyph,fn);}
+    /** Confirm pair from design/panels/overlays.html: paper "w" backs out, signal "y" confirms, alert "dg" confirms a deletion. */
+    private void pair(String id,int x,int y,int w,int h,String keyCap,String s,String kind,Runnable fn){
+        hotRaw(id,"pair "+kind,x,y,w,h,key(keyCap)+"<span>"+safe(s)+"</span>",fn);
     }
     /** Primary action: paper capsule with a round stamp; "dark" is the secondary capsule, "warn" a confirm step, "on" done. */
     private void action(String id,int x,int y,int w,int h,String s,String keyCap,String kind,Runnable fn){
@@ -325,8 +342,8 @@ final class CommsScreen extends ApricityScreen {
         boolean waiting=sent!=0;
         raw("net",1300,32,240,24,"<i class='"+(!ready?"warn":waiting?"busy":"ok")+"'></i>"+(!ready?"CONNECTING":waiting?"SYNCING":"ONLINE")
             +"<b>"+safe(node.equals("LOCAL")?"LOCAL":node.toUpperCase(Locale.ROOT))+"</b>");
-        if(ready&&data.has("contacts"))button("market",1556,21,176,46,"跨服市场",market?"on":"",this::enterMarket);
-        button("refresh",1752,21,128,46,"同步","",this::poll);
+        if(ready&&data.has("contacts"))button("market",1640,21,176,46,"跨服市场",market?"on":"",this::enterMarket);
+        icon("refresh",1832,20,48,48,"<svg viewBox='0 0 24 24' fill='none'><path d='M19 9 A7.5 7.5 0 0 0 5.2 8.5 M5 15 A7.5 7.5 0 0 0 18.8 15.5' stroke='#fafafa' stroke-width='1.6'></path><path d='M19.5 4.5 V9.5 H14.5 M4.5 19.5 V14.5 H9.5' stroke='#fafafa' stroke-width='1.6'></path></svg>",this::poll);
         block("hair top",32,87,1856,1);
         end();
         doc.getElementById("recipient").setInlineStyleProperty("display",direct&&ready?"flex":"none");
@@ -448,8 +465,11 @@ final class CommsScreen extends ApricityScreen {
         if(available(o)&&!t(o,"blocked").isEmpty())txt("f-s cn wrap",900,904,540,56,t(o,"blocked")+" · 来源 "+t(o,"source"));
         else if(available(o))action("claim",1190,904,250,64,"领取附件","Enter","",this::claim);
         else if(yes(o,"pending"))txt("f-s c2 r",1140,918,300,36,"原服发放处理中");
-        else if(!yes(o,"claimed"))button("delete",1228,908,212,56,confirm?"再次确认删除":"删除邮件",confirm?"warn":"",this::remove);
-        if(fresh)button("seen",976,908,190,56,"标为已读","",()->choose(o));
+        else if(!yes(o,"claimed")&&confirm){
+            pair("keep",1000,908,212,56,"Esc","取消","w",()->{confirm=false;paint();});
+            pair("delete",1228,908,212,56,"Del","确认删除","dg",this::remove);
+        }else if(!yes(o,"claimed"))button("delete",1228,908,212,56,"删除邮件","",this::remove);
+        if(fresh&&!confirm)button("seen",976,908,190,56,"标为已读","",()->choose(o));
         end();
     }
     private JsonArray messages(){
@@ -489,17 +509,19 @@ final class CommsScreen extends ApricityScreen {
         txt("f-tech c3",1520,298,360,22,"主手  × "+held.getCount()+"  ·  生存模式");
         if(!held.isEmpty()&&!checkout){
             quantity=Math.clamp(quantity,1,held.getCount());
-            button("less",1520,344,56,48,"−","",()->{quantity=Math.max(1,quantity-1);paint();});
+            icon("less",1520,344,56,48,"−",()->{quantity=Math.max(1,quantity-1);paint();});
             txt("f-tech big m c1",1584,344,104,48,"× "+quantity);
-            button("more",1696,344,56,48,"+","",()->{quantity=Math.min(held.getCount(),quantity+1);paint();});
+            icon("more",1696,344,56,48,"+",()->{quantity=Math.min(held.getCount(),quantity+1);paint();});
             button("max",1764,344,112,48,"全部","",()->{quantity=held.getCount();paint();});
         }
         if(checkout){
             raw("confirm",1520,344,356,48,"<i></i>确认寄出&#160;&#160;<span class='f-tech'>× "+quantity+"</span>");
-            button("cancelPost",1520,786,356,52,"取消","",()->{checkout=false;paint();});
         }
         txt("f-s c3 wrap top",1520,420,356,140,"物品与容器内容均须通过白名单。输入框内的文字将作为包裹留言，最多 90 字。");
-        if(!held.isEmpty()||checkout)action("post",1520,904,356,64,checkout?"确认扣除并寄出":"寄送主手物品","",checkout?"warn":"",this::post);
+        if(checkout){
+            pair("cancelPost",1520,904,136,64,"Esc","取消","w",()->{checkout=false;paint();});
+            pair("post",1664,904,212,64,"Enter","确认寄出","y",this::post);
+        }else if(!held.isEmpty())action("post",1520,904,356,64,"寄送主手物品","","",this::post);
         end();
     }
     private void conversation(){

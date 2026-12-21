@@ -40,6 +40,10 @@ Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 / Python 3.11+。这是同一主�
 在项目根目录运行 `python -B season/test/ledger.py`。两服测试使用 test/two_nodes.py、test/Fixture.java、本地 NeoForge 开发类路径与预备好的测试模组，不能用在正式服。测试账户仅存在于临时环境。
 构建时在项目根目录运行 `python -B season/build.py build/assist-cp.txt <ApricityUI 的 jar 路径>`，需要本地重映射的 NeoForge 开发类路径。UI 和桥接分别输出到 dist/Season。
 
+## 全界面示例
+
+season/example/showcase 是覆盖全部终端页面的示例数据包：通行证、采购、寻访、邮件与频道、星图资料和行情参考价。release/Afterglow-Showcase-1.21.1.zip 是可以直接放进世界 datapacks 目录的打包版。中枢任务示例在 season/example/showcase-hub，替换中枢的 pack 目录后重启中枢即可。安装步骤、各界面与地图联动的查看方法见 season/example/showcase/README.zh-CN.md。修改示例后运行 `python -B season/test/showcase.py`，它检查数量与长度上限、物品和统计 ID、星图天体与估值，以及 ZIP 与源文件是否一致。
+
 ## 样稿与联机
 
 未连接赛季中枢，或中枢 1.2 秒内没有回应时，终端先以离线样稿打开：样例任务和设计稿商品，使用示例时间与 2400 积分，商品不实际购买。联机数据随后到达时自动切回联机页面，也可以点左下「返回联机」或「同步」重新查询中枢。未连接赛季中枢时，任务页空状态说明原因并提供「查看离线样稿」。资源包删掉 sample.json 或 original.json 时只停用样稿和原稿预览，日志记录一次。当前联机服只开放赛季兑换所的纪念称号，其余货架未开放。替换旧试验包时同步更新 hub.py、客户端 UI jar 和中枢 pack 中的任务描述，保留账本和密钥。不要把测试截图或资源包当成模组安装。
@@ -55,7 +59,7 @@ Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21 / Python 3.11+。这是同一主�
 
 ## 赛季终端与游玩 HUD
 
-M 或 Esc 打开终端，Shift + Esc 进入原版暂停。首页数字键 1 至 8 依次进入任务、采购、寻访、科技、活动、区块小队、探索雷达和副本。齿轮或数字键 9 进入设置，点击选项切换值，按应用保存。首页进入的子页按 Esc 回到首页。游戏中 F6 打开采购，F7 打开寻访，F8 打开活动，F9 和 F10 分别打开讨伐和副本雷达。V 切换常驻 HUD，U 打开科技教程，[ 打开区块小队。主界面左上实时显示维度和 X/Z，右侧为菜单图标提示。开启追踪后左侧增加任务名，打开菜单、F1 或 F3 时隐藏。身上有状态效果时，右上图标行移到原版效果图标下方。HUD 不接管鼠标。以上按键都在控制设置的 Afterglow 分类中，终端、雷达和 JourneyMap 全屏页的提示随当前绑定显示。
+M 或 Esc 打开终端，Shift + Esc 进入原版暂停。首页按 P 或点右上电源键打开系统菜单：返回游戏、终端设置、原版选项、进度、统计、对局域网开放（仅单人世界且尚未开放时可用）、完整原版菜单（含模组按钮，等同 Shift + Esc），以及单人世界的「保存并退出到标题」或联机的「断开连接」。退出前先弹确认框，Enter 确认、Esc 取消；保存退出和断开连接的流程与原版暂停菜单一致。菜单打开时单人世界暂停，上下键或数字 1 至 8 选择，Esc 逐层返回到确认框、菜单、首页。从原版选项、进度和统计返回时回到系统菜单。首页 Esc 仍直接返回游戏。右上按钮悬停时显示用途和键位：通讯 H、设置 9、系统菜单 P、返回游戏 Esc。首页数字键 1 至 8 依次进入任务、采购、寻访、科技、活动、区块小队、探索雷达和副本。齿轮或数字键 9 进入设置，点击选项切换值，按应用保存。首页进入的子页按 Esc 回到首页。游戏中 F6 打开采购，F7 打开寻访，F8 打开活动，F9 和 F10 分别打开讨伐和副本雷达。V 切换常驻 HUD，U 打开科技教程，[ 打开区块小队。主界面左上实时显示维度和 X/Z，右侧为菜单图标提示。开启追踪后左侧增加任务名，打开菜单、F1 或 F3 时隐藏。身上有状态效果时，右上图标行移到原版效果图标下方。HUD 不接管鼠标。以上按键都在控制设置的 Afterglow 分类中，终端、雷达和 JourneyMap 全屏页的提示随当前绑定显示。
 
 活动中心（F8 或首页 5）展示报到、裂隙事件、世界讨伐、副本四组目标，分别链接到任务或雷达。首页按 0 或点独立的「协议通行证」查看通行证等级、双轨奖励和里程碑。Tab 切换通行证的每日、每周、赛季任务。两者均为预览，不发奖。寻访按 W/S 换池，I 查看概率，H 查看样例记录。寻访不消耗代币。采购页只有标注「联机」的商品可进入二次确认，其他卡片展示设计稿内容。科技使用分步图文。雷达读取本地地形，区块权限、副本和讨伐为预览，不会在服务器强制加载区块或执行传送。
 
@@ -80,7 +84,7 @@ python season/test/aui_css.py
 python season/test/options_draft.py
 ```
 
-首页和设置取自 design/panels，Java 负责事件和联机状态。游戏里的采购、通行证和寻访由 SeasonDeck 按赛季目录生成，画在 import_panels.py 生成的 live.html 里，样式来自 design/system/afterglow.css 和 deck.css；design/panels 里的 store、pass、headhunt 只生成预览页。import_graphics.py 读取 browser.html 生成图形设置页。aui_css.py 检查所有 AUI 页面只用 ApricityUI 1.3.2 支持的 CSS 写法和 ES5 脚本。早期草稿（original.json、sample.json、任务页和 HUD）的强调色是青柠色，和设计稿页面的信号黄并排出现。palette.py 只把这一族强调色换成 `#FCEA00`，其他颜色保持原样，重复运行不会再改动文件；import_hud.py 输出时已自动套用。兼容处理包括展开 CSS 网格、固定切角坐标，以及按 AUI 1.3.2 的四倍 SVG 栅格倍率控制画布尺寸。升级 AUI 后应复测连续开关页面的堆内存和纹理回收。
+首页和设置取自 design/panels，Java 负责事件和联机状态。游戏里的采购、通行证和寻访由 SeasonDeck 按赛季目录生成，画在 import_panels.py 生成的 live.html 里，样式来自 design/system/afterglow.css 和 deck.css；design/panels 里的 store、pass、headhunt 只生成预览页。import_graphics.py 读取 browser.html 生成图形设置页。aui_css.py 检查所有 AUI 页面只用 ApricityUI 1.3.2 支持的 CSS 写法和 ES5 脚本。原稿 original.json 的强调色是青柠色，和设计稿页面的信号黄并排出现。palette.py 只把这一族强调色换成 `#FCEA00`，其他颜色保持原样，重复运行不会再改动文件。HUD 不再取自原稿，不需要 palette.py。兼容处理包括展开 CSS 网格、固定切角坐标，以及按 AUI 1.3.2 的四倍 SVG 栅格倍率控制画布尺寸。升级 AUI 后应复测连续开关页面的堆内存和纹理回收。
 
 
 
@@ -88,7 +92,7 @@ python season/test/options_draft.py
 
 原稿预览在 ApricityUI 内绘制。使用原稿的 render() 在 1280×720 排版，按元素导入矢量图、文字、计算样式、关键帧和转场。控件绑定使用 AUI 的事件接口。共 57 组页面状态。原稿预览使用示例数据，寻访结果为导入时生成的样例，不能用来结算。页面状态组合、字体、伪元素和 CSS 特效仍受运行时支持范围限制。联机任务和兑换保持独立，防止样稿操作改动真实账本。
 
-如更换原稿，在安装有 playwright-core 的开发环境中用 node season/transfer.cjs MC_Season_UI_Suite.html build/season/ref 重新导出。Chrome 可执行路径可通过环境变量 CHROME 设置。运行原稿时需要能访问 HTML 引用的 Tailwind 脚本。游戏运行时无需 Chrome 或网络字体。将 original.json 放入 season/assets/apricityui/apricity/afterglow，更新 terminal.html 中的转场样式，依次运行 python -B season/filter_waves.py 和 python -B season/import_hud.py 后构建。import_hud.py 只从原稿取十个菜单图标和收起、发送两个图形，HUD 的版式、字体、配色和动效都在脚本模板里，重新生成结果不变。运行 python -B season/test/ui_assets.py dist/Season/afterglow-ui-0.1.0.jar 检查模组资源。
+如更换原稿，在安装有 playwright-core 的开发环境中用 node season/transfer.cjs MC_Season_UI_Suite.html build/season/ref 重新导出。Chrome 可执行路径可通过环境变量 CHROME 设置。运行原稿时需要能访问 HTML 引用的 Tailwind 脚本。游戏运行时无需 Chrome 或网络字体。将 original.json 放入 season/assets/apricityui/apricity/afterglow，更新 terminal.html 中的转场样式，运行 python -B season/filter_waves.py 后构建。实机 HUD 由 python -B season/import_hud.py 生成，图标、版式、字体、配色和动效都在脚本模板里，不读取原稿，重新生成结果不变。运行 python -B season/test/ui_assets.py dist/Season/afterglow-ui-0.1.0.jar 检查模组资源。
 
 ## 曲线抗锯齿
 
@@ -100,7 +104,7 @@ python season/test/options_draft.py
 
 游戏中按 Esc 打开终端雷达，`/agui esc` 可关闭此行为。Shift+Esc 和 F3+Esc 仍打开原版暂停。窗口失去焦点时的自动暂停，以及从选项、进度和统计页面返回暂停菜单，都保持原版行为。中枢请求进行中再按 Esc 不会重复发送，每秒最多发送一次 /season，冷却期间按 Esc 打开原版暂停。
 
-小地图只读取客户端已加载的地表区块，北向朝上，箭头跟随玩家朝向。未加载的区域画成浅色斜纹，几乎没有地表数据时表盘中间标「无地表数据」。客户端每 15 秒通过 season hud 同步节点和任务进度。实机不显示预览导航、样例任务、假消息、模拟快捷栏和模拟世界事件。没有接入实时 Boss 或随机事件来源。
+右上图标行会让开原版状态效果图标；未接管的 JourneyMap 小地图位于右上时，图标行排到小地图下方，读不到小地图位置时退到屏幕高度 40% 处。小地图只读取客户端已加载的地表区块，北向朝上，箭头跟随玩家朝向。未加载的区域画成浅色斜纹，几乎没有地表数据时表盘中间标「无地表数据」。客户端每 15 秒通过 season hud 同步节点和任务进度。实机不显示预览导航、样例任务、假消息、模拟快捷栏和模拟世界事件。没有接入实时 Boss 或随机事件来源。
 
 ### HUD 交互
 

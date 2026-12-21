@@ -301,6 +301,9 @@ final class FlightHud {
     private static String name(KeyMapping k){return k.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);}
     private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> lastLevel;
     private long resumeOverlay;
+    /** Width (page px) of the top-right cluster measured from the right edge, and JourneyMap's minimap bottom over it. */
+    private static final float ROW=480f;
+    private int mapBottom;
     void tick(Minecraft mc,String selected){
         var player=mc.player;
         var con=mc.getConnection();
@@ -344,15 +347,20 @@ final class FlightHud {
             // Hints beside the channel, the empty mission slot and the pointer follow the same bindings.
             text("replyKey",name(bindings[3]));text("idleKey",name(bindings[2]));text("ptrKey",name(pointerKey));
         }
-        // Vanilla effect icons fill the top-right corner (beneficial row to y 25, harmful row to y 51 GUI px, +15 in demo):
-        // move the icon row below them. 2.94551% is the top of the cluster that holds the row.
+        // The top-right corner also holds vanilla effect icons (beneficial row to y 25, harmful row to y 51 GUI px, +15 in
+        // demo) and, unless the HUD took it over, JourneyMap's own minimap: the menu row moves below the lowest of them.
+        // JourneyMap's bounds are read once a second (plus 28 GUI px for its info lines); when it is shown but they cannot be
+        // read, the row drops to 40% of the screen height. 2.94551% is the top of the cluster that holds the row.
+        var view=doc.getViewport();
+        if(first||player.tickCount%20==0){
+            float right=view.layoutWidth()*view.renderScale();
+            mapBottom=JourneyMapBridge.minimapBottom(Math.round(right-ROW*view.renderScale()),Math.round(right));
+        }
         int effects=0;
         for(var effect:player.getActiveEffects())if(effect.showIcon())effects=Math.max(effects,effect.getEffect().value().isBeneficial()?25:51);
-        String top="0%";
-        if(effects>0){
-            var view=doc.getViewport();
-            top=String.format(Locale.ROOT,"%.1fpx",Math.max(0f,(effects+(mc.isDemo()?18:3))/view.renderScale()-view.layoutHeight()*0.0294551f));
-        }
+        float below=Math.max(effects>0?effects+(mc.isDemo()?18:3):0,
+            mapBottom<0?view.layoutHeight()*view.renderScale()*0.4f:mapBottom>0?mapBottom+28:0);
+        String top=below<=0?"0%":String.format(Locale.ROOT,"%.1fpx",Math.max(0f,below/view.renderScale()-view.layoutHeight()*0.0294551f));
         if(changed("topRight",top)){var row=doc.getElementById("topRight");if(row!=null)row.setInlineStyleProperty("top",top);}
         int x=player.getBlockX(),z=player.getBlockZ();
         double px=player.getX(), pz=player.getZ();

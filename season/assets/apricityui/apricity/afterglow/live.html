@@ -144,11 +144,27 @@ svg, img, canvas { image-rendering: high-quality; }
 /* 键位提示：白色小方块键帽，独立成层 */
 .key { min-width: 24px; height: 24px; padding: 0 6px; background-color: #fafafa; color: #191919; border-radius: 2px; font-family: var(--f-tech); font-size: 13px; line-height: 24px; text-align: center; }
 .theme-light .key { background-color: #191919; color: #fafafa; }
-/* 关闭：悬停转 90° */
-.close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease; }
+/* 关闭：悬停转 90°；"可以点"的语法与图标按钮相同（见下） */
+.close { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; background-color: var(--btn); border-radius: 4px; transition: background-color 200ms ease, box-shadow 200ms ease; }
 .close svg { width: 18px; height: 18px; transition: transform 300ms ease; }
-.close:hover { background-color: var(--btn-hover); }
 .close:hover svg { transform: rotate(90deg); }
+/* 图标按钮：方形底板 + 右下角黄色切角记号，静止时就读得出"可以点"（切角 = 行动）。悬停底色升一档并描黄色内框；
+   按下压暗一档（50ms）；键盘焦点（:focus 或 Java 写的 .focus）是黄色外环。角标 .pip 收在按钮里，不压边。
+   .alert 给离开、断开这类操作：记号与悬停走警示红 */
+.iconbtn { position: relative; width: 48px; height: 48px; border-radius: 4px; background-color: var(--btn); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 200ms ease, box-shadow 200ms ease; }
+.iconbtn svg { width: 22px; height: 22px; }
+.iconbtn::after, .close::after { content: ""; position: absolute; right: 0; bottom: 0; width: 8px; height: 8px; background-color: var(--signal); clip-path: polygon(100% 0, 100% 100%, 0 100%); pointer-events: none; }
+.iconbtn:hover, .close:hover { background-color: var(--btn-hover); box-shadow: inset 0 0 0 2px var(--signal); }
+.iconbtn:active, .close:active { background-color: var(--btn-press); transition: background-color 50ms ease, box-shadow 50ms ease; }
+.iconbtn:focus, .iconbtn.focus, .close:focus, .close.focus { box-shadow: 0 0 0 2px var(--signal); }
+.iconbtn .pip { position: absolute; right: 5px; top: 5px; }
+.iconbtn.alert::after { background-color: var(--alert); }
+.iconbtn.alert:hover { background-color: #de0909; box-shadow: inset 0 0 0 2px #ff6a6a; }
+.iconbtn.alert:active { background-color: #b30808; }
+/* 按钮提示：图标按钮只有图形，悬停 350ms 后在下方给出名称与快捷键；移开立即收起 */
+.tip { position: absolute; right: 0; top: 58px; height: 30px; padding: 0 5px 0 12px; display: flex; flex-direction: row; align-items: center; gap: 10px; background-color: #191919; color: #fafafa; font-size: 14px; font-weight: normal; line-height: 1; white-space: nowrap; border-radius: 2px; box-shadow: 0 0 8px rgba(0, 0, 0, 0.3); opacity: 0; transform: translateY(-4px); pointer-events: none; z-index: 30; transition: opacity 200ms ease, transform 200ms ease; }
+.tip .key { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; line-height: 20px; background-color: #fafafa; color: #191919; }
+.iconbtn:hover .tip, .close:hover .tip { opacity: 1; transform: translateY(0px); transition: opacity 200ms ease 350ms, transform 200ms ease 350ms; }
 /* 资源胶囊：圆形图标 + 等宽数字 */
 .cap { height: 40px; padding: 0 6px 0 4px; border-radius: 40px; background-color: var(--muted); display: flex; flex-direction: row; align-items: center; gap: 10px; }
 .cap .ico { width: 32px; height: 32px; border-radius: 32px; background-color: var(--inverse); display: flex; align-items: center; justify-content: center; }
@@ -518,9 +534,12 @@ svg, img, canvas { image-rendering: high-quality; }
 .dk-wallet { position: relative; padding-right: 16px; }
 .dk-wallet .val { min-width: 0; font-size: 20px; }
 .dk-wallet .cur { font-size: 14px; color: var(--ink2); line-height: 1; }
-.dk-sync { height: 40px; padding: 0 16px; font-size: 15px; gap: 10px; }
-.dk-sync i { display: block; width: 12px; height: 12px; border: 2px solid var(--on-btn); border-radius: 12px; clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 50%, 50% 100%, 0 100%); }
-.dk-sync:hover i { border-color: #ffffff; }
+/* 同步是工具：图标按钮（design/panels/store.html 顶栏）。悬停换底一档、按下再深一档，同步中图标转动 */
+.dk-sync { position: relative; width: 48px; height: 48px; border-radius: 4px; background-color: var(--btn); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 200ms ease; }
+.dk-sync svg { width: 22px; height: 22px; }
+.dk-sync:hover, .dk-sync:focus { background-color: var(--btn-hover); }
+.dk-sync:active { background-color: var(--btn-press); transition: background-color 50ms ease; }
+.dk-busy .dk-sync svg { animation: ag-spin 900ms linear infinite; }
 .dk-delta { position: absolute; top: 58px; right: 8px; }
 .dk-foot { left: 0; right: 0; padding: 0 40px 0 32px; background-color: var(--surface); }
 .dk-foot .line { left: 32px; right: 40px; }
@@ -722,9 +741,15 @@ svg, img, canvas { image-rendering: high-quality; }
 .dk-hh .sub { font-family: var(--f-label); font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: #b3b3b3; line-height: 1; margin-top: 16px; }
 .dk-hh .d { font-size: 19px; line-height: 1.7; color: #d9d9d9; margin-top: 28px; width: 470px; }
 .dk-hh .kvs { display: flex; flex-direction: row; gap: 8px; margin-top: 28px; }
-.dk-links { position: absolute; left: 392px; top: 560px; display: flex; flex-direction: row; gap: 12px; }
-.dk-links .btn { height: 52px; font-size: 16px; }
-.dk-links .btn .key { background-color: #fafafa; color: #191919; }
+/* 概率公示、寻访记录：链接行（design/panels/headhunt.html .lk），黄色竖条表示可以前往，悬停让位给箭头 */
+.dk-links { position: absolute; left: 392px; top: 560px; width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.dk-lk { position: relative; height: 56px; padding: 0 18px; display: flex; flex-direction: row; align-items: center; gap: 14px; background-color: rgba(31, 31, 31, 0.88); color: #fafafa; cursor: pointer; transition: background-color 200ms ease; }
+.dk-lk .c { font-size: 17px; font-weight: bold; line-height: 1; white-space: nowrap; }
+.dk-lk .e { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.1em; color: #8a8a8a; line-height: 1; margin-top: 6px; }
+.dk-lk .n { font-family: var(--f-tech); font-size: 13px; color: #b3b3b3; line-height: 1; white-space: nowrap; }
+.dk-lk:hover, .dk-lk:focus { background-color: rgba(56, 56, 56, 0.94); }
+.dk-lk:active { background-color: rgba(72, 72, 72, 0.94); transition: background-color 50ms ease; }
+.dk-lk:focus .mk i { opacity: 0; transform: translateX(6px); } .dk-lk:focus .mk b { opacity: 1; transform: translateX(4px); }
 /* 奖励池：图标格 + 名称 + 概率条（量值归蓝） */
 .dk-drop { position: absolute; left: 1500px; top: 160px; width: 380px; }
 .dk-drop .it { position: relative; height: 62px; display: flex; flex-direction: row; align-items: center; gap: 14px; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08); }
@@ -764,17 +789,22 @@ svg, img, canvas { image-rendering: high-quality; }
 .dk-dlg .hd .close { margin-left: auto; width: 44px; height: 44px; }
 .dk-dlg .hd .close i { display: block; width: 18px; height: 18px; background-color: var(--on-btn); clip-path: polygon(10% 0, 50% 40%, 90% 0, 100% 10%, 60% 50%, 100% 90%, 90% 100%, 50% 60%, 10% 100%, 0 90%, 40% 50%, 0 10%); transition: transform 300ms ease; }
 .dk-dlg .hd .close:hover i { transform: rotate(90deg); }
+.dk-dlg .hd .close:active { background-color: var(--btn-press); transition: background-color 50ms ease; }
 .dk-dlg .bd { position: relative; padding: 32px; }
 .dk-dlg .ft { height: 88px; padding: 0 32px; display: flex; flex-direction: row; align-items: center; gap: 14px; background-color: var(--sunken); }
 .dk-dlg .ft .grow { flex-grow: 1; }
 .dk-dlg .ft .t-micro { font-size: 13px; }
-.dk-dlg .ft .btn { height: 52px; min-width: 180px; }
-.dk-dlg .ft .btn .key { background-color: #fafafa; color: #191919; }
-.dk-dlg .ft .yes { background-color: var(--signal); color: #191919; position: relative; overflow: hidden; }
-.dk-dlg .ft .yes:hover { background-color: #fff35c; color: #191919; }
-.dk-dlg .ft .yes .key { background-color: #191919; color: #fafafa; }
-.dk-dlg .ft .yes::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 36%; pointer-events: none; background-image: linear-gradient(90deg, var(--sheen-0) 0%, var(--sheen) 50%, var(--sheen-0) 100%); transform: translateX(-120%); opacity: 0; }
-.dk-dlg .ft .yes:hover::after { animation: ag-sweep 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* 页脚按钮对（design/panels/overlays.html 确认弹窗）：纸白「Esc 取消」+ 信号黄「Enter 确认」，没有灰底按钮。
+ * 纸白带零偏移阴影，在亮底、暗底上都立得住；键帽一律墨色，黄键帽字用信号黄。悬停换底一档，按下再深一档 */
+.dk-dlg .ft .pair { min-width: 200px; height: 56px; padding: 0 22px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; border-radius: 4px; font-size: 18px; font-weight: bold; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 200ms ease; }
+.dk-dlg .ft .pair .key { height: 22px; line-height: 22px; font-size: 12px; background-color: #191919; color: #fafafa; }
+.dk-dlg .ft .pair.w { background-color: #ffffff; color: #191919; box-shadow: 0 0 4px rgba(0, 0, 0, 0.25); }
+.dk-dlg .ft .pair.w:hover, .dk-dlg .ft .pair.w:focus { background-color: #e6e6e6; }
+.dk-dlg .ft .pair.w:active { background-color: #d9d9d9; transition: background-color 50ms ease; }
+.dk-dlg .ft .pair.y { background-color: var(--signal); color: #191919; }
+.dk-dlg .ft .pair.y .key { color: #fcea00; }
+.dk-dlg .ft .pair.y:hover, .dk-dlg .ft .pair.y:focus { background-color: #fff35c; }
+.dk-dlg .ft .pair.y:active { background-color: var(--signal-press); transition: background-color 50ms ease; }
 .dk-dlg .item { display: flex; flex-direction: row; align-items: center; gap: 28px; }
 .dk-dlg .item .ic { position: relative; width: 140px; height: 140px; overflow: hidden; background-color: #f2f2f2; flex-shrink: 0; }
 .dk-dlg .item .ic .rar { top: 0; bottom: 0; }

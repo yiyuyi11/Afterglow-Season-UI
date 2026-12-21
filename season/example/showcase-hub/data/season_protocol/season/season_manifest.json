@@ -1,0 +1,17 @@
+{
+  "season_id": "showcase_s01",
+  "display": {
+    "code": "SHOWCASE",
+    "title": "霜穹协议 · 全界面展示",
+    "theme_accent": "#FCEA00"
+  },
+  "schedule": {
+    "start_utc": "2026-12-01T00:00:00Z",
+    "end_utc": "2027-03-01T00:00:00Z"
+  },
+  "offer": {
+    "id": "pathfinder",
+    "title": "霜穹领航员",
+    "cost": 800
+  }
+}

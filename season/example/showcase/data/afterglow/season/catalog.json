@@ -1,0 +1,866 @@
+{
+  "id": "frostdome_showcase",
+  "name": "霜穹协议",
+  "subtitle": "FROSTDOME   /   SHOWCASE SEASON",
+  "description": "全界面展示赛季 · 进度取本世界累计统计",
+  "currency": "补给券",
+  "passArt": "verdigris.jpg",
+  "startPoints": 3000,
+  "xpStep": 100,
+  "missions": [
+    {
+      "id": "checkin",
+      "name": "报到 · 在世界停留 30 秒",
+      "group": "报到",
+      "stat": "minecraft:play_time",
+      "target": 600,
+      "xp": 100,
+      "points": 60
+    },
+    {
+      "id": "hop",
+      "name": "适应重力 · 跳跃 10 次",
+      "group": "报到",
+      "stat": "minecraft:jump",
+      "target": 10,
+      "xp": 100,
+      "points": 60
+    },
+    {
+      "id": "walk10m",
+      "name": "初次勘察 · 步行 10 米",
+      "group": "报到",
+      "stat": "minecraft:walk_one_cm",
+      "target": 1000,
+      "xp": 100,
+      "points": 60
+    },
+    {
+      "id": "watch10min",
+      "name": "值守终端 · 在线 10 分钟",
+      "group": "巡航",
+      "stat": "minecraft:play_time",
+      "target": 12000,
+      "xp": 150,
+      "points": 90
+    },
+    {
+      "id": "walk1km",
+      "name": "地表测绘 · 步行 1 千米",
+      "group": "巡航",
+      "stat": "minecraft:walk_one_cm",
+      "target": 100000,
+      "xp": 150,
+      "points": 90
+    },
+    {
+      "id": "clear10",
+      "name": "清理航道 · 击败 10 个生物",
+      "group": "巡航",
+      "stat": "minecraft:mob_kills",
+      "target": 10,
+      "xp": 150,
+      "points": 90
+    },
+    {
+      "id": "bench5",
+      "name": "开工 · 打开工作台 5 次",
+      "group": "工坊",
+      "stat": "minecraft:interact_with_crafting_table",
+      "target": 5,
+      "xp": 150,
+      "points": 90
+    },
+    {
+      "id": "furnace10",
+      "name": "冶炼 · 打开熔炉 10 次",
+      "group": "工坊",
+      "stat": "minecraft:interact_with_furnace",
+      "target": 10,
+      "xp": 150,
+      "points": 90
+    },
+    {
+      "id": "sleep3",
+      "name": "整备 · 在床上睡 3 次",
+      "group": "工坊",
+      "stat": "minecraft:sleep_in_bed",
+      "target": 3,
+      "xp": 200,
+      "points": 120
+    },
+    {
+      "id": "stay5h",
+      "name": "长驻协议 · 在线 5 小时",
+      "group": "远征",
+      "stat": "minecraft:play_time",
+      "target": 360000,
+      "xp": 300,
+      "points": 200
+    },
+    {
+      "id": "walk20km",
+      "name": "开辟航线 · 步行 20 千米",
+      "group": "远征",
+      "stat": "minecraft:walk_one_cm",
+      "target": 2000000,
+      "xp": 300,
+      "points": 200
+    },
+    {
+      "id": "clear200",
+      "name": "讨伐先锋 · 击败 200 个生物",
+      "group": "远征",
+      "stat": "minecraft:mob_kills",
+      "target": 200,
+      "xp": 400,
+      "points": 250
+    }
+  ],
+  "rewards": [
+    {
+      "id": "lv01_iron",
+      "level": 1,
+      "name": "铁锭",
+      "item": "minecraft:iron_ingot",
+      "count": 8,
+      "accent": "#24BAFC",
+      "icon": "panel-5168062232a5a7df.png"
+    },
+    {
+      "id": "lv01_bread",
+      "level": 1,
+      "name": "面包",
+      "item": "minecraft:bread",
+      "count": 12,
+      "accent": "#24BAFC",
+      "icon": "panel-e5b65ba17c3381ef.png"
+    },
+    {
+      "id": "lv02_copper",
+      "level": 2,
+      "name": "铜锭",
+      "item": "minecraft:copper_ingot",
+      "count": 16,
+      "accent": "#24BAFC",
+      "icon": "panel-dc26987f314380ae.png"
+    },
+    {
+      "id": "lv03_torch",
+      "level": 3,
+      "name": "火把",
+      "item": "minecraft:torch",
+      "count": 32,
+      "accent": "#24BAFC",
+      "icon": "panel-8cc78f5b95756205.png"
+    },
+    {
+      "id": "lv03_compass",
+      "level": 3,
+      "name": "指南针",
+      "item": "minecraft:compass",
+      "count": 1,
+      "accent": "#904EF6",
+      "icon": "panel-23dc1ba1c2251bf3.png"
+    },
+    {
+      "id": "lv04_redstone",
+      "level": 4,
+      "name": "红石",
+      "item": "minecraft:redstone",
+      "count": 24,
+      "accent": "#24BAFC",
+      "icon": "panel-5d7b65012b39c37c.png"
+    },
+    {
+      "id": "lv05_gold",
+      "level": 5,
+      "name": "金锭",
+      "item": "minecraft:gold_ingot",
+      "count": 8,
+      "accent": "#904EF6",
+      "icon": "panel-538f4cfd3f191d18.png"
+    },
+    {
+      "id": "lv06_spyglass",
+      "level": 6,
+      "name": "望远镜",
+      "item": "minecraft:spyglass",
+      "count": 1,
+      "accent": "#904EF6",
+      "icon": "panel-f3eb18239daa0dfd.png"
+    },
+    {
+      "id": "lv07_amethyst",
+      "level": 7,
+      "name": "紫晶碎片",
+      "item": "minecraft:amethyst_shard",
+      "count": 16,
+      "accent": "#904EF6",
+      "icon": "panel-d9a342430992c8d5.png"
+    },
+    {
+      "id": "lv08_rocket",
+      "level": 8,
+      "name": "烟花火箭",
+      "item": "minecraft:firework_rocket",
+      "count": 24,
+      "accent": "#904EF6",
+      "icon": "panel-fb1d48507b26f8a2.png"
+    },
+    {
+      "id": "lv10_diamond",
+      "level": 10,
+      "name": "钻石",
+      "item": "minecraft:diamond",
+      "count": 3,
+      "accent": "#FCBA00",
+      "icon": "panel-ca450c1e6b58e7d7.png"
+    },
+    {
+      "id": "lv10_pearl",
+      "level": 10,
+      "name": "末影珍珠",
+      "item": "minecraft:ender_pearl",
+      "count": 8,
+      "accent": "#FCBA00",
+      "icon": "panel-cf33f3f0eaa4576f.png"
+    },
+    {
+      "id": "lv12_emerald",
+      "level": 12,
+      "name": "绿宝石",
+      "item": "minecraft:emerald",
+      "count": 12,
+      "accent": "#FCBA00",
+      "icon": "panel-538f4cfd3f191d18.png"
+    },
+    {
+      "id": "lv13_prismarine",
+      "level": 13,
+      "name": "海晶砂粒",
+      "item": "minecraft:prismarine_crystals",
+      "count": 16,
+      "accent": "#904EF6",
+      "icon": "panel-5d7b65012b39c37c.png"
+    },
+    {
+      "id": "lv14_gapple",
+      "level": 14,
+      "name": "金苹果",
+      "item": "minecraft:golden_apple",
+      "count": 3,
+      "accent": "#FCBA00",
+      "icon": "panel-8cc78f5b95756205.png"
+    },
+    {
+      "id": "lv15_echo",
+      "level": 15,
+      "name": "回响碎片",
+      "item": "minecraft:echo_shard",
+      "count": 2,
+      "accent": "#FCBA00",
+      "icon": "panel-d50a5220d4ec69dd.png"
+    },
+    {
+      "id": "lv16_debris",
+      "level": 16,
+      "name": "远古残骸",
+      "item": "minecraft:ancient_debris",
+      "count": 2,
+      "accent": "#FC6C00",
+      "icon": "panel-04a19e80fb2f8619.png"
+    },
+    {
+      "id": "lv18_star",
+      "level": 18,
+      "name": "下界之星",
+      "item": "minecraft:nether_star",
+      "count": 1,
+      "accent": "#FC6C00",
+      "icon": "panel-ca450c1e6b58e7d7.png"
+    },
+    {
+      "id": "lv20_elytra",
+      "level": 20,
+      "name": "鞘翅",
+      "item": "minecraft:elytra",
+      "count": 1,
+      "accent": "#FC6C00",
+      "icon": "panel-fb1d48507b26f8a2.png"
+    },
+    {
+      "id": "lv20_egapple",
+      "level": 20,
+      "name": "附魔金苹果",
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 1,
+      "accent": "#FC6C00",
+      "icon": "panel-f3eb18239daa0dfd.png"
+    }
+  ],
+  "offers": [
+    {
+      "id": "shop_bread",
+      "group": "航行补给",
+      "name": "面包",
+      "item": "minecraft:bread",
+      "count": 16,
+      "price": 30,
+      "limit": 10,
+      "accent": "#24BAFC",
+      "description": "压缩口粮罐，霜穹中继站的标准配给。长途航行前多备几组。",
+      "icon": "panel-0b16a9282319ac7d.png",
+      "detail": "panel-a749492e4c111faf.png"
+    },
+    {
+      "id": "shop_torch",
+      "group": "航行补给",
+      "name": "火把",
+      "item": "minecraft:torch",
+      "count": 32,
+      "price": 40,
+      "limit": 5,
+      "accent": "#24BAFC",
+      "description": "地表与洞穴照明。铜锈庭的山脊夜里不亮，降落前先在落点插好一圈。",
+      "icon": "panel-6b56d67ce71b75b5.png",
+      "detail": "panel-d0429d863a8373cc.png"
+    },
+    {
+      "id": "shop_iron",
+      "group": "航行补给",
+      "name": "铁锭",
+      "item": "minecraft:iron_ingot",
+      "count": 16,
+      "price": 120,
+      "limit": 5,
+      "accent": "#24BAFC",
+      "description": "通用结构材料，可直接用于船体框架、轨道与工具。",
+      "icon": "panel-d6f30b5d475c5774.png",
+      "detail": "panel-ed8245b74684ab6f.png"
+    },
+    {
+      "id": "shop_rocket",
+      "group": "航行补给",
+      "name": "烟花火箭",
+      "item": "minecraft:firework_rocket",
+      "count": 16,
+      "price": 180,
+      "limit": 3,
+      "accent": "#904EF6",
+      "description": "鞘翅推进与返航信号两用。在朱砂的低重力台地上，一支能飞出很远。",
+      "icon": "panel-9a282743e4080892.png",
+      "detail": "panel-12e07f09f83adbe4.png"
+    },
+    {
+      "id": "shop_pearl",
+      "group": "航行补给",
+      "name": "末影珍珠",
+      "item": "minecraft:ender_pearl",
+      "count": 4,
+      "price": 260,
+      "limit": 2,
+      "accent": "#904EF6",
+      "description": "紧急位移用。舱外作业遇险时，掷向安全平台即可脱身。",
+      "icon": "panel-4ceaa35b51183806.png",
+      "detail": "panel-458b463d116f8d7a.png"
+    },
+    {
+      "id": "shop_gapple",
+      "group": "航行补给",
+      "name": "金苹果",
+      "item": "minecraft:golden_apple",
+      "count": 1,
+      "price": 300,
+      "limit": 1,
+      "accent": "#FCBA00",
+      "description": "远征医疗包里的应急补给，本期每名领航员只配一份。",
+      "icon": "panel-fac6a2feb2c2fd93.png",
+      "detail": "panel-5fb735052969fa45.png"
+    },
+    {
+      "id": "shop_copper",
+      "group": "工程物资",
+      "name": "铜块",
+      "item": "minecraft:copper_block",
+      "count": 8,
+      "price": 160,
+      "limit": 4,
+      "accent": "#24BAFC",
+      "description": "铜锈庭近地轨道回收的铜料压制成块，用于中继塔外壳与导线。",
+      "icon": "panel-e67aca7a4d5e9dbe.png",
+      "detail": "panel-3bf149642b617415.png"
+    },
+    {
+      "id": "shop_redstone",
+      "group": "工程物资",
+      "name": "红石",
+      "item": "minecraft:redstone",
+      "count": 32,
+      "price": 90,
+      "limit": 6,
+      "accent": "#24BAFC",
+      "description": "生电服工坊的通用信号材料，中继器、比较器都从这里开始。",
+      "icon": "panel-8a51c6465cc80170.png",
+      "detail": "panel-4d7892c4cbcc6ce6.png"
+    },
+    {
+      "id": "shop_quartz",
+      "group": "工程物资",
+      "name": "下界石英",
+      "item": "minecraft:quartz",
+      "count": 32,
+      "price": 150,
+      "limit": 4,
+      "accent": "#904EF6",
+      "description": "比较器与观察者的必需件，也是朱砂台地常见的反光矿物。",
+      "icon": "panel-9313e29c1705b9e9.png",
+      "detail": "panel-ed8245b74684ab6f.png"
+    },
+    {
+      "id": "shop_obsidian",
+      "group": "工程物资",
+      "name": "黑曜石",
+      "item": "minecraft:obsidian",
+      "count": 8,
+      "price": 220,
+      "limit": 2,
+      "accent": "#904EF6",
+      "description": "耐爆结构材料。发射台与燃料舱的外围护墙首选。",
+      "icon": "panel-54c4b4dddb6b2101.png",
+      "detail": "panel-546fbdfe1da2b88c.png"
+    },
+    {
+      "id": "shop_rod",
+      "group": "工程物资",
+      "name": "避雷针",
+      "item": "minecraft:lightning_rod",
+      "count": 4,
+      "price": 60,
+      "limit": 1,
+      "accent": "#24BAFC",
+      "description": "子午观星台铜塔的接地件，本期配额只有一份。",
+      "icon": "panel-27a0e43cf4075d5a.png",
+      "detail": "panel-0f90392761ae38a8.png"
+    },
+    {
+      "id": "shop_spyglass",
+      "group": "测绘器材",
+      "name": "望远镜",
+      "item": "minecraft:spyglass",
+      "count": 1,
+      "price": 200,
+      "limit": 2,
+      "accent": "#904EF6",
+      "description": "远距离确认地标。在铜锈庭的山脊上，先用它找到立起的金环。",
+      "icon": "panel-b31247815944e80b.png",
+      "detail": "panel-a9b9fe22de129c7b.png"
+    },
+    {
+      "id": "shop_map",
+      "group": "测绘器材",
+      "name": "空地图",
+      "item": "minecraft:map",
+      "count": 4,
+      "price": 80,
+      "limit": 5,
+      "accent": "#24BAFC",
+      "description": "空白测绘纸。展开后记录周边地形，可与队友拼接成航图。",
+      "icon": "panel-5b927e91f820df1b.png"
+    },
+    {
+      "id": "shop_compass",
+      "group": "测绘器材",
+      "name": "指南针",
+      "item": "minecraft:compass",
+      "count": 1,
+      "price": 120,
+      "limit": 3,
+      "accent": "#904EF6",
+      "description": "指向世界出生点。深空返航后用它确认中枢节点方位。",
+      "icon": "panel-1e60a15220e288ec.png",
+      "detail": "panel-2823689f8b7bf47f.png"
+    },
+    {
+      "id": "shop_recovery",
+      "group": "测绘器材",
+      "name": "追溯指针",
+      "item": "minecraft:recovery_compass",
+      "count": 1,
+      "price": 900,
+      "limit": 1,
+      "accent": "#FCBA00",
+      "description": "指向上次阵亡的位置，远征失利后取回物资的唯一线索。",
+      "icon": "panel-d2dc27870fc97b23.png",
+      "detail": "panel-1a2240ad2a8036bc.png"
+    },
+    {
+      "id": "shop_journal",
+      "group": "测绘器材",
+      "name": "书与笔",
+      "item": "minecraft:writable_book",
+      "count": 1,
+      "price": 50,
+      "limit": 3,
+      "accent": "#24BAFC",
+      "description": "测绘手记。没有配置图标与大图，界面会用默认图示代替。"
+    },
+    {
+      "id": "shop_diamond",
+      "group": "典藏",
+      "name": "钻石",
+      "item": "minecraft:diamond",
+      "count": 4,
+      "price": 1200,
+      "limit": 3,
+      "accent": "#FCBA00",
+      "description": "高硬度工具与附魔台的核心材料，典藏货架的常备品。",
+      "icon": "panel-b5a9b99e82261a16.png",
+      "detail": "panel-458b463d116f8d7a.png"
+    },
+    {
+      "id": "shop_netherite",
+      "group": "典藏",
+      "name": "下界合金锭",
+      "item": "minecraft:netherite_ingot",
+      "count": 1,
+      "price": 2800,
+      "limit": 1,
+      "accent": "#FC6C00",
+      "description": "顶级装备的升级材料。开局余额刚好够换一份，换后其余货架会显示积分不足。",
+      "icon": "panel-e504ebc05dd63d57.png",
+      "detail": "panel-9a8ba0e35f2064da.png"
+    },
+    {
+      "id": "shop_elytra",
+      "group": "典藏",
+      "name": "鞘翅",
+      "item": "minecraft:elytra",
+      "count": 1,
+      "price": 12000,
+      "limit": 1,
+      "accent": "#FC6C00",
+      "description": "滑翔翼。远高于本季可获得的补给券总额，用来展示买不起的商品。",
+      "icon": "panel-fae5ea383c65280d.png",
+      "detail": "panel-304626148c08c1a6.png"
+    },
+    {
+      "id": "shop_totem",
+      "group": "典藏",
+      "name": "不死图腾",
+      "item": "minecraft:totem_of_undying",
+      "count": 1,
+      "price": 50000,
+      "limit": 1,
+      "accent": "#FC6C00",
+      "description": "远征指挥部的最后保险，价格只作展示。",
+      "icon": "panel-b28d4310791b242e.png",
+      "detail": "panel-e6394892901eb4ed.png"
+    }
+  ],
+  "pools": [
+    {
+      "id": "pool_tide",
+      "name": "潮汐测绘",
+      "subtitle": "TIDAL SURVEY",
+      "accent": "#06A2A2",
+      "price": 60,
+      "background": "verdigris.jpg",
+      "art": "panel-5ef0e165bad8fe09.png",
+      "description": "铜锈庭近海测绘无人机带回的样本箱。每次独立抽取一项，十次寻访按同一权重结算，没有保底。",
+      "items": [
+        {
+          "name": "铜锭",
+          "item": "minecraft:copper_ingot",
+          "count": 16,
+          "weight": 3000,
+          "accent": "#24BAFC",
+          "icon": "panel-dc26987f314380ae.png"
+        },
+        {
+          "name": "粗铜",
+          "item": "minecraft:raw_copper",
+          "count": 16,
+          "weight": 2400,
+          "accent": "#24BAFC",
+          "icon": "panel-5168062232a5a7df.png"
+        },
+        {
+          "name": "海晶砂粒",
+          "item": "minecraft:prismarine_crystals",
+          "count": 8,
+          "weight": 1600,
+          "accent": "#24BAFC",
+          "icon": "panel-5d7b65012b39c37c.png"
+        },
+        {
+          "name": "海晶碎片",
+          "item": "minecraft:prismarine_shard",
+          "count": 8,
+          "weight": 1400,
+          "accent": "#904EF6",
+          "icon": "panel-d9a342430992c8d5.png"
+        },
+        {
+          "name": "鹦鹉螺壳",
+          "item": "minecraft:nautilus_shell",
+          "count": 1,
+          "weight": 800,
+          "accent": "#904EF6",
+          "icon": "panel-e5b65ba17c3381ef.png"
+        },
+        {
+          "name": "海晶灯",
+          "item": "minecraft:sea_lantern",
+          "count": 4,
+          "weight": 500,
+          "accent": "#904EF6",
+          "icon": "panel-8cc78f5b95756205.png"
+        },
+        {
+          "name": "海洋之心",
+          "item": "minecraft:heart_of_the_sea",
+          "count": 1,
+          "weight": 250,
+          "accent": "#FCBA00",
+          "icon": "panel-ca450c1e6b58e7d7.png"
+        },
+        {
+          "name": "三叉戟",
+          "item": "minecraft:trident",
+          "count": 1,
+          "weight": 50,
+          "accent": "#FC6C00",
+          "icon": "panel-04a19e80fb2f8619.png"
+        }
+      ]
+    },
+    {
+      "id": "pool_canopy",
+      "name": "林隙回声",
+      "subtitle": "CANOPY ECHO",
+      "accent": "#904EF0",
+      "price": 120,
+      "background": "gloam.jpg",
+      "art": "panel-ca6b3dfc14e7b5b0.png",
+      "description": "暮林星林冠下打捞的信标残响，夹带少量稀有遗物。紫色以上档位概率很低，寻访前可先看概率公示。",
+      "items": [
+        {
+          "name": "紫晶碎片",
+          "item": "minecraft:amethyst_shard",
+          "count": 16,
+          "weight": 3000,
+          "accent": "#24BAFC",
+          "icon": "panel-d9a342430992c8d5.png"
+        },
+        {
+          "name": "发光浆果",
+          "item": "minecraft:glow_berries",
+          "count": 16,
+          "weight": 2400,
+          "accent": "#24BAFC",
+          "icon": "panel-538f4cfd3f191d18.png"
+        },
+        {
+          "name": "苔藓块",
+          "item": "minecraft:moss_block",
+          "count": 16,
+          "weight": 1800,
+          "accent": "#24BAFC",
+          "icon": "panel-dc26987f314380ae.png"
+        },
+        {
+          "name": "开花杜鹃丛",
+          "item": "minecraft:flowering_azalea",
+          "count": 4,
+          "weight": 1200,
+          "accent": "#904EF6",
+          "icon": "panel-23dc1ba1c2251bf3.png"
+        },
+        {
+          "name": "末影珍珠",
+          "item": "minecraft:ender_pearl",
+          "count": 4,
+          "weight": 900,
+          "accent": "#904EF6",
+          "icon": "panel-cf33f3f0eaa4576f.png"
+        },
+        {
+          "name": "紫水晶块",
+          "item": "minecraft:amethyst_block",
+          "count": 4,
+          "weight": 400,
+          "accent": "#904EF6",
+          "icon": "panel-e5b65ba17c3381ef.png"
+        },
+        {
+          "name": "回响碎片",
+          "item": "minecraft:echo_shard",
+          "count": 1,
+          "weight": 250,
+          "accent": "#FCBA00",
+          "icon": "panel-d50a5220d4ec69dd.png"
+        },
+        {
+          "name": "不死图腾",
+          "item": "minecraft:totem_of_undying",
+          "count": 1,
+          "weight": 50,
+          "accent": "#FC6C00",
+          "icon": "panel-f3eb18239daa0dfd.png"
+        }
+      ]
+    },
+    {
+      "id": "pool_cinnabar",
+      "name": "赤砂航道",
+      "subtitle": "CINNABAR ROUTE",
+      "accent": "#FC6C00",
+      "price": 400,
+      "background": "cinnabar.jpg",
+      "art": "panel-050829b54b6d9ad3.png",
+      "description": "朱砂环形陡壁的高危航道补给，单价最高，十次寻访需要 4,000 补给券。产出含下界合金锭。",
+      "items": [
+        {
+          "name": "红石",
+          "item": "minecraft:redstone",
+          "count": 32,
+          "weight": 3000,
+          "accent": "#24BAFC",
+          "icon": "panel-5d7b65012b39c37c.png"
+        },
+        {
+          "name": "红沙",
+          "item": "minecraft:red_sand",
+          "count": 32,
+          "weight": 2200,
+          "accent": "#24BAFC",
+          "icon": "panel-5168062232a5a7df.png"
+        },
+        {
+          "name": "下界石英",
+          "item": "minecraft:quartz",
+          "count": 16,
+          "weight": 1800,
+          "accent": "#24BAFC",
+          "icon": "panel-e5b65ba17c3381ef.png"
+        },
+        {
+          "name": "金锭",
+          "item": "minecraft:gold_ingot",
+          "count": 8,
+          "weight": 1300,
+          "accent": "#904EF6",
+          "icon": "panel-538f4cfd3f191d18.png"
+        },
+        {
+          "name": "烈焰棒",
+          "item": "minecraft:blaze_rod",
+          "count": 4,
+          "weight": 900,
+          "accent": "#904EF6",
+          "icon": "panel-fb1d48507b26f8a2.png"
+        },
+        {
+          "name": "钻石",
+          "item": "minecraft:diamond",
+          "count": 2,
+          "weight": 500,
+          "accent": "#FCBA00",
+          "icon": "panel-ca450c1e6b58e7d7.png"
+        },
+        {
+          "name": "远古残骸",
+          "item": "minecraft:ancient_debris",
+          "count": 1,
+          "weight": 250,
+          "accent": "#FCBA00",
+          "icon": "panel-04a19e80fb2f8619.png"
+        },
+        {
+          "name": "下界合金锭",
+          "item": "minecraft:netherite_ingot",
+          "count": 1,
+          "weight": 50,
+          "accent": "#FC6C00",
+          "icon": "panel-cf33f3f0eaa4576f.png"
+        }
+      ]
+    },
+    {
+      "id": "pool_std",
+      "name": "常驻补给",
+      "subtitle": "STANDARD SUPPLY",
+      "accent": "#626262",
+      "price": 30,
+      "art": "panel-050829b54b6d9ad3.png",
+      "description": "中继站的常驻物资配额，价格最低。没有配置背景图，界面会使用默认的铜锈庭主视觉。",
+      "items": [
+        {
+          "name": "面包",
+          "item": "minecraft:bread",
+          "count": 8,
+          "weight": 3000,
+          "accent": "#24BAFC",
+          "icon": "panel-e5b65ba17c3381ef.png"
+        },
+        {
+          "name": "火把",
+          "item": "minecraft:torch",
+          "count": 16,
+          "weight": 2500,
+          "accent": "#24BAFC",
+          "icon": "panel-8cc78f5b95756205.png"
+        },
+        {
+          "name": "铁锭",
+          "item": "minecraft:iron_ingot",
+          "count": 8,
+          "weight": 2000,
+          "accent": "#24BAFC",
+          "icon": "panel-5168062232a5a7df.png"
+        },
+        {
+          "name": "煤炭",
+          "item": "minecraft:coal",
+          "count": 16,
+          "weight": 1200,
+          "accent": "#24BAFC",
+          "icon": "panel-d50a5220d4ec69dd.png"
+        },
+        {
+          "name": "金胡萝卜",
+          "item": "minecraft:golden_carrot",
+          "count": 4,
+          "weight": 700,
+          "accent": "#904EF6",
+          "icon": "panel-538f4cfd3f191d18.png"
+        },
+        {
+          "name": "附魔之瓶",
+          "item": "minecraft:experience_bottle",
+          "count": 8,
+          "weight": 400,
+          "accent": "#904EF6",
+          "icon": "panel-23dc1ba1c2251bf3.png"
+        },
+        {
+          "name": "钻石",
+          "item": "minecraft:diamond",
+          "count": 1,
+          "weight": 180,
+          "accent": "#FCBA00",
+          "icon": "panel-ca450c1e6b58e7d7.png"
+        },
+        {
+          "name": "附魔金苹果",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1,
+          "weight": 20,
+          "accent": "#FC6C00",
+          "icon": "panel-f3eb18239daa0dfd.png"
+        }
+      ]
+    }
+  ]
+}

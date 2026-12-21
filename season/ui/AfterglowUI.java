@@ -9,8 +9,16 @@ import com.sighs.apricityui.screen.ApricityScreen;
 import dev.afterglow.season.SeasonPanel;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import com.mojang.realmsclient.RealmsMainScreen;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.ShareToLanScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.achievement.StatsScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.*;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
@@ -364,6 +372,11 @@ public final class AfterglowUI {
         private Document bound;
         private long generation=-1;
         private int focus;
+        /** System menu (power button / P): 0 closed, 1 menu, 2 exit confirmation. pick is the highlighted row; settle is
+         *  when a closing menu leaves the page; leaving holds input once an exit has been confirmed. */
+        private int menu,pick;
+        private long settle;
+        private boolean leaving;
         OrbitHub(AfterglowUI owner,JsonObject data,boolean sample){
             super("afterglow/orbit.html");
             this.owner=owner;this.data=data;this.sample=sample;
@@ -389,6 +402,93 @@ public final class AfterglowUI {
             focus=Math.floorMod(next,8);
             bound.getElementById("tile"+focus).setInlineStyleProperty("border-left","3px solid #fcea00");
         }
+        /** Opens, swaps or closes the system menu. While it is up a single-player world pauses, as under the vanilla
+         *  pause menu; children opened from it (options, advancements, statistics, LAN) come back to it. */
+        private void system(int next){
+            if(leaving||next==menu)return;
+            if(menu==0)pick=0;
+            settle=next==0?System.nanoTime()+300_000_000L:0;
+            menu=next;
+            setPauseGame(next!=0);
+            paintSystem();
+        }
+        private void back(){system(menu==2?1:0);}
+        private boolean lanReady(){return minecraft.hasSingleplayerServer()&&!minecraft.getSingleplayerServer().isPublished();}
+        private void step(int d){
+            int next=pick;
+            do next=Math.floorMod(next+d,8);while(next==5&&!lanReady());
+            pick=next;
+            paintSystem();
+        }
+        /** Same targets as the vanilla pause menu; the vanilla screens get this hub as their parent screen. */
+        private void choose(int row){
+            if(leaving||menu!=1||row==5&&!lanReady())return;
+            pick=row;
+            switch(row){
+                case 0 -> onClose();
+                case 1 -> settings();
+                case 2 -> minecraft.setScreen(new OptionsScreen(this,minecraft.options));
+                case 3 -> minecraft.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(),this));
+                case 4 -> minecraft.setScreen(new StatsScreen(this,minecraft.player.getStats()));
+                case 5 -> minecraft.setScreen(new ShareToLanScreen(this));
+                case 6 -> openVanillaPause(minecraft);
+                default -> system(2);
+            }
+        }
+        /** PauseScreen's disconnect button (1.21.1): an unsent chat report is offered first, then onDisconnect. It runs as
+         *  the next client task, outside the AUI click dispatch, because leaving tears this document down. */
+        private void leave(){
+            if(leaving||menu!=2)return;
+            leaving=true;
+            minecraft.tell(()->minecraft.getReportingContext().draftReportHandled(minecraft,this,this::disconnect,true));
+        }
+        /** PauseScreen.onDisconnect, step for step. */
+        private void disconnect(){
+            var mc=minecraft;
+            if(mc.level==null)return;
+            boolean local=mc.isLocalServer();
+            ServerData server=mc.getCurrentServer();
+            mc.level.disconnect();
+            if(local)mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+            else mc.disconnect();
+            var title=new TitleScreen();
+            if(local)mc.setScreen(title);
+            else if(server!=null&&server.isRealm())mc.setScreen(new RealmsMainScreen(title));
+            else mc.setScreen(new JoinMultiplayerScreen(title));
+        }
+        /** The overlay's classes on #sysMenu drive every entrance and exit; the labels follow the live session. */
+        private void paintSystem(){
+            if(bound==null)return;
+            bound.getElementById("sysMenu").setClassName(menu==1?"sysm open":menu==2?"sysm ask":settle!=0?"sysm gone":"sysm off");
+            if(menu==0)return;
+            var lan=minecraft.getSingleplayerServer();
+            var server=minecraft.getCurrentServer();
+            boolean local=minecraft.isLocalServer(),published=lan!=null&&lan.isPublished(),realm=server!=null&&server.isRealm(),ready=lanReady();
+            String where=lan!=null?lan.getWorldData().getLevelName():server!=null?server.name:"—";
+            label("sysMode",lan==null?realm?"Realms":"多人服务器":published?"单人世界   ·   局域网":"单人世界");
+            label("sysWorld",where);
+            bound.getElementById("sysState").setClassName(lan!=null&&!published?"row-x st":"row-x st warn");
+            label("sysStateText",lan==null?"服务器上的世界不会暂停":published?"已对局域网开放，世界不会暂停":"游戏已暂停");
+            for(int i=0;i<8;i++)bound.getElementById("sys"+i).setClassName("lrow"+(i==7?" warn":"")+(i==5&&!ready?" is-dis":"")+(i==pick?" on":""));
+            bound.getElementById("sysLan").setClassName(ready?"aux":"aux nt");
+            label("sysLan",ready?"OPEN TO LAN":lan==null?"仅单人世界可用":"已开放   ·   端口 "+lan.getPort());
+            label("sysQuit",local?"保存并退出到标题":"断开连接");
+            bound.getElementById("sysQuitAux").setClassName(local?"aux":"aux nt");
+            label("sysQuitAux",local?"SAVE & QUIT":where);
+            label("sysAskCn",local?"保存并退出到标题":"断开连接");
+            label("sysAskEn",local?"SAVE AND QUIT TO TITLE   ·   单人世界":realm?"DISCONNECT   ·   REALMS":"DISCONNECT   ·   多人服务器");
+            label("sysAskText",local?"世界「"+where+"」会先保存，再回到标题画面。保存需要几秒，期间请不要关闭游戏。"
+                :"将断开与「"+where+"」的连接，回到"+(realm?"Realms 列表":"多人游戏列表")+"。服务器上的世界会继续运行。");
+            label("sysAskKind",local?"世界":"服务器");
+            label("sysAskFrom",where);
+            label("sysAskTo",local?"标题画面":realm?"Realms":"多人游戏");
+            label("sysAskTag",local?"离开世界":"离开服务器");
+            label("sysAskOk",local?"保存并退出":"断开连接");
+        }
+        @Override public void tick(){
+            super.tick();
+            if(settle!=0&&System.nanoTime()>=settle){settle=0;paintSystem();}
+        }
         @Override public void removed(){
             var old=bound;
             bound=null;
@@ -399,14 +499,19 @@ public final class AfterglowUI {
             super.init();
             var doc=getLinkedDocument();
             if(doc==null)return;
+            leaving=false;
             if(doc!=bound||generation!=doc.getRefreshGeneration()){
                 bound=doc;generation=doc.getRefreshGeneration();
                 for(int i=0;i<8;i++){int n=i;bind("tile"+n,()->open(n));}
                 bind("launch",this::onClose);bind("close",this::onClose);
                 bind("pause",this::settings);bind("openPass",this::pass);
                 bind("notice",()->open(0));bind("mail",this::mail);
+                bind("power",()->system(1));bind("sysScrim",this::back);bind("sysClose",()->system(0));
+                bind("sysAskClose",()->system(1));bind("sysAskNo",()->system(1));bind("sysAskYes",this::leave);
+                for(int i=0;i<8;i++){int n=i;bind("sys"+n,()->choose(n));}
             }
             refreshLabels();
+            paintSystem();
         }
         private void refreshLabels(){
             // The notice pip and underline show only while mail is unread (styled by #mail.unread in orbit.html).
@@ -421,8 +526,15 @@ public final class AfterglowUI {
             };
             label("world",world);
             label("coords","X "+p.getBlockX()+"    Y "+p.getBlockY()+"    Z "+p.getBlockZ());
-            label("pilot",p.getGameProfile().getName());
-            label("wallet",sample?"预览":value("points","—")+"  积分");
+            // Identity: an avatar circle with the initial, the name and where the session runs.
+            String name=p.getGameProfile().getName();
+            var server=minecraft.getCurrentServer();
+            label("pilot",name);
+            label("pilotMark",name.isEmpty()?"·":name.substring(0,1).toUpperCase(java.util.Locale.ROOT));
+            label("pilotWhere","PILOT   ·   "+(minecraft.hasSingleplayerServer()?"单人世界":server!=null?server.name:"—"));
+            // The capsule carries the resource only: grouped like the mission page, the unit as a separate quiet label.
+            label("wallet",sample?"预览":Terminal.group(value("points","—")));
+            label("currency",sample?"":"积分");
             label("node",sample?"本地预览":"srv-aero".equals(value("node",""))?"航空学服":value("node","LOCAL"));
             var notice=value("notice","");
             label("news",notice.isBlank()?value("offer","暂无公告"):notice);
@@ -460,7 +572,8 @@ public final class AfterglowUI {
             label("count",data.has("rows")&&data.get("rows").isJsonArray()?Integer.toString(data.getAsJsonArray("rows").size()):"—");
             if(owner.catalog.has("catalog")){
                 var definition=owner.catalog.getAsJsonObject("catalog");
-                label("wallet",SeasonDeck.t(owner.catalog,"wallet"));
+                label("wallet",Terminal.group(SeasonDeck.t(owner.catalog,"points")));
+                label("currency",SeasonDeck.text(definition,"currency","积分"));
                 label("seasonTitle",SeasonDeck.t(definition,"name"));
                 label("news",SeasonDeck.t(definition,"description"));
                 // The timer pill keeps a status; the catalog subtitle replaces the sample English line above the title.
@@ -478,7 +591,10 @@ public final class AfterglowUI {
             select(focus);
         }
         @Override public boolean keyPressed(int key,int scan,int mods){
-            if(key==256){if((mods&1)!=0){bypassPauseOnce=true;minecraft.setScreen(new PauseScreen(true));}else onClose();return true;}
+            if(key==256&&(mods&1)!=0){openVanillaPause(minecraft);return true;}
+            if(menu!=0)return systemKey(key,scan,mods);
+            if(key==256){onClose();return true;}
+            if(key==80){system(1);return true;}
             if(key==258||key==265||key==264){select(focus+((key==265||(mods&1)!=0)?-1:1));return true;}
             if(key==257||key==335){open(focus);return true;}
             if(key==72){mail();return true;}
@@ -486,6 +602,22 @@ public final class AfterglowUI {
             if(key==57){settings();return true;}
             if(key>=49&&key<=56){open(key-49);return true;}
             return super.keyPressed(key,scan,mods);
+        }
+        /** Keys while the system menu is up: arrows / Tab move, Enter or Space opens, digits pick a row, Esc steps back one
+         *  layer (confirmation → menu → hub). The hub's own shortcuts are held back. */
+        private boolean systemKey(int key,int scan,int mods){
+            if(leaving)return true;
+            if(menu==2){
+                if(key==257||key==335)leave();
+                else if(key==256)system(1);
+                return true;
+            }
+            if(key==256||key==80)system(0);
+            else if(key==264||key==265||key==258)step(key==265||key==258&&(mods&1)!=0?-1:1);
+            else if(key==257||key==335||key==32)choose(pick);
+            else if(key>=49&&key<=56)choose(key-49);
+            else return super.keyPressed(key,scan,mods);
+            return true;
         }
     }
 

@@ -1,0 +1,26 @@
+{
+  "quest_id": "season_protocol:industry",
+  "title": "机械零件",
+  "category_label": "事件",
+  "zone_label": "航空学 · 机械工坊",
+  "description": "使用机械动力工作台或普通合成栏制作齿轮，为中继设备准备传动零件。需要航空学服装有机械动力。",
+  "objectives": [
+    {
+      "id": "gear",
+      "allowed_servers": [
+        "srv-aero"
+      ],
+      "event_type": "craft",
+      "filter": "create:cogwheel",
+      "target": 4,
+      "label": "机械动力齿轮"
+    }
+  ],
+  "rewards": [
+    {
+      "kind": "currency",
+      "id": "season_protocol:protocol_point",
+      "amount": 100
+    }
+  ]
+}

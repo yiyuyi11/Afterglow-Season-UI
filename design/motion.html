@@ -196,7 +196,8 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <div class="gcell"><div class="st theme-dark"><div class="btn"><span class="mk"><i></i><b></b></span>更多情报</div></div><div class="t">竖条变箭头</div><div class="d">中性按钮悬停：底 20% → 30% 白，竖条让位给箭头，各 200 / 300ms。</div></div>
       <div class="gcell"><div class="st theme-dark"><div class="act">开始追踪<div class="stamp"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10 H15 M10 5 L15 10 L10 15" stroke="#fafafa" stroke-width="2"/></svg></div></div></div><div class="t">主行动胶囊</div><div class="d">白色胶囊 + 圆形图标章。悬停变黄，图标章右移 4px；按下再深一档。</div></div>
       <div class="gcell"><div class="st theme-dark"><div class="launch" style="width:260px;"><div class="tx tex-stripe-ink"></div><div class="grow"><div class="cn">确认编队</div><div class="en">CONFIRM</div></div><svg class="arr" viewBox="0 0 28 28" fill="none"><path d="M4 14 H22 M15 6 L23 14 L15 22" stroke="#191919" stroke-width="2.5"/></svg></div></div><div class="t">楔形行动块</div><div class="d">一屏最多一个。悬停提亮，箭头右移 8px。</div></div>
-      <div class="gcell"><div class="st theme-dark"><div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div></div><div class="t">关闭转 90°</div><div class="d">少有的旋转动效，300ms。</div></div>
+      <div class="gcell"><div class="st theme-dark"><div class="close"><svg viewBox="0 0 18 18" fill="none"><path d="M2 2 L16 16 M16 2 L2 16" stroke="#fafafa" stroke-width="2"/></svg></div></div><div class="t">关闭转 90°</div><div class="d">少有的旋转动效，300ms。和图标按钮一样带右下角黄色切角记号。</div></div>
+      <div class="gcell"><div class="st theme-dark"><div class="iconbtn"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fafafa" stroke-width="1.6"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M4.9 19.1 L7 17 M17 7 L19.1 4.9" stroke="#fafafa" stroke-width="1.6"/></svg></div><div class="iconbtn alert"><svg viewBox="0 0 24 24" fill="none"><path d="M15.8 6.4 A7.6 7.6 0 1 1 8.2 6.4" stroke="#fafafa" stroke-width="1.6"/><path d="M12 3.2 V11.6" stroke="#fafafa" stroke-width="1.6"/></svg></div></div><div class="t">图标按钮</div><div class="d">静止时右下角一枚黄色切角记号；悬停底色升一档并描黄色内框，按下压暗 50ms，焦点是黄色外环；离开类操作（.alert）记号与悬停走警示红。悬停 350ms 后下方出名称与快捷键（.tip）。</div></div>
       <div class="gcell"><div class="st theme-light"><div class="tabs"><div class="tab on" data-pick="g1">全部<span class="n">12</span><span class="go"><i></i></span></div><div class="tab" data-pick="g1">主线<span class="n">3</span><span class="go"><i></i></span></div><div class="tab" data-pick="g1">赛季<span class="n">5</span><span class="go"><i></i></span></div></div></div><div class="t">页签：填充反转 + 让位</div><div class="d">选中项变黄底，文字左移，右侧箭头展开。点击切换。</div></div>
       <div class="gcell"><div class="st theme-light"><div class="row-x" style="gap:8px;"><div class="chip on" data-pick="g2">全部</div><div class="chip" data-pick="g2">材料</div><div class="chip" data-pick="g2">蓝图</div></div></div><div class="t">筛选胶囊：反转为黑</div><div class="d">200ms 换底色与字色。</div></div>
       <div class="gcell"><div class="st theme-dark" style="flex-direction:column;gap:4px;align-items:stretch;padding:0 24px;"><div class="lrow on" data-pick="g3" style="min-height:56px;"><div class="bar"></div><div class="grow"><div class="ttl" style="font-size:16px;">联合试航</div></div><div class="arr"><i></i></div></div><div class="lrow" data-pick="g3" style="min-height:56px;"><div class="bar"></div><div class="grow"><div class="ttl" style="font-size:16px;">工业基线</div></div><div class="arr"><i></i></div></div></div><div class="t">列表行：整行明暗反转</div><div class="d">选中行由深变浅，左缘色条变黄，箭头让位展开。</div></div>
@@ -237,6 +238,7 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <tr><td>同一模块的子页签</td><td>旧内容上移 4px 淡出，新内容按"线 → 块 → 字"错开进入；外壳不动</td><td class="c">200ms 出 · 300ms 入</td><td class="c">ag-out → .a-rise .d-*</td></tr>
       <tr><td>列表换选中项</td><td>选中行反转；详情区的标题用滑块揭示，其余文字直接换</td><td class="c">200 – 500ms</td><td class="c">.lrow.on · .rv</td></tr>
       <tr><td>浮层（确认框、获得物品）</td><td>遮罩淡入并模糊背景，面板上移 8px 进入；关闭时面板先走，遮罩后走</td><td class="c">300ms 入 · 200ms 出</td><td class="c">.scrim .a-fade · .dialog .a-rise</td></tr>
+      <tr><td>浮层叠浮层（系统菜单 → 退出确认）</td><td>遮罩不动；菜单直接撤掉，确认框上移 8px 进入；Esc 或点空白一层层退回（确认 → 菜单 → 枢纽）。关闭整组时面板 200ms 先走，遮罩 80ms 后淡出</td><td class="c">300ms 入 · 200 + 80ms 出</td><td class="c">.sysm.open / .ask / .gone</td></tr>
       <tr><td>轻提示</td><td>贴着视口右缘出来，位移 8px；停留 4 秒；退出 200ms</td><td class="c">300 / 4000 / 200ms</td><td class="c">.toast .a-right</td></tr>
       <tr><td>从游戏进入终端 / 回到驾驶席</td><td>进入用整屏铺满；返回直接撤掉界面，不为了播完动画而等</td><td class="c">1000ms / 0</td><td class="c">.wipe</td></tr>
       <tr><td>整屏入场的三个平面</td><td>背景（主图、暗角、镂空巨字）先到；内容（读数、卡片、列表）40ms 错开依次到；前景行动（楔形块、主行动、详情栏）最后从侧面拉入。一组最多错开 12 项</td><td class="c">0 – 300 · 120 – 600 · 520 – 1100ms</td><td class="c">.a-veil · .a-lit / .a-rise .d-* · .a-far-r</td></tr>
@@ -254,7 +256,8 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
       <tr><th>要点</th><th>写法</th></tr>
       <tr><td>关键帧只动 transform / opacity / 颜色 / 宽高</td><td>擦入用 <span class="t-tech">scaleX</span> 或 <span class="t-tech">translateX</span> 配 <span class="t-tech">overflow:hidden</span>，不动 clip-path（引擎里它是离散属性）</td></tr>
       <tr><td>过渡属性是白名单</td><td>opacity、宽高、transform、color、background-color、四边位置、margin / padding、border-width、border-radius、box-shadow、gap；名单外直接跳变</td></tr>
-      <tr><td>Java 改类名会重启该元素上的动画</td><td>把"选中时播一次"的动画挂在状态类上（<span class="t-tech">.cell.on .brk i</span>），把入场动画挂在不变的基础类上；类名没变就不要重设</td></tr>
+      <tr><td>动画只在 animation 的计算值变化时从头播</td><td>AUI 按动画名记录起点（RenderElement 发现 animation 值变了才 Animation.stop）：Java 改类名后 animation 不变就不重播，display 从 none 切回来也不重播。把"选中时播一次"的动画挂在状态类上（<span class="t-tech">.cell.on .brk i</span>），入场动画挂在不变的基础类上</td></tr>
+      <tr><td>载入时藏着的浮层</td><td>浮层里的入场一律写在状态类上、默认 <span class="t-tech">animation: none</span>（<span class="t-tech">.sysm.open .sm-menu</span>），打开时才从 none 变成具体动画；不要在浮层里用 <span class="t-tech">.a-*</span> / <span class="t-tech">.d-*</span>，否则页面载入时就已播完</td></tr>
       <tr><td>没有 skew、径向渐变、currentColor、虚线边框</td><td>楔形与切角用 <span class="t-tech">clip-path: polygon()</span>（静态）；点阵用 <span class="t-tech">tex/dots-*.png</span> 平铺；颜色写明值</td></tr>
       <tr><td>错开</td><td><span class="t-tech">animation-delay</span> 写在 .d-* 上；动画一律 <span class="t-tech">both</span>，延迟期间停在起始帧，结束后停在终态</td></tr>
       <tr><td>入场关键帧会占住状态属性</td><td>fill 为 <span class="t-tech">both</span> 时，播完仍压着它动过的属性：动背景色或阴影的入场（点亮）用 <span class="t-tech">backwards</span>；卡片入场只动内层 <span class="t-tech">.in</span>，卡片自己的已领降透明、选中括号不受影响</td></tr>
@@ -304,15 +307,16 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
     el.classList.add("on");
   });
   /* 05 面板分镜 */
-  var panels = [["hub", "01 枢纽"], ["mission", "02 任务"], ["store", "03 采购中心"], ["headhunt", "04 寻访"], ["operator", "05 舰员档案"], ["depot", "06 仓库"], ["pass", "07 通行证"], ["squad", "08 区块小队"], ["comms", "09 通讯"], ["settings", "10 设置"], ["overlays", "11 浮层"], ["hud", "12 驾驶席 HUD"]];
-  var live = $("live"), rate = 1, anims = [], MAX = 1400, cur = panels[0][0];
+  /* [文件, 名称, 查询串, 只读这个容器里的动画]：系统菜单与退出确认是枢纽里的浮层，枢纽本身停在终态 */
+  var panels = [["hub", "01 枢纽"], ["hub", "01b 系统菜单", "sys=open", "#sysMenu"], ["hub", "01c 退出确认", "sys=ask", "#sysMenu"], ["mission", "02 任务"], ["store", "03 采购中心"], ["headhunt", "04 寻访"], ["operator", "05 舰员档案"], ["depot", "06 仓库"], ["pass", "07 通行证"], ["squad", "08 区块小队"], ["comms", "09 通讯"], ["settings", "10 设置"], ["overlays", "11 浮层"], ["hud", "12 驾驶席 HUD"]];
+  var live = $("live"), rate = 1, anims = [], MAX = 1400, cur = 0;
   var pk = "";
-  for (var q = 0; q < panels.length; q++) pk += '<div class="chip' + (q === 0 ? " on" : "") + '" data-panel="' + panels[q][0] + '">' + panels[q][1] + "</div>";
+  for (var q = 0; q < panels.length; q++) pk += '<div class="chip' + (q === 0 ? " on" : "") + '" data-panel="' + q + '">' + panels[q][1] + "</div>";
   $("picker").innerHTML = pk;
   $("picker").addEventListener("click", function (e) {
     var p = e.target.getAttribute && e.target.getAttribute("data-panel"); if (!p) return;
     var all = $("picker").children; for (var j = 0; j < all.length; j++) all[j].classList.remove("on");
-    e.target.classList.add("on"); load(p);
+    e.target.classList.add("on"); load(parseInt(p, 10));
   });
   function kind(name) {
     if (/draw/.test(name)) return "k-line";
@@ -332,9 +336,10 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
   }
   function collect() {
     var doc = live.contentDocument; if (!doc || !doc.getAnimations) return;
-    var list = doc.getAnimations(), rows = [], loops = 0; anims = list; MAX = 600;
+    var list = doc.getAnimations(), rows = [], loops = 0, scope = panels[cur][3]; anims = scope ? [] : list; MAX = 600;
     for (var i = 0; i < list.length; i++) {
       var a = list[i]; if (!a.effect || !a.effect.target || !a.animationName) continue;
+      if (scope) { if (!(a.effect.target.closest && a.effect.target.closest(scope))) continue; anims.push(a); }
       var t = a.effect.getComputedTiming();
       if (t.iterations === Infinity) { loops++; continue; }
       var end = t.delay + t.duration; if (end > MAX) MAX = end;
@@ -362,11 +367,12 @@ table.tk td.c { font-family: var(--f-tech); white-space: nowrap; }
     $("tm").textContent = ms + " ms";
     var cu = $("cur"); if (cu) cu.style.left = "calc(200px + " + (ms / MAX) + " * (100% - 200px))";
   }
-  function load(p) {
-    cur = p; live.onload = function () { setTimeout(collect, 30); };
-    live.src = "panels/" + p + ".html";
+  function load(n) {
+    var p = panels[n][0], query = panels[n][2] ? panels[n][2] + "&" : "";
+    cur = n; live.onload = function () { setTimeout(collect, 30); };
+    live.src = "panels/" + p + ".html" + (query ? "?" + panels[n][2] : "");
     var fr = [0, 150, 300, 450, 600, 900], s = "";
-    for (var i = 0; i < fr.length; i++) s += '<div class="fr"><iframe src="panels/' + p + ".html?t=" + fr[i] + '"></iframe><span>' + fr[i] + " ms</span></div>";
+    for (var i = 0; i < fr.length; i++) s += '<div class="fr"><iframe src="panels/' + p + ".html?" + query + "t=" + fr[i] + '"></iframe><span>' + fr[i] + " ms</span></div>";
     $("strip").innerHTML = s;
   }
   $("replay").addEventListener("click", function () { load(cur); });

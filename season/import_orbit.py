@@ -15,14 +15,29 @@ for sub in ['fonts','tex']:
             css=css.replace(sub+'/'+f.name,f.name.lower())
 shutil.copyfile(design/'assets/gloam.jpg',dest/'gloam.jpg')
 h=(design/'panels/hub.html').read_text('utf8').splitlines()
+# The system menu lives in three marked blocks of the template: its rules at the end of the page style, its overlay
+# after the footer and the prototype's demo script. Lift them out first so the line numbers below keep addressing the
+# hub itself; the rules and the overlay are put back further down, the demo script is dropped (Java drives the menu).
+def lift(first,last):
+    i=next(n for n,line in enumerate(h) if first in line)
+    j=next(n for n in range(i,len(h)) if last in h[n])
+    block=h[i:j+1]
+    del h[i:j+1]
+    return '\n'.join(block)
+menu_css=lift('/* SYSTEM-MENU','/* /SYSTEM-MENU */')
+menu_dom=lift('<!-- SYSTEM-MENU：','<!-- /SYSTEM-MENU -->')
+lift('<!-- SYSTEM-MENU DEMO','<!-- /SYSTEM-MENU DEMO -->')
 assert 'class="tile ' in h[146] and 'class="launch"' in h[160], 'Review changed hub template'
+assert 'class="row-x ident"' in h[97] and 'class="cap"' in h[98] and 'id="power"' in h[100] and 'class="close"' in h[101], 'Review changed hub top bar'
+assert h[85]=='</style>' and 'id="wipe"' in h[176] and 'proto.js' in h[178], 'Review changed hub template'
 h[6]=''
 h[7]='<style>\n'+css
 h[9]=h[9].replace('../assets/','')
-h[85]='''/* Avoid letting long live values push keyboard hints outside the viewport. */
+h[85]=menu_css+'''
+/* Avoid letting long live values push keyboard hints outside the viewport. */
 .shell-foot .sys{position:absolute;right:0;top:20px}
 .shell-foot .grow{display:none}
-.shell-top .cap .val{padding-right:12px}
+.shell-top .cap .cur{padding-right:10px}
 .tile.focus .no{color:#fcea00}
 .tile.focus{border-left:3px solid #fcea00}
 .news .t{width:380px}
@@ -33,10 +48,15 @@ h[85]='''/* Avoid letting long live values push keyboard hints outside the viewp
 .shell-top .close,.iconbtn,.tile,.launch{cursor:pointer}
 .go-launch .launch .arr{position:absolute;right:26px;top:28px}
 </style>'''
-h[97]=h[97].replace('2,400','<span id="wallet"></span>').replace('<div class="plus">+</div>','')
-h[98]=h[98].replace('250','<span id="pilot"></span>').replace('<div class="plus">+</div>','')
-for i,name in [(99,'mail'),(100,'pause'),(101,'close'),(126,'notice'),(160,'launch')]:
+# Identity is its own block (avatar circle, name, where); the capsule only carries the real resource and its unit.
+h[97]=(h[97].replace('<div class="avatar">A</div>','<div class="avatar" id="pilotMark"></div>')
+    .replace('<div class="nm">Aurora_Kai</div>','<div class="nm" id="pilot"></div>')
+    .replace('<div class="nd">PILOT · 航空学服</div>','<div class="nd" id="pilotWhere"></div>'))
+h[98]=(h[98].replace('2,400','<span id="wallet"></span>').replace('<div class="cur">积分</div>','<div class="cur" id="currency"></div>')
+    .replace('<div class="plus">+</div>',''))
+for i,name in [(99,'mail'),(100,'pause'),(126,'notice'),(160,'launch')]:
     h[i]=h[i].replace('<div ',f'<div id="{name}" ',1)
+h[101]=h[101].replace('<div class="close"','<div id="close" class="close"',1)
 # The catalog subtitle (written into seasonEn) already names the season; keep the crumb generic.
 h[106]=h[106].replace('</span>SEASON 01<','</span>SEASON PROTOCOL<')
 h[107]=h[107].replace('<div class="en ','<div id="seasonEn" class="en ',1)
@@ -69,7 +89,8 @@ h[157]='<div class="chip on" id="node"></div>'
 h[162]=h[162].replace('返回驾驶席','<span id="resume"></span>').replace('RESUME FLIGHT','RESUME')
 h[171]='<div class="hint"><span class="key">Enter</span>打开模块</div>'
 h[173]='<div class="sys" id="network"></div>'
-h[176]=h[178]=''
+h[176]=menu_dom
+h[178]=''
 # The source uses sample values. Live components keep the same geometry.
 for asset in ('cinnabar','verdigris'):
     shutil.copyfile(design/'assets'/(asset+'.jpg'),dest/(asset+'.jpg'))
@@ -84,8 +105,7 @@ h[85]=h[85].replace('</style>', '''
 .tile .grow{flex-grow:0}
 .shell-top .grow{flex-grow:1}
 #count{padding:0 8px}
-#pilot,#wallet{white-space:nowrap}
-#pilot{max-width:200px;overflow:hidden;text-overflow:ellipsis}
+#wallet{white-space:nowrap}
 #network{font-family:"AG Tech";font-size:13px;color:#b3b3b3}
 #state{font-size:14px;line-height:22px}
 #seasonTitle{font-size:76px;font-weight:bold}
@@ -122,7 +142,6 @@ html=html.replace('</style>',"""
 .tile .en{transition:color 110ms ease-out}
 .go-launch{animation:ag-fade 170ms ease-out both}
 #mail .pip{display:none}
-#mail.unread{box-shadow:inset 0 -3px 0 #fcea00}
 #mail.unread .pip{display:block;animation:ag-flick 100ms steps(1,end) both}
 </style>""")
 (dest/'orbit.html').write_text(html.replace('gloam.jpg','gloam.png'),encoding='utf8')
