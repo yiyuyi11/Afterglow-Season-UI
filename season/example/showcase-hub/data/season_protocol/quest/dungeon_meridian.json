@@ -2,8 +2,8 @@
   "quest_id": "season_protocol:meridian_warden",
   "title": "子午观星台",
   "category_label": "副本",
-  "zone_label": "铜锈庭 · 子午观星台",
-  "description": "在铜锈庭的山脊上找到立起的金环与中央铜雕，唤醒并击败司辰者 · 铎星。遭遇按观星台全服共享，每名玩家计一次。",
+  "zone_label": "铜绿星 · 子午观星台",
+  "description": "在铜绿星的山脊上找到立起的金环与中央铜雕，唤醒并击败司辰者 · 铎星。遭遇按观星台全服共享，每名玩家计一次。",
   "objectives": [
     {
       "id": "warden",

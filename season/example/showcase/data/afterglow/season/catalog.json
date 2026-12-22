@@ -322,7 +322,7 @@
       "price": 40,
       "limit": 5,
       "accent": "#24BAFC",
-      "description": "地表与洞穴照明。铜锈庭的山脊夜里不亮，降落前先在落点插好一圈。",
+      "description": "地表与洞穴照明。铜绿星的山脊夜里不亮，降落前先在落点插好一圈。",
       "icon": "panel-6b56d67ce71b75b5.png",
       "detail": "panel-d0429d863a8373cc.png"
     },
@@ -348,7 +348,7 @@
       "price": 180,
       "limit": 3,
       "accent": "#904EF6",
-      "description": "鞘翅推进与返航信号两用。在朱砂的低重力台地上，一支能飞出很远。",
+      "description": "鞘翅推进与返航信号两用。在朱砂星的低重力台地上，一支能飞出很远。",
       "icon": "panel-9a282743e4080892.png",
       "detail": "panel-12e07f09f83adbe4.png"
     },
@@ -387,7 +387,7 @@
       "price": 160,
       "limit": 4,
       "accent": "#24BAFC",
-      "description": "铜锈庭近地轨道回收的铜料压制成块，用于中继塔外壳与导线。",
+      "description": "铜绿星近地轨道回收的铜料压制成块，用于中继塔外壳与导线。",
       "icon": "panel-e67aca7a4d5e9dbe.png",
       "detail": "panel-3bf149642b617415.png"
     },
@@ -452,7 +452,7 @@
       "price": 200,
       "limit": 2,
       "accent": "#904EF6",
-      "description": "远距离确认地标。在铜锈庭的山脊上，先用它找到立起的金环。",
+      "description": "远距离确认地标。在铜绿星的山脊上，先用它找到立起的金环。",
       "icon": "panel-b31247815944e80b.png",
       "detail": "panel-a9b9fe22de129c7b.png"
     },
@@ -567,7 +567,7 @@
       "price": 60,
       "background": "verdigris.jpg",
       "art": "panel-5ef0e165bad8fe09.png",
-      "description": "铜锈庭近海测绘无人机带回的样本箱。每次独立抽取一项，十次寻访按同一权重结算，没有保底。",
+      "description": "铜绿星近海测绘无人机带回的样本箱。每次独立抽取一项，十次寻访按同一权重结算，没有保底。",
       "items": [
         {
           "name": "铜锭",
@@ -719,7 +719,7 @@
       "price": 400,
       "background": "cinnabar.jpg",
       "art": "panel-050829b54b6d9ad3.png",
-      "description": "朱砂环形陡壁的高危航道补给，单价最高，十次寻访需要 4,000 补给券。产出含下界合金锭。",
+      "description": "朱砂星环形陡壁的高危航道补给，单价最高，十次寻访需要 4,000 补给券。产出含下界合金锭。",
       "items": [
         {
           "name": "红石",
@@ -794,7 +794,7 @@
       "accent": "#626262",
       "price": 30,
       "art": "panel-050829b54b6d9ad3.png",
-      "description": "中继站的常驻物资配额，价格最低。没有配置背景图，界面会使用默认的铜锈庭主视觉。",
+      "description": "中继站的常驻物资配额，价格最低。没有配置背景图，界面会使用默认的铜绿星主视觉。",
       "items": [
         {
           "name": "面包",

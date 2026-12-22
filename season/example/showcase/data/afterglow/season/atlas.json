@@ -2,7 +2,7 @@
   "sol": {
     "environment": "G 型恒星",
     "region": "系统中心",
-    "accent": "#FFCD75",
+    "accent": "#fcba00",
     "resources": [
       {
         "item": "minecraft:glowstone_dust",
@@ -17,7 +17,7 @@
   "minecraft:overworld": {
     "environment": "温带 · 宜居",
     "region": "母星 · 中枢节点",
-    "accent": "#72C8FA",
+    "accent": "#24bafc",
     "resources": [
       {
         "item": "minecraft:iron_ingot",
@@ -44,7 +44,7 @@
   "rocketnautics:moon": {
     "environment": "真空 · 低重力",
     "region": "母星卫星",
-    "accent": "#CFD6D9",
+    "accent": "#b3b3b3",
     "resources": [
       {
         "item": "rocketnautics:lunar_regolith",
@@ -67,7 +67,7 @@
   "mars": {
     "environment": "干冷 · 稀薄大气",
     "region": "远程观测",
-    "accent": "#FF865F",
+    "accent": "#fc6c00",
     "resources": [
       {
         "item": "minecraft:red_sand",
@@ -82,7 +82,7 @@
   "gas_giant": {
     "environment": "氢氦大气 · 强风暴",
     "region": "外侧轨道",
-    "accent": "#CFD6D9",
+    "accent": "#b3b3b3",
     "resources": [
       {
         "item": "minecraft:gunpowder",
@@ -97,7 +97,7 @@
   "ice_world": {
     "environment": "冰壳 · 冰下海洋",
     "region": "外侧轨道",
-    "accent": "#CFD6D9",
+    "accent": "#b3b3b3",
     "resources": [
       {
         "item": "minecraft:blue_ice",
@@ -116,7 +116,7 @@
   "afterglow:verdigris": {
     "environment": "湿润 · 铜绿山脊",
     "region": "子午观星台",
-    "accent": "#7CE2D2",
+    "accent": "#06a2a2",
     "background": "apricityui:apricity/afterglow/verdigris.png",
     "resources": [
       {
@@ -139,8 +139,8 @@
   },
   "afterglow:cinnabar": {
     "environment": "干燥 · 赭红台地",
-    "region": "铜锈庭卫星",
-    "accent": "#FF865F",
+    "region": "铜绿星卫星",
+    "accent": "#fc6c00",
     "background": "apricityui:apricity/afterglow/cinnabar.png",
     "resources": [
       {
@@ -164,7 +164,7 @@
   "twilightforest:twilight_forest": {
     "environment": "永暮 · 迷雾林冠",
     "region": "暮色森林",
-    "accent": "#BC9FFA",
+    "accent": "#904ef0",
     "background": "apricityui:apricity/afterglow/gloam.png",
     "resources": [
       {

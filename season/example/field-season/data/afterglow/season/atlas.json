@@ -1,6 +1,6 @@
 {
   "minecraft:overworld": {
-    "accent": "#72C8FA",
+    "accent": "#24bafc",
     "environment": "温带大陆 · 海洋",
     "resources": [
       {
@@ -18,7 +18,7 @@
     ]
   },
   "afterglow:verdigris": {
-    "accent": "#7CE2D2",
+    "accent": "#06a2a2",
     "environment": "湿润 · 氧化岩层",
     "resources": [
       {
@@ -33,7 +33,7 @@
     "background": "apricityui:apricity/afterglow/verdigris.png"
   },
   "afterglow:cinnabar": {
-    "accent": "#FF865F",
+    "accent": "#fc6c00",
     "environment": "干燥 · 红色岩床",
     "resources": [
       {
@@ -48,7 +48,7 @@
     "background": "apricityui:apricity/afterglow/cinnabar.png"
   },
   "twilightforest:twilight_forest": {
-    "accent": "#BC9FFA",
+    "accent": "#904ef0",
     "environment": "永暮 · 森林",
     "resources": [
       {
@@ -63,7 +63,7 @@
     "background": "apricityui:apricity/afterglow/gloam.png"
   },
   "rocketnautics:moon": {
-    "accent": "#CFD6D9",
+    "accent": "#b3b3b3",
     "environment": "真空 · 岩质地表",
     "resources": [
       {
@@ -73,22 +73,22 @@
     ]
   },
   "sol": {
-    "accent": "#DEDFDF",
+    "accent": "#b3b3b3",
     "environment": "恒星",
     "resources": []
   },
   "mars": {
-    "accent": "#DEDFDF",
+    "accent": "#b3b3b3",
     "environment": "岩质行星",
     "resources": []
   },
   "gas_giant": {
-    "accent": "#DEDFDF",
+    "accent": "#b3b3b3",
     "environment": "气态巨行星",
     "resources": []
   },
   "ice_world": {
-    "accent": "#DEDFDF",
+    "accent": "#b3b3b3",
     "environment": "冰冻天体",
     "resources": []
   }

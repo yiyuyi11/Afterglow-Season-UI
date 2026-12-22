@@ -8,7 +8,8 @@
 <style>
 /* 02 MISSION · 任务（家族 G：通讯与信息工具）。
  * 主角是当前任务的标题：偏左的阅读列。左缘是按状态分组的任务列表，右缘停靠任务情报、奖励与行动。
- * 背景是当前轨道的暮林星地平线，强遮罩，只做氛围；每个任务换一个幽灵编号，完成态换成描边大词。 */
+ * 背景是当前轨道的暮林星地平线，强遮罩，只做氛围；每个任务换一个幽灵编号。
+ * 一屏的黄色只有四处：当前分类、选中行、追踪标记、进行中的进度。优先级用描边方框，倒计时只有一天内的带底色。 */
 .bg { left: 0; top: 0; width: 100%; height: 100%; background-image: url("../assets/gloam.jpg"); background-size: cover; background-position: 50% 50%; opacity: 0.6; animation: ag-fade 900ms ease-out both; }
 .veil { left: 0; top: 0; width: 100%; height: 100%; background-image: linear-gradient(90deg, #141414 0%, #141414 32%, rgba(20, 20, 20, 0.9) 44%, rgba(20, 20, 20, 0.45) 76%, rgba(20, 20, 20, 0.6) 100%), linear-gradient(180deg, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.5) 34%, rgba(20, 20, 20, 0.4) 72%, rgba(20, 20, 20, 0.96) 100%); }
 .back:hover path { stroke: #191919; }
@@ -26,7 +27,9 @@
 .side .tab.on { padding: 0 11px 0 15px; }
 .tc { display: block; width: 8px; height: 8px; }
 .rows { width: 100%; margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
-.rows .band { margin-bottom: 4px; }
+/* 分组标题与「任务目标」同一写法：细线上的一行字，反白只留给选中行 */
+.rows .band { margin-bottom: 4px; padding: 0; background-color: transparent; color: #fafafa; border-bottom: 1px solid var(--line); }
+.rows .band::before { display: none; }
 .rows .band.b-done { margin-top: 20px; }
 .cnt { margin-left: auto; font-size: 13px; color: #626262; }
 .cnt b { display: none; font-weight: normal; }
@@ -42,8 +45,9 @@
 .rows .lrow .ttl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rows .lrow.done.on { color: #191919; }
 .pri { width: 30px; height: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--f-display); font-size: 14px; line-height: 1; transition: background-color 200ms ease, color 200ms ease; }
-.pri.hi { background-color: var(--signal); color: #191919; }
-.pri.lo { color: #fafafa; border: 2px solid #fafafa; }
+.pri.hi { color: #fafafa; border: 2px solid #fafafa; }
+.pri.lo { color: var(--ink2); border: 2px solid var(--line2); }
+.lrow.on .pri.hi { background-color: #191919; border-color: #191919; }
 .lrow.on .pri.lo { color: #191919; border-color: #191919; }
 .pri.ok { border: 2px solid #484848; }
 .pri.ok svg { width: 16px; height: 16px; }
@@ -52,11 +56,15 @@
 .trk i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 4px; background-color: var(--signal); }
 .lrow.on .trk { color: #6b5d00; }
 .lrow.on .trk i { border-color: #191919; } .lrow.on .trk i::after { background-color: #191919; }
+.lrow .timer, .lrow .timer.warn { padding: 0; background-color: transparent; }
+.lrow .timer { color: var(--ink2); } .lrow .timer.warn { color: var(--notice); }
+.lrow .timer.crit { padding: 0 12px 0 10px; background-color: rgba(246, 42, 42, 0.18); color: #f74040; }
+.lrow .tag.line { padding: 0; border: 0; color: var(--ink3); }
 /* 选中行是白底：倒计时换成浅色主题的文字档，保证对比度 */
-.lrow.on .timer { background-color: rgba(0, 127, 67, 0.12); color: #007f43; } .lrow.on .timer i { background-color: #007f43; }
-.lrow.on .timer.warn { background-color: rgba(183, 78, 0, 0.12); color: #b74e00; } .lrow.on .timer.warn i { background-color: #b74e00; }
+.lrow.on .timer { color: #626262; } .lrow.on .timer i { background-color: #007f43; }
+.lrow.on .timer.warn { color: #b74e00; } .lrow.on .timer.warn i { background-color: #b74e00; }
 .lrow.on .timer.crit { background-color: rgba(222, 9, 9, 0.1); color: #de0909; } .lrow.on .timer.crit i { background-color: #de0909; }
-.lrow.on .tag.line { color: #626262; border-color: #b3b3b3; }
+.lrow.on .tag.line { color: #626262; }
 /* 分类筛选：页签带 .on 时只留下同类的行与对应计数 */
 .f-all.on ~ .rows .cnt .x-all, .f-main.on ~ .rows .cnt .x-main, .f-season.on ~ .rows .cnt .x-season, .f-dungeon.on ~ .rows .cnt .x-dungeon, .f-event.on ~ .rows .cnt .x-event { display: inline; }
 .f-main.on ~ .rows .lrow, .f-season.on ~ .rows .lrow, .f-dungeon.on ~ .rows .lrow, .f-event.on ~ .rows .lrow { display: none; }
@@ -97,7 +105,9 @@
 .obj .num { font-family: var(--f-tech); font-size: 14px; color: var(--ink3); line-height: 20px; white-space: nowrap; }
 .obj .num b { font-weight: normal; color: var(--ink); font-size: 18px; }
 .obj.done .num b { color: var(--ink3); }
-.obj .prog { margin-top: 10px; }
+.obj .prog { height: 4px; margin-top: 10px; }
+/* 方框与计数已经说明完成和锁定，进度条只给进行中的目标 */
+.obj.done .prog, .obj.lock .prog { display: none; }
 .obj .prog i { animation: ag-draw 400ms ease-out 560ms both; }
 .obj .tag.line { height: 20px; line-height: 18px; font-size: 11px; }
 .tipb { position: relative; margin-top: 30px; padding: 12px 16px 12px 20px; background-color: rgba(255, 255, 255, 0.04); font-size: 15px; line-height: 1.6; color: var(--ink2); }
@@ -142,26 +152,16 @@
 .act.is-dis, .act.is-dis:hover { background-color: var(--muted); color: var(--ink-dis); box-shadow: none; cursor: default; }
 .act.is-dis .stamp, .act.is-dis:hover .stamp { background-color: rgba(255, 255, 255, 0.06); transform: none; }
 
-/* 完成态：深底 + 黄色庆祝区 + 描边大词 + 领取章 */
-.gw { left: 640px; top: 452px; font-size: 230px; animation: ag-far 900ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
-.cele { left: 688px; top: 300px; width: 1232px; height: 104px; overflow: hidden; }
+/* 完成态：阅读列内一条结算带。待领取是黄色（当前要做的事），已领取是深色 */
+.cele { left: 688px; top: 300px; width: 620px; height: 104px; overflow: hidden; }
 .cele .fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--signal); transform-origin: 0 50%; animation: ag-fill 300ms ease-out 120ms both; }
-.cele .ct { position: absolute; left: 32px; top: 0; height: 104px; right: 200px; gap: 28px; color: #191919; animation: ag-left 300ms ease-out 320ms both; }
+.cele .ct { position: absolute; left: 32px; top: 0; height: 104px; right: 32px; gap: 28px; color: #191919; animation: ag-left 300ms ease-out 320ms both; }
 .cele .cn { font-size: 36px; font-weight: bold; line-height: 1; }
 .cele .en { font-family: var(--f-label); font-size: 12px; letter-spacing: 0.1em; color: #3d3600; line-height: 1; margin-top: 10px; }
 .cele .when { font-family: var(--f-tech); font-size: 14px; color: #3d3600; line-height: 1.6; text-align: right; }
-.cele .tx { position: absolute; right: 0; top: 0; width: 160px; height: 104px; animation: ag-fade 300ms ease-out 320ms both; }
 .cele.muted .fill { background-color: #282828; }
 .cele.muted .ct { color: #fafafa; }
 .cele.muted .en, .cele.muted .when { color: #8a8a8a; }
-@keyframes m-stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.25); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
-.seal { left: 1196px; top: 246px; width: 140px; height: 140px; border-radius: 140px; background-color: #191919; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transform: rotate(-12deg); animation: m-stamp 200ms ease-out 560ms both; }
-.seal .ring { position: absolute; left: 8px; top: 8px; width: 124px; height: 124px; border-radius: 124px; border: 2px solid var(--signal); }
-.seal .s-cn { font-size: 26px; font-weight: bold; color: var(--signal); line-height: 1; }
-.seal .s-en { font-family: var(--f-label); font-size: 10px; letter-spacing: 0.12em; color: var(--signal); line-height: 1; }
-.seal.muted { background-color: #1f1f1f; }
-.seal.muted .ring { border-color: #626262; }
-.seal.muted .s-cn, .seal.muted .s-en { color: #8a8a8a; }
 .read2 { left: 688px; top: 444px; width: 620px; pointer-events: auto; }
 .read2 .desc { margin-top: 0; }
 .cell .got { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(20, 20, 20, 0.55); display: flex; align-items: center; justify-content: center; }
@@ -481,7 +481,7 @@
 
   <!-- ═════ 详情 06 · 机械零件（完成态，待领取；中枢真实任务 season_protocol:industry） ═════ -->
   <section class="decor dv off" id="q6" data-view="q">
-    <div class="ghost gw">COMPLETE</div>
+    <div class="ghost gi">M-06</div>
     <div class="decor read">
       <div class="row-x meta a-fade d-3"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>MISSION <b>M-06</b> · EVENT</div><span class="tag ok">已完成</span></div>
       <div class="en a-left d-4">MECHANICAL PARTS</div>
@@ -490,9 +490,7 @@
     <div class="decor cele">
       <i class="fill"></i>
       <div class="row-x ct"><div><div class="cn">任务完成</div><div class="en">MISSION COMPLETE</div></div><div class="grow"></div><div class="when">2026.12.18 21:47<br>SRV-AERO · 账本已记录</div></div>
-      <div class="tx tex-stripe-ink"></div>
     </div>
-    <div class="decor seal"><i class="ring"></i><span class="s-cn">待领取</span><span class="s-en">READY · M-06</span></div>
     <div class="decor read2">
       <p class="desc a-rise d-10">用机械动力工作台或普通合成栏制作齿轮，为中继设备准备<b class="kw">传动零件</b>。只统计玩家的手工合成，机械动力自动生产线的产物不计入。</p>
       <div class="row-x oh a-fade d-12"><span class="crumb"><span class="sl">//</span>OBJECTIVES</span><span class="cn">任务目标</span><span class="grow"></span><span class="t-tech"><b>1</b> / 1</span></div>
@@ -530,7 +528,7 @@
 
   <!-- ═════ 详情 07 · 霜穹协议报到（完成态，已领取） ═════ -->
   <section class="decor dv off" id="q7" data-view="q">
-    <div class="ghost gw">CLAIMED</div>
+    <div class="ghost gi">M-07</div>
     <div class="decor read">
       <div class="row-x meta a-fade d-3"><div class="reg a-flick d-3"><i></i><i></i><i></i></div><div class="crumb"><span class="sl">//</span>MISSION <b>M-07</b> · SEASON</div><span class="tag line">已领取</span></div>
       <div class="en a-left d-4">FROSTDOME CHECK-IN</div>
@@ -540,7 +538,6 @@
       <i class="fill"></i>
       <div class="row-x ct"><div><div class="cn">奖励已领取</div><div class="en">REWARD CLAIMED</div></div><div class="grow"></div><div class="when">2026.12.01 10:12<br>SRV-AERO · 账本已记录</div></div>
     </div>
-    <div class="decor seal muted"><i class="ring"></i><span class="s-cn">已领取</span><span class="s-en">CLAIMED · M-07</span></div>
     <div class="decor read2">
       <p class="desc a-rise d-10">在终端完成赛季报到，同步两服的<b class="kw">玩家身份</b>，开启霜穹协议的任务与兑换。报到只需一次，之后两服共用同一份赛季进度。</p>
       <div class="row-x oh a-fade d-12"><span class="crumb"><span class="sl">//</span>OBJECTIVES</span><span class="cn">任务目标</span><span class="grow"></span><span class="t-tech"><b>2</b> / 2</span></div>

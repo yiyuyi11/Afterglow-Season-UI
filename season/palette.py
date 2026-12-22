@@ -1,9 +1,8 @@
-"""Give the early drafts the same accent yellow as the rest of the terminal.
+"""Give the early drafts the accent colours of the design system (design/system/afterglow.css).
 
-The early terminal, HUD and live-view drafts (original.json, sample.json, terminal.html and the
-pages import_hud.py builds from original.json) used a lime accent, which sat right next to the
-design pages' signal yellow. Only that accent family is mapped; every other colour, greys
-included, stays as drawn. Run after any re-import:
+The early terminal and live-view drafts (original.json, sample.json, terminal.html) used their own
+lime, cyan, amber, violet and red. Every accent is mapped onto its token; greys stay as drawn.
+Run after any re-import:
 
     python season/palette.py
 
@@ -15,13 +14,27 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parent / 'assets/apricityui/apricity/afterglow'
 FILES = ('original.json', 'sample.json', 'terminal.html', 'tracking.html', 'interaction.html')
 
-# Lime family -> signal family, keyed by RGB triple.
-ACCENTS = {
-    (233, 249, 59): (252, 234, 0),   # lime accent      -> signal yellow
-    (242, 247, 106): (252, 234, 0),  # light lime text  -> signal yellow
-    (27, 36, 6): (20, 20, 20),       # olive ink drawn on lime -> ink
-    (122, 126, 28): (107, 93, 0),    # olive wash       -> dark signal
+# Token -> draft colours that become it.
+TOKENS = {
+    'fcea00': 'e9f93b f2f76a f2f72e d9f934 ebf99b d5ff2e f2e85c f5f9a8 fffa00',  # signal
+    '141414': '1b2406',                                                          # ink drawn on lime
+    '6b5d00': '7a7e1c',                                                          # signal ink
+    'bce41d': 'a4d420 a2d11c',                                                   # gain
+    '24bafc': '38bdf8 00e5ff 48d2e0 7deeff 8eb2c6',                              # r1
+    'fc6c00': 'ff6b00',                                                          # notice
+    'fcba00': 'f59e0b f5b82e fcd34d',                                            # r3
+    '904ef0': 'c084fc a855f7 a24af0 703aaa 7056a8 6366f1',                       # special
+    'f62a2a': 'f87171 ef4444 fca5a5',                                            # alert
+    '00d872': '22c55e',                                                          # confirm
+    'fe1aab': 'ff2e9c',                                                          # registration mark
 }
+
+
+def _triple(s):
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+
+ACCENTS = {_triple(old): _triple(new) for new, olds in TOKENS.items() for old in olds.split()}
 
 
 def neutral(rgb):

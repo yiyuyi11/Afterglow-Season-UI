@@ -208,7 +208,7 @@ public final class Season {
                     var e=event.getAsJsonObject();
                     String id=e.get("uid").getAsString(),s=e.get("text").getAsString();
                     if(Boolean.getBoolean("season.trace"))LOG.info("Season inbound {}",s);
-                    send(id.isEmpty()?null:UUID.fromString(id),Component.literal(s).withColor(e.get("node").getAsString().equals("srv-aero")?0x38bdf8:0xfbbf24));
+                    send(id.isEmpty()?null:UUID.fromString(id),Component.literal(s).withColor(e.get("node").getAsString().equals("srv-aero")?0x5fd6d6:0x8cc8ec)); // the HUD feed's node tag inks
                 }
                 try(var files=Files.list(out)){
                     for(Path f:files.filter(p->p.toString().endsWith(".json")).limit(32).toList()){

@@ -1,9 +1,9 @@
 {
   "quest_id": "season_protocol:verdigris_survey",
-  "title": "铜锈庭测绘",
+  "title": "铜绿星测绘",
   "category_label": "赛季",
-  "zone_label": "铜锈庭 · 铜绿山脊",
-  "description": "在航空学服从深空再入铜锈庭，再回到任意节点合成两个避雷针，为观星台的铜塔接地。两项目标分别计数。",
+  "zone_label": "铜绿星 · 铜绿山脊",
+  "description": "在航空学服从深空再入铜绿星，再回到任意节点合成两个避雷针，为观星台的铜塔接地。两项目标分别计数。",
   "objectives": [
     {
       "id": "land",
@@ -13,7 +13,7 @@
       "event_type": "reentry",
       "filter": "afterglow:verdigris",
       "target": 1,
-      "label": "再入铜锈庭"
+      "label": "再入铜绿星"
     },
     {
       "id": "rod",

@@ -69,28 +69,40 @@ def action(i, extra=''):
             f'<div id="{KEYS[i]}" class="cap"></div><span class="lb">{NAMES[i]}</span></div>')
 
 
-# Dial: ticks every 10 degrees, longer every 30, cardinals longest; north is the signal wedge.
+# Dial: a smoke bezel (from the inner radius to 69.4) carries the ticks and the cardinal letters, so nothing is printed on
+# the terrain. Ticks every 10 degrees, longer every 30, none under the four letters; north is a signal plate.
 def tick(a, r1, r2):
     t = math.radians(a)
     return (f'M{70 + r1 * math.sin(t):.2f} {70 - r1 * math.cos(t):.2f}'
             f'L{70 + r2 * math.sin(t):.2f} {70 - r2 * math.cos(t):.2f}')
 
 
-minor = ''.join(tick(a, 62.6, 65.6) for a in range(0, 360, 10) if a % 30)
-major = ''.join(tick(a, 60.2, 66.2) for a in range(0, 360, 30) if a % 90)
-cardinal = ''.join(tick(a, 57.6, 66.4) for a in (90, 180, 270))
-ring = ('<svg class="ring" viewBox="0 0 140 140">'
-        '<circle cx="70" cy="70" r="68.6" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1"></circle>'
-        f'<path d="{minor}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.9"></path>'
-        f'<path d="{major}" fill="none" stroke="rgba(255,255,255,0.64)" stroke-width="1.3"></path>'
-        f'<path d="{cardinal}" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="1.7"></path>'
-        '<circle cx="70" cy="70" r="34" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"></circle>'
-        '<path d="M70 66.5V73.5M66.5 70H73.5" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"></path>'
-        '<polygon points="70,1.2 75.2,10.4 64.8,10.4" fill="#FCEA00"></polygon></svg>')
-# View cone and the player's arrow; FlightHud rotates #bearing with the player's yaw.
-needle = ('<svg viewBox="0 0 140 140"><path d="M70 70L45 26.7A50 50 0 0 1 95 26.7Z" fill="rgba(252,234,0,0.15)"></path>'
-          '<path d="M70 70L45 26.7M70 70L95 26.7" fill="none" stroke="rgba(252,234,0,0.42)" stroke-width="0.8"></path>'
-          '<polygon points="70,55.5 78.6,78 70,72.6 61.4,78" fill="#FAFAFA" stroke="#141414" stroke-width="1.5"></polygon></svg>')
+def plate(a, half, r1, r2):
+    """Annular sector centred on bearing a."""
+    p = lambda b, r: f'{70 + r * math.sin(math.radians(b)):.2f} {70 - r * math.cos(math.radians(b)):.2f}'
+    return (f'M{p(a - half, r1)}L{p(a - half, r2)}A{r2} {r2} 0 0 1 {p(a + half, r2)}'
+            f'L{p(a + half, r1)}A{r1} {r1} 0 0 0 {p(a - half, r1)}Z')
+
+
+def dial(inner, north, line):
+    """Bezel and letters. inner: terrain radius of 70; north: half width of the plate in degrees; line: hairline width.
+    import_field.py draws the radar page's larger dial with the same function and a slimmer bezel."""
+    band = 69.4 - inner
+    minor = ''.join(tick(a, 68.6 - band * 0.25, 68.6) for a in range(0, 360, 10) if a % 30 and min(a % 90, 90 - a % 90) > 10)
+    major = ''.join(tick(a, 68.6 - band * 0.46, 68.6) for a in range(0, 360, 30) if a % 90)
+    return ('<svg class="ring" viewBox="0 0 140 140">'
+            f'<circle cx="70" cy="70" r="{69.4 - band / 2:.2f}" fill="none" stroke="rgba(20,20,20,0.88)" stroke-width="{band:.2f}"></circle>'
+            f'<circle cx="70" cy="70" r="69.4" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="{line}"></circle>'
+            f'<circle cx="70" cy="70" r="{inner}" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="{line}"></circle>'
+            f'<path d="{minor}" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="{line * 1.1:.2f}"></path>'
+            f'<path d="{major}" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="{line * 1.5:.2f}"></path>'
+            f'<circle cx="70" cy="70" r="{inner / 2:.1f}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="{line}"></circle>'
+            f'<path d="{plate(0, north, inner, 69.4)}" fill="#FCEA00"></path></svg>'
+            '<div class="cp n">N</div><div class="cp e">E</div><div class="cp s">S</div><div class="cp w">W</div>')
+# View cone and the player's arrow; FlightHud rotates #bearing with the player's yaw. The cone ends at the bezel.
+needle = ('<svg viewBox="0 0 140 140"><path d="M70 70L41.8 21.2A56.4 56.4 0 0 1 98.2 21.2Z" fill="rgba(250,250,250,0.1)"></path>'
+          '<path d="M70 70L41.8 21.2M70 70L98.2 21.2" fill="none" stroke="rgba(250,250,250,0.34)" stroke-width="0.7"></path>'
+          '<polygon points="70,59.5 76.6,77 70,72.8 63.4,77" fill="#FCEA00" stroke="#141414" stroke-width="1.6"></polygon></svg>')
 track = ('<svg class="trk" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.6" fill="none" stroke="#FCEA00" stroke-width="2"></circle>'
          '<circle cx="9" cy="9" r="2.4" fill="#FCEA00"></circle></svg>')
 check = ('<svg class="ok" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8.4" fill="#141414"></circle>'
@@ -106,8 +118,7 @@ body = (
     '<div class="loc"><span id="node"></span><span id="dimension"></span><span id="coords"></span></div>'
     '<div class="deck">'
     '<div id="minimapBtn" style="width:264px;"><div class="disc"></div>'
-    '<canvas id="terrain" width="256" height="256"></canvas>' + ring +
-    '<div class="cp n">N</div><div class="cp e">E</div><div class="cp s">S</div><div class="cp w">W</div>'
+    '<canvas id="terrain" width="256" height="256"></canvas>' + dial(56.4, 8, 0.8) +
     '<div id="bearing" style="transform-origin:50% 50%;">' + needle + '</div>'
     '<div class="note nd"><b>无地表数据</b><span>NO SURFACE DATA</span></div>'
     '<div class="note sp"><span>DEEP SPACE RADAR</span></div></div>'
@@ -163,16 +174,17 @@ svg,canvas{image-rendering:high-quality;}
 .deck{display:flex;flex-direction:row;align-items:flex-start;gap:18px;}
 
 /* Dial. FlightHud drives its width (minimap size); aspect-ratio keeps it round. */
-#minimapBtn{position:relative;height:auto;aspect-ratio:1;border-radius:999px;box-shadow:0px 0px 26px rgba(0,0,0,0.5);}
-#minimapBtn .disc{position:absolute;left:3%;top:3%;width:94%;height:94%;border-radius:999px;background-color:rgba(12,14,18,0.8);}
-#terrain,#minimapBtn .ring,#bearing{position:absolute;left:0;top:0;width:100%;height:100%;}
+#minimapBtn{position:relative;height:auto;aspect-ratio:1;border-radius:999px;box-shadow:0px 0px 18px rgba(0,0,0,0.4);}
+#minimapBtn .disc{position:absolute;left:5%;top:5%;width:90%;height:90%;border-radius:999px;background-color:rgba(20,20,20,0.82);}
+#minimapBtn .ring,#bearing{position:absolute;left:0;top:0;width:100%;height:100%;}
+/* The terrain reaches a hair under the bezel's inner line, which hides the canvas' hard clip edge. */
+#terrain{position:absolute;left:9%;top:9%;width:82%;height:82%;}
 #bearing svg{position:absolute;left:0;top:0;width:100%;height:100%;}
-.cp{position:absolute;width:30px;height:22px;margin-left:-15px;margin-top:-11px;font-family:"AG Label";font-size:14px;line-height:22px;text-align:center;
-  color:rgba(255,255,255,0.62);text-shadow:0px 0px 3px rgba(0,0,0,0.9);}
-.cp.n{left:50%;top:15%;color:#fafafa;}
-.cp.e{left:85%;top:50%;} .cp.s{left:50%;top:85%;} .cp.w{left:15%;top:50%;}
+.cp{position:absolute;width:30px;height:22px;margin-left:-15px;margin-top:-11px;font-family:"AG Label";font-size:15px;line-height:22px;text-align:center;color:#d9d9d9;}
+.cp.n{left:50%;top:5.2%;color:#141414;}
+.cp.e{left:94.9%;top:50%;} .cp.s{left:50%;top:94.8%;} .cp.w{left:5.1%;top:50%;}
 .note{position:absolute;left:0;top:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
-.note b{padding:3px 10px;background-color:rgba(12,12,12,0.72);font-size:18px;line-height:24px;color:#d9d9d9;}
+.note b{padding:3px 10px;background-color:rgba(20,20,20,0.72);font-size:18px;line-height:24px;color:#d9d9d9;}
 .note span{font-family:"AG Label";font-size:11px;letter-spacing:2px;color:#8a8a8a;}
 .note.sp{justify-content:flex-end;padding-bottom:22%;box-sizing:border-box;}
 #minimapBtn.nodata .nd,#minimapBtn.space .sp{display:flex;}
@@ -364,7 +376,7 @@ body,div,span,svg,canvas,i,b{pointer-events:none;}
 #topRight #go_pull .lb{animation-delay:40ms;} #topRight #go_events .lb{animation-delay:80ms;} #topRight #go_boss .lb{animation-delay:120ms;}
 #topRight #go_dungeon .lb{animation-delay:160ms;} #topRight #go_radar .lb{animation-delay:200ms;}
 #minimapBtn{transition:box-shadow 200ms ease;}
-#minimapBtn:hover{box-shadow:0px 0px 0px 3px #fcea00,0px 0px 26px rgba(0,0,0,0.5);}
+#minimapBtn:hover{box-shadow:0px 0px 0px 3px #fcea00,0px 0px 18px rgba(0,0,0,0.4);}
 #mission .plate{transition:opacity 200ms ease;}
 #mission:hover .plate{opacity:0.75;}
 #mission:hover #target{color:#fcea00;}

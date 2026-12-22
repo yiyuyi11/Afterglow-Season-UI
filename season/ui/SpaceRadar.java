@@ -9,9 +9,9 @@ import java.lang.reflect.Method;
 /** Optional Afterglow bridge. North up, logarithmic distance, ticks denote elevation. Colours follow the HUD tokens:
  *  ink disc and neutral range rings under the page's dial, signal for the target, notice, region and neutral for the rest. */
 final class SpaceRadar {
-    private static final Color RING=new Color(255,255,255,46), TARGET=new Color(252,234,0), HAZARD=new Color(252,140,40),
-        REGION=new Color(60,210,210), OTHER=new Color(205,205,205);
-    private static final Color[] DISC={new Color(16,18,22,175),new Color(10,11,14,228)};
+    private static final Color RING=new Color(255,255,255,46), TARGET=new Color(252,234,0), HAZARD=new Color(252,108,0),
+        REGION=new Color(6,162,162), OTHER=new Color(179,179,179);
+    private static final Color[] DISC={new Color(20,20,20,175),new Color(20,20,20,228)};
     private static final Method CONTACTS=provider();
     private static Method provider(){
         try{return Class.forName("dev.afterglowbliss.PlanetNames").getMethod("radarContacts");}

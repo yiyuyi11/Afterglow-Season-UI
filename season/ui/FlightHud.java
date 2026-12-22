@@ -8,9 +8,7 @@ import java.awt.image.BufferedImage;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -366,13 +364,7 @@ final class FlightHud {
         double px=player.getX(), pz=player.getZ();
         String world=mc.level.dimension().location().toString();
         text("node",node);
-        text("dimension",switch(world){
-            case "minecraft:overworld"->"主世界";
-            case "minecraft:the_nether"->"下界";
-            case "minecraft:the_end"->"末地";
-            case "rocketnautics:deep_space"->"深空";
-            default->world.substring(world.indexOf(':')+1).replace('_',' ');
-        });
+        text("dimension",Worlds.name(world));
         text("coords","X "+x+" Z "+z);
         boolean tracking=!title.isBlank()&&selected.equals(title);
         // Tracking state, type colour, completion; adding "done" plays the card's inversion once in the overlay.
@@ -405,74 +397,15 @@ final class FlightHud {
         }
         fresh=false;
     }
-    // Minimap: block columns are sampled into a direct-mapped cache (a quarter re-sampled per redraw so block changes
-    // still show); raster, vignette, colours and shapes are reused, and an unchanged picture is neither redrawn nor uploaded.
-    private static final int GRID=96, HALF=48, SLOTS=256;
-    private static final int[] FADE=new int[GRID*GRID];
-    private static final boolean[] DISC=new boolean[GRID*GRID];
-    /** Faint diagonal hatch for columns with no loaded surface, so unknown ground reads as unknown rather than as a hole. */
-    private static final int[] HATCH=new int[GRID*GRID];
-    private static int discCells;
-    private static final java.awt.geom.Path2D.Double ARROW=new java.awt.geom.Path2D.Double();
-    static{
-        for(int j=0;j<GRID;j++)for(int i=0;i<GRID;i++){
-            double dx=i-HALF+0.5, dz=j-HALF+0.5, dist=Math.hypot(dx,dz)/HALF;
-            double fade=dist<=0.74?1.0:Math.max(0.0,1.0-(dist-0.74)/0.26);
-            DISC[j*GRID+i]=dx*dx+dz*dz<=(HALF+1.5)*(HALF+1.5);
-            FADE[j*GRID+i]=(int)Math.round(235*fade*fade);
-            if(DISC[j*GRID+i])discCells++;
-            if(DISC[j*GRID+i]&&((i+j)&3)==0)HATCH[j*GRID+i]=(FADE[j*GRID+i]*40/235)<<24|0xD9D9D9;
-        }
-        ARROW.moveTo(6,0);ARROW.lineTo(-4,-4.5);ARROW.lineTo(-2,0);ARROW.lineTo(-4,4.5);ARROW.closePath();
-    }
-    private static final Color DOT_EDGE=new Color(14,17,21,210), DOT_PLAYER=new Color(252,234,0,245), DOT_HOSTILE=new Color(248,113,113,235),
-        DOT_OTHER=new Color(165,243,252,200), PIN_EDGE=new Color(14,17,21,230), ARROW_EDGE=new Color(14,17,21,220), PIN_CORE=new Color(255,255,255,220);
-    private static final java.awt.BasicStroke PIN_STROKE=new java.awt.BasicStroke(2.4f), ARROW_STROKE=new java.awt.BasicStroke(1.8f);
-    private final long[] colKey=new long[SLOTS*SLOTS];
-    private final int[] colY=new int[SLOTS*SLOTS], colRgb=new int[SLOTS*SLOTS], colStamp=new int[SLOTS*SLOTS];
-    private final int[] cellY=new int[GRID*GRID], cellRgb=new int[GRID*GRID];
-    private final BufferedImage low=new BufferedImage(GRID,GRID,BufferedImage.TYPE_INT_ARGB);
-    private final int[] lowPx=((java.awt.image.DataBufferInt)low.getRaster().getDataBuffer()).getData();
-    private final BlockPos.MutableBlockPos probe=new BlockPos.MutableBlockPos();
-    private final java.awt.geom.Ellipse2D.Double disc=new java.awt.geom.Ellipse2D.Double();
-    private final java.awt.geom.Path2D.Double diamond=new java.awt.geom.Path2D.Double();
+    // Minimap: Ground samples the surface, MapPaint draws it in the survey style. Terrain is rebuilt only when a sampled
+    // cell changed, and an unchanged picture is neither redrawn nor uploaded.
+    private final Ground ground=new Ground();
+    private final MapPaint paint=new MapPaint(2);
     private final Map<Integer,Color> pinColors=new HashMap<>();
     private int[] dots=new int[96];
-    private BufferedImage vignette, drawn;
-    private long drawnSig;
-    private int columnsLevel, redraws;
-    /** Cache slot of the block column (colRgb: map colour, bit 24 = water, 0 = nothing; colY: its height), -1 while unloaded. */
-    private int column(Minecraft mc,int xx,int zz){
-        int slot=(xx&SLOTS-1)*SLOTS+(zz&SLOTS-1);
-        long key=(long)xx<<32|zz&0xFFFFFFFFL;
-        if(colKey[slot]==key&&(colStamp[slot]==redraws||(zz&3)!=(redraws&3)))return slot;
-        var chunk=mc.level.getChunkSource().getChunkNow(xx>>4,zz>>4);
-        if(chunk==null){colKey[slot]=Long.MIN_VALUE;return -1;}
-        int min=mc.level.getMinBuildHeight(), y=chunk.getHeight(Heightmap.Types.WORLD_SURFACE,xx&15,zz&15), rgb=0;
-        for(int dy=0;dy<16&&y-dy>=min;dy++){
-            probe.set(xx,y-dy,zz);
-            var st=chunk.getBlockState(probe);
-            if(st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)){rgb=0x1E455C|1<<24;y-=dy;break;}
-            if(st.isAir()||!st.blocksMotion())continue;
-            int col=st.getMapColor(mc.level,probe).col;
-            if(col!=0){rgb=col;y-=dy;break;}
-        }
-        colKey[slot]=key;colStamp[slot]=redraws;colRgb[slot]=rgb;colY[slot]=rgb==0?0:y;
-        return slot;
-    }
-    private boolean land(int cell){return cellRgb[cell]!=0&&(cellRgb[cell]&1<<24)==0;}
-    private static BufferedImage vignette(int w,int h){
-        var image=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);
-        var g=image.createGraphics();
-        try{
-            g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING,java.awt.RenderingHints.VALUE_RENDER_QUALITY);
-            // Soft dark radial ring that blends the terrain into the bezel
-            g.setPaint(new java.awt.RadialGradientPaint(w*0.5f,h*0.5f,w*0.5f,new float[]{0.0f,0.70f,0.90f,1.0f},
-                new Color[]{new Color(18,20,24,0),new Color(18,20,24,14),new Color(16,18,22,120),new Color(14,16,20,215)}));
-            g.fillRect(0,0,w,h);
-        }finally{g.dispose();}
-        return image;
-    }
+    private BufferedImage drawn;
+    private long drawnSig, groundSig;
+    private int rasters;
     private void map(Minecraft mc,double cxW,double czW){
         if(!(doc.getElementById("terrain") instanceof Canvas canvas))return;
         var image=canvas.getSurface();
@@ -481,51 +414,16 @@ final class FlightHud {
             drawnSig=Long.MIN_VALUE;cls("minimapBtn","space");
             return;
         }
-        int level=System.identityHashCode(mc.level);
-        if(level!=columnsLevel){columnsLevel=level;Arrays.fill(colKey,Long.MIN_VALUE);}
-        redraws++;
-        // Real-time tactical cartography: sub-block smooth scroll over the loaded surface
         double blocksRadius=Math.max(18.0,Math.min(96.0,46.0/AfterglowUI.minimapZoom));
-        double bPerCell=(blocksRadius*2.0)/GRID;
-        int known=0;
-        for(int j=0;j<GRID;j++)for(int i=0;i<GRID;i++){
-            int c=j*GRID+i, slot=DISC[c]?column(mc,(int)Math.floor(cxW+(i-HALF+0.5)*bPerCell),(int)Math.floor(czW+(j-HALF+0.5)*bPerCell)):-1;
-            cellRgb[c]=slot<0?0:colRgb[slot];cellY[c]=slot<0?0:colY[slot];
-            if(cellRgb[c]!=0)known++;
-        }
+        ground.sample(mc,cxW,czW,blocksRadius);
         // Under an eighth of the dial has surface (void, unloaded chunks): the page labels the dial.
-        cls("minimapBtn",known*8<discCells?"nodata":"");
+        cls("minimapBtn",ground.known*8<MapPaint.DISC_CELLS?"nodata":"");
         int playerY=mc.player!=null?mc.player.getBlockY():64;
-        for(int j=0;j<GRID;j++)for(int i=0;i<GRID;i++){
-            int c=j*GRID+i, rgb=cellRgb[c];
-            if(rgb==0){lowPx[c]=HATCH[c];continue;}
-            int y=cellY[c], nr, ng, nb;
-            if((rgb&1<<24)!=0){
-                boolean shore=(i>0&&land(c-1))||(j>0&&land(c-GRID))||(i+1<GRID&&land(c+1))||(j+1<GRID&&land(c+GRID));
-                nr=shore?104:26; ng=shore?172:56; nb=shore?204:78;
-            }else{
-                // High-readability shading: 52% real block hue + 48% cool slate relief + crisp contours
-                int r=(rgb>>16)&255, gr=(rgb>>8)&255, b=rgb&255;
-                int lum=(r*30+gr*59+b*11)/100;
-                int sx=(i>0&&i+1<GRID&&cellY[c+1]!=0&&cellY[c-1]!=0)?cellY[c+1]-cellY[c-1]:0;
-                int sz=(j>0&&j+1<GRID&&cellY[c+GRID]!=0&&cellY[c-GRID]!=0)?cellY[c+GRID]-cellY[c-GRID]:0;
-                int shade=Math.max(-36,Math.min(42,-(sx+sz)*6));
-                int rel=Math.max(-22,Math.min(28,(y-playerY)*2));
-                boolean contour=(i>0&&cellY[c-1]!=0&&Math.floorDiv(cellY[c-1],4)!=Math.floorDiv(y,4))
-                    ||(j>0&&cellY[c-GRID]!=0&&Math.floorDiv(cellY[c-GRID],4)!=Math.floorDiv(y,4));
-                nr=(r*52+lum*48)/100+shade+rel;
-                ng=(gr*52+lum*48)/100+shade+rel;
-                nb=(b*52+(int)(lum*1.06)*48)/100+shade+rel;
-                if(contour){nr-=26;ng-=24;nb-=20;}
-                nr=Math.max(18,Math.min(242,nr));
-                ng=Math.max(20,Math.min(244,ng));
-                nb=Math.max(24,Math.min(248,nb));
-            }
-            lowPx[c]=(FADE[c]<<24)|(nr<<16)|(ng<<8)|nb;
-        }
+        long cells=Arrays.hashCode(ground.rgb)*0x9E3779B97F4A7C15L+Arrays.hashCode(ground.y);
+        if(rasters==0||cells!=groundSig||paint.stale(playerY)){groundSig=cells;rasters++;paint.terrain(ground.rgb,ground.y,playerY);}
         int w=image.getWidth(), h=image.getHeight();
-        double cx=w*0.5, cy=h*0.5, pxPerBlock=(w*0.5)/blocksRadius, rimR=w*0.43;
-        long sig=Arrays.hashCode(lowPx)*31L+w*65537L+h;
+        double cx=w*0.5, cy=h*0.5, pxPerBlock=(w*0.5)/blocksRadius, rimR=w*0.46;
+        long sig=((rasters*31L+w)*31+h)*31+Math.round(ground.slideX*8)*31+Math.round(ground.slideZ*8);
         // Live nearby entity dots
         int n=0;
         for(var ent:mc.level.getEntitiesOfClass(LivingEntity.class,new AABB(cxW-blocksRadius,mc.level.getMinBuildHeight()-64,czW-blocksRadius,
@@ -534,7 +432,7 @@ final class FlightHud {
             double dx=(ent.getX()-cxW)*pxPerBlock, dz=(ent.getZ()-czW)*pxPerBlock;
             if(dx*dx+dz*dz>(rimR-4)*(rimR-4))continue;
             if(n+3>dots.length)dots=Arrays.copyOf(dots,dots.length*2);
-            int kind=ent instanceof net.minecraft.world.entity.player.Player?2:ent instanceof net.minecraft.world.entity.monster.Enemy?1:0;
+            int kind=ent instanceof net.minecraft.world.entity.player.Player?MapPaint.PLAYER:ent instanceof net.minecraft.world.entity.monster.Enemy?MapPaint.HOSTILE:MapPaint.OTHER;
             dots[n]=(int)(cx+dx);dots[n+1]=(int)(cy+dz);dots[n+2]=kind;
             sig=sig*31+dots[n]*1_000_003L+dots[n+1]*31L+kind;
             n+=3;
@@ -550,34 +448,15 @@ final class FlightHud {
             g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING,java.awt.RenderingHints.VALUE_RENDER_QUALITY);
-            disc.setFrame(1,1,w-2,h-2);
-            g.setClip(disc);
-            g.drawImage(low,0,0,w,h,null);
-            if(vignette==null||vignette.getWidth()!=w||vignette.getHeight()!=h)vignette=vignette(w,h);
-            g.drawImage(vignette,0,0,null);
-            for(int k=0;k<n;k+=3){
-                int x=dots[k], y=dots[k+1], kind=dots[k+2], r=kind==2?4:kind==1?3:2;
-                g.setColor(DOT_EDGE);g.fillOval(x-r-1,y-r-1,(r+1)*2,(r+1)*2);
-                g.setColor(kind==2?DOT_PLAYER:kind==1?DOT_HOSTILE:DOT_OTHER);g.fillOval(x-r,y-r,r*2,r*2);
-            }
+            paint.ground(g,w,h,ground.slideX,ground.slideZ);
+            for(int k=0;k<n;k+=3)MapPaint.creature(g,dots[k],dots[k+1],dots[k+2]);
             for(var pin:pins){
                 double dx=(pin.x()-cxW)*pxPerBlock, dz=(pin.z()-czW)*pxPerBlock;
-                var col=pinColors.computeIfAbsent(pin.color(),v->new Color((v>>16)&255,(v>>8)&255,v&255,245));
-                if(Math.hypot(dx,dz)<=rimR-4){
-                    double mx=cx+dx, my=cy+dz;
-                    diamond.reset();
-                    diamond.moveTo(mx,my-6);diamond.lineTo(mx+6,my);diamond.lineTo(mx,my+6);diamond.lineTo(mx-6,my);diamond.closePath();
-                    g.setColor(PIN_EDGE);g.setStroke(PIN_STROKE);g.draw(diamond);
-                    g.setColor(col);g.fill(diamond);
-                    g.setColor(PIN_CORE);g.fillOval((int)mx-2,(int)my-2,4,4);
-                }else{
+                var col=pinColors.computeIfAbsent(pin.color(),Color::new);
+                if(Math.hypot(dx,dz)<=rimR-4)paint.waypoint(g,cx+dx,cy+dz,col);
+                else{
                     double ang=Math.atan2(dz,dx);
-                    var oldTx=g.getTransform();
-                    g.translate(cx+Math.cos(ang)*rimR,cy+Math.sin(ang)*rimR);
-                    g.rotate(ang);
-                    g.setColor(ARROW_EDGE);g.setStroke(ARROW_STROKE);g.draw(ARROW);
-                    g.setColor(col);g.fill(ARROW);
-                    g.setTransform(oldTx);
+                    MapPaint.pointer(g,cx+Math.cos(ang)*rimR,cy+Math.sin(ang)*rimR,ang,col);
                 }
             }
         }finally{g.dispose();}

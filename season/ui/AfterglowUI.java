@@ -529,12 +529,7 @@ public final class AfterglowUI {
             var p=minecraft.player;
             if(p==null)return;
             var dim=p.level().dimension().location();
-            String world=switch(dim.toString()){
-                case "minecraft:overworld"->"主世界";case "rocketnautics:deep_space"->"深空";
-                case "afterglow:verdigris"->"铜锈星";case "afterglow:cinnabar"->"朱砂星";
-                case "twilightforest:twilight_forest"->"暮林星";default->dim.getPath();
-            };
-            label("world",world);
+            label("world",Worlds.name(dim.toString()));
             label("coords","X "+p.getBlockX()+"    Y "+p.getBlockY()+"    Z "+p.getBlockZ());
             // Identity: an avatar circle with the initial, the name and where the session runs.
             String name=p.getGameProfile().getName();
@@ -576,7 +571,7 @@ public final class AfterglowUI {
             };
             bound.getElementById("landscape").setAttribute("src",art+".png");
             label("atlasEn",art.toUpperCase(java.util.Locale.ROOT));
-            label("atlasCn",switch(art){case "verdigris"->"铜锈星";case "cinnabar"->"朱砂星";default->"暮林星";});
+            label("atlasCn",Worlds.name(art.equals("gloam")?"twilightforest:twilight_forest":"afterglow:"+art));
             label("state",p.isPassenger()?"已登乘   /   ON BOARD":"星图档案   /   SURVEY");
             label("time",String.format(java.util.Locale.ROOT,"%02d ∶ %02d",((p.level().getDayTime()/1000)+6)%24,(p.level().getDayTime()%1000)*60/1000));
             label("count",data.has("rows")&&data.get("rows").isJsonArray()?Integer.toString(data.getAsJsonArray("rows").size()):"—");
@@ -1310,7 +1305,8 @@ public final class AfterglowUI {
             bound.getElementById("logFill").setInlineStyleProperty("width",(roster.isEmpty()?0:Math.round(1000f*finished/roster.size())/10f)+"%");
             txt("logNote",sample?"离线样稿 · 进度与奖励不结算":end>0?"赛季结算 "+STAMP.format(java.time.Instant.ofEpochSecond(end))+" · 结算后不再计入进度":"连接跨服赛季中枢后显示本赛季进度");
         }
-        /** Objective rows with progress bars. The markup is replaced only when it changes, so the bars draw in again
+        /** Objective rows. Only an open goal with several steps gets a progress bar; the box and the count already tell
+         *  done, locked and single-step goals. The markup is replaced only when it changes, so the bars draw in again
          *  exactly when the selection or the progress changes. */
         private void objectives(Quest q){
             var html=new StringBuilder();int cleared=0,total=0;
@@ -1324,8 +1320,10 @@ public final class AfterglowUI {
                     .append(escape(o.get(0).getAsString()));
                 if(!tag.isEmpty())html.append("<span class=\"tg\">").append(escape(tag)).append("</span>");
                 html.append("</span><span class=\"num\"><b>").append(current).append("</b> / ").append(target)
-                    .append("</span></div><div class=\"prog\"><i style=\"width:").append(Math.min(100f,Math.round(1000f*current/target)/10f))
-                    .append("%\"><b></b></i></div></div></div>");
+                    .append("</span></div>");
+                if(!ok&&!lock&&target>1)html.append("<div class=\"prog\"><i style=\"width:").append(Math.round(1000f*current/target)/10f)
+                    .append("%\"><b></b></i></div>");
+                html.append("</div></div>");
             }
             txt("objDone",Integer.toString(cleared));txt("objAll",Integer.toString(total));
             String markup=html.toString();

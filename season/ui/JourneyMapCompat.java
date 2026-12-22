@@ -202,7 +202,7 @@ public final class JourneyMapCompat implements IClientPlugin {
             marker.setTitle(label);
             marker.setTextProperties(new TextProperties()
                 .setColor(0xFCEA00)
-                .setBackgroundColor(0x14171A)
+                .setBackgroundColor(0x141414)
                 .setBackgroundOpacity(0.78f)
                 .setFontShadow(false)
                 .setScale(1.1f)
@@ -247,7 +247,7 @@ public final class JourneyMapCompat implements IClientPlugin {
                 int gz = Integer.parseInt(parts[1]) - 3;
                 int cx = (centerChunkX + gx) << 4;
                 int cz = (centerChunkZ + gz) << 4;
-                int color = state == 2 ? 0xFCEA00 : 0x38BDF8;
+                int color = state == 2 ? 0xFCEA00 : 0x06A2A2;
                 ShapeProperties shape = new ShapeProperties()
                     .setStrokeColor(color)
                     .setStrokeOpacity(0.85f)
